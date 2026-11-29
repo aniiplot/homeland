@@ -758,7 +758,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 29 Nov, 12:50pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 29 Nov, 2:45pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -2997,13 +2997,19 @@ function homelandSvg(H, land, edge, colorOf){
   for (let i=0;i<16;i++){ const px=(i%4)*edge, py=Math.floor(i/4)*edge; if (px+edge<=x0||py+edge<=y0||px>=x1||py>=y1) continue;
     s+=`<rect x="${X(px)}" y="${Y(py)}" width="${edge*T}" height="${edge*T}" fill="${land[i]?'var(--sunk)':'none'}" stroke="var(--line)" stroke-width="1.5"${land[i]?'':' stroke-dasharray="3 4"'}/>`;
     s+=`<text x="${X(px)+5}" y="${Y(py)+13}" font-size="10" fill="var(--muted)" font-family="var(--font-mono)">${PLOT_NO[i]}</text>`; }
+  // The ranges show through what sits on them: their tint goes over the crop plots and over each building's solid
+  // base, then the building's own colour at 30%, and the ranges' dashed edges are drawn over the top of it all.
+  const br=b=>`x="${X(b.x)+.8}" y="${Y(b.y)+.8}" width="${b.w*T-1.6}" height="${b.h*T-1.6}" rx="3"`;
+  for (const b of H.builds) s+=`<rect ${br(b)} fill="var(--panel)"/>`;
+  const plot=(x,y,sz,p)=>`<rect x="${X(x)+.8}" y="${Y(y)+.8}" width="${sz*T-1.6}" height="${sz*T-1.6}" rx="${sz>2?3:2}" fill="var(${colorOf(p)})" fill-opacity="${PLOT_OP}"><title>${p.crop.name}</title></rect>`;
+  for (const u of H.placed) for (const p of u.plots) s+=plot(p.x,p.y,p.s,p.p);
   for (const u of H.placed) for (const r of u.ranges)
-    s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" stroke="var(--unit-${r.unit})" stroke-dasharray="4 3"/>`;
-  const plot=(x,y,sz,p)=>`<rect x="${X(x)+.8}" y="${Y(y)+.8}" width="${sz*T-1.6}" height="${sz*T-1.6}" rx="${sz>2?3:2}" fill="var(${colorOf(p)})" fill-opacity="0.9"><title>${p.crop.name}</title></rect>`;
-  for (const u of H.placed){ for (const p of u.plots) s+=plot(p.x,p.y,p.s,p.p);
-    for (const q of u.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="var(--unit-${q.unit})"><title>${UNITNAME[q.unit]} · ${SETTING[q.zk]}</title></rect>`+coreMark(q,X,Y,T); }
+    s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" pointer-events="none"/>`;
   if (H.openBox){ const b=H.openBox; s+=`<rect x="${X(b.x)-3}" y="${Y(b.y)-3}" width="${b.w*T+6}" height="${b.h*T+6}" rx="5" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"><title>Open ground: crops with no temperature need</title></rect>`; }
   for (const p of H.open) s+=plot(p.x,p.y,p.s,p.p);
+  for (const b of H.builds) s+=`<rect ${br(b)} fill="var(${jobVar(b.job)})" fill-opacity="${b.idle?.1:.3}" stroke="var(${jobVar(b.job)})" stroke-width="1.5"${b.idle?' stroke-dasharray="3 2"':''}><title>${b.name}</title></rect>`;
+  for (const u of H.placed) for (const r of u.ranges) s+=edgeOver(rectPath(X(r.x),Y(r.y),r.w*T,r.h*T), `var(--unit-${r.unit})`, '4 3', 1, UNITNAME[r.unit]+' range');
+  for (const u of H.placed) for (const q of u.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="var(--unit-${q.unit})"><title>${UNITNAME[q.unit]} · ${SETTING[q.zk]}</title></rect>`+coreMark(q,X,Y,T);
   H.labels={};
   for (const b of H.builds){
     // room for text: the box less the front arrow's side; the label slides away from the arrow
@@ -3013,10 +3019,8 @@ function homelandSvg(H, land, edge, colorOf){
     if (fs<6.5){ lbl=b.short.slice(0,2); fs=Math.min(9, avail/(2*0.62)); }
     H.labels[b.name]=H.labels[b.name]&&H.labels[b.name].length<lbl.length?H.labels[b.name]:lbl;
     b._lx=dx; b._ly=dy;
-    s+=`<g><title>${b.name}</title><rect x="${X(b.x)+.8}" y="${Y(b.y)+.8}" width="${b.w*T-1.6}" height="${b.h*T-1.6}" rx="3" fill="color-mix(in srgb,var(${jobVar(b.job)}) ${b.idle?10:30}%,var(--panel))" stroke="var(${jobVar(b.job)})" stroke-width="1.5"${b.idle?' stroke-dasharray="3 2"':''}/>`;
-    s+=`<text x="${X(b.x+b.w/2)+b._lx}" y="${Y(b.y+b.h/2)+fs/3+b._ly}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="var(--ink)">${lbl}</text>`;
-    if (b.face) s+=faceMark(b,X,Y,T);
-    s+='</g>'; }
+    s+=`<text x="${X(b.x+b.w/2)+b._lx}" y="${Y(b.y+b.h/2)+fs/3+b._ly}" text-anchor="middle" font-size="${fs.toFixed(1)}" ${LBL}>${lbl}</text>`;
+    if (b.face) s+=faceMark(b,X,Y,T); }
   return s+'</svg>';
 }
 
@@ -3058,8 +3062,9 @@ function clusterSvg(u, colorOf, style){
   let s=`<svg viewBox="0 0 ${W+2*P} ${Hh+2*P}" role="img" aria-label="Overlapping pair layout">`;
   for (let i=0;i<=x1-x0;i++) s+=`<line x1="${X(x0+i)}" y1="${P}" x2="${X(x0+i)}" y2="${P+Hh}" stroke="var(--line)" stroke-width="0.5"/>`;
   for (let i=0;i<=y1-y0;i++) s+=`<line x1="${P}" y1="${Y(y0+i)}" x2="${P+W}" y2="${Y(y0+i)}" stroke="var(--line)" stroke-width="0.5"/>`;
-  for (const r of G.ranges) s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" stroke="var(--unit-${r.unit})" stroke-dasharray="4 3"/>`;
-  for (const q of G.plots) s+=`<rect x="${X(q.x)+1}" y="${Y(q.y)+1}" width="${q.s*T-2}" height="${q.s*T-2}" rx="${q.s>2?3:2}" fill="var(${colorOf(q.p)})" fill-opacity="0.85"><title>${q.p.crop.name}</title></rect>`;
+  for (const q of G.plots) s+=`<rect x="${X(q.x)+1}" y="${Y(q.y)+1}" width="${q.s*T-2}" height="${q.s*T-2}" rx="${q.s>2?3:2}" fill="var(${colorOf(q.p)})" fill-opacity="${PLOT_OP}"><title>${q.p.crop.name}</title></rect>`;
+  for (const r of G.ranges) s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" pointer-events="none"/>`;
+  for (const r of G.ranges) s+=edgeOver(rectPath(X(r.x),Y(r.y),r.w*T,r.h*T), `var(--unit-${r.unit})`, '4 3', 1.2, UNITNAME[r.unit]+' range');
   for (const q of G.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="var(--unit-${q.unit})"/>`+coreMark(q,X,Y,T);
   return s+'</svg>';
 }
@@ -3217,6 +3222,14 @@ function faceMark(b, X, Y, T){
   const [tx,ty]=tip, pts = b.face==='up'?[[tx,ty],[tx-a,ty+a],[tx+a,ty+a]] : b.face==='down'?[[tx,ty],[tx-a,ty-a],[tx+a,ty-a]] : b.face==='left'?[[tx,ty],[tx+a,ty-a],[tx+a,ty+a]] : [[tx,ty],[tx-a,ty-a],[tx-a,ty+a]];
   return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="var(${jobVar(b.job)})"><title>Front faces ${b.face}</title></polygon>`;
 }
+// A range's dashed edge, drawn over the plots and machines on it so you can see where it crosses each one.
+// A soft casing in the panel colour keeps the dashes readable over any fill.
+const PLOT_OP=0.85;
+const rectPath=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h${-w}Z`;
+function edgeOver(d, col, dash, w, tip){ w=w||1.2;
+  return `<g fill="none" stroke-dasharray="${dash}">${tip?`<title>${tip}</title>`:''}<path d="${d}" stroke="var(--panel)" stroke-opacity=".75" stroke-width="${w+1.8}"/><path d="${d}" stroke="${col}" stroke-width="${w}"/></g>`; }
+// Machine labels sit on top of the range edges, with a halo so a dash never runs through the letters
+const LBL='font-weight="700" fill="var(--ink)" stroke="var(--panel)" stroke-width="2.4" stroke-opacity=".7" stroke-linejoin="round" paint-order="stroke" pointer-events="none"';
 
 // ---------- Square homeland map ----------
 // One compact block, as near square as your land allows. Climate units take the corners with their plots wrapped
@@ -3749,13 +3762,18 @@ function fieldSvg(zone, un, colorOf, style){
   const uc=`var(--unit-${zone.unit})`, ac=`var(--area-${zone.unit})`;
   let s=`<svg viewBox="0 0 ${W+2*P} ${W+2*P}" role="img" aria-label="Plot layout around ${zone.label}">`;
   for (let i=0;i<=maxX-minX;i++) s+=`<line x1="${X(minX+i)}" y1="${P}" x2="${X(minX+i)}" y2="${P+W}" stroke="var(--line)" stroke-width="0.5"/><line x1="${P}" y1="${X(minX+i)}" x2="${P+W}" y2="${X(minX+i)}" stroke="var(--line)" stroke-width="0.5"/>`;
-  s+=`<rect x="${X(g.lo)}" y="${X(g.lo)}" width="${(g.hi-g.lo)*T}" height="${(g.hi-g.lo)*T}" fill="${ac}" stroke="${uc}" stroke-dasharray="4 3"/>`;
+  // hosted machines: a solid base, then the range's tint over it, then their own colour at 30%, so the range shows through
+  const gs=(L.guests||[]).map(([x,y],gi)=>({x,y,gu:(un.guests||[])[gi]})).filter(q=>q.gu), gr=q=>`x="${X(q.x)+1}" y="${X(q.y)+1}" width="${5*T-2}" height="${5*T-2}" rx="3"`;
+  for (const q of gs) s+=`<rect ${gr(q)} fill="var(--panel)"/>`;
   woodPts.forEach(([x,y],i)=>{ const p=un.wood[i];
-    s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${4*T-2}" height="${4*T-2}" rx="3" fill="var(${colorOf(p)})" fill-opacity="0.85"/>`; });
+    s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${4*T-2}" height="${4*T-2}" rx="3" fill="var(${colorOf(p)})" fill-opacity="${PLOT_OP}"/>`; });
   farmPts.forEach(([x,y],i)=>{ const p=un.farm[i];
-    s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${2*T-2}" height="${2*T-2}" rx="2" fill="var(${colorOf(p)})" fill-opacity="0.85"/>`; });
-  (L.guests||[]).forEach(([x,y],gi)=>{ const gu=(un.guests||[])[gi]; if (!gu) return; const M=MACH[gu.key];
-    s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${5*T-2}" height="${5*T-2}" rx="3" fill="color-mix(in srgb,var(${jobVar(M.job)}) 30%,var(--panel))" stroke="var(${jobVar(M.job)})" stroke-width="1.5"><title>${M.name}</title></rect><text x="${X(x)+2.5*T}" y="${X(y)+2.5*T+4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${SHORT[gu.key]||M.name}</text>`; });
+    s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${2*T-2}" height="${2*T-2}" rx="2" fill="var(${colorOf(p)})" fill-opacity="${PLOT_OP}"/>`; });
+  // the range's tint goes over the plots, so the part of a plot inside the range shows it
+  s+=`<rect x="${X(g.lo)}" y="${X(g.lo)}" width="${(g.hi-g.lo)*T}" height="${(g.hi-g.lo)*T}" fill="${ac}"/>`;
+  for (const q of gs){ const M=MACH[q.gu.key]; s+=`<rect ${gr(q)} fill="var(${jobVar(M.job)})" fill-opacity=".3" stroke="var(${jobVar(M.job)})" stroke-width="1.5"><title>${M.name}</title></rect>`; }
+  s+=edgeOver(rectPath(X(g.lo),X(g.lo),(g.hi-g.lo)*T,(g.hi-g.lo)*T), uc, '4 3', 1.2, zone.label+' range');
+  for (const q of gs){ const M=MACH[q.gu.key]; s+=`<text x="${X(q.x)+2.5*T}" y="${X(q.y)+2.5*T+4}" text-anchor="middle" font-size="10" ${LBL}>${SHORT[q.gu.key]||M.name}</text>`; }
   const core=withFaces({cores:[{x:0,y:0,s:g.size,unit:zone.unit}], plots:[...farmPts.map(([x,y])=>({x,y,s:2})), ...woodPts.map(([x,y])=>({x,y,s:4}))],
     guests:(L.guests||[]).map(([x,y])=>({x,y,s:5}))}).cores[0];
   s+=`<rect x="${X(0)}" y="${X(0)}" width="${g.size*T}" height="${g.size*T}" fill="${uc}"/>`+coreMark(core,X,X,T);
@@ -3969,17 +3987,26 @@ function renderPowerMap(seg){
   let svg=`<svg viewBox="0 0 ${X(x1)+pad} ${Y(y1)+pad}" style="max-width:${Math.round((X(x1)+pad)*1.25)}px" role="img" aria-label="Power grid: ${plural('Crackle Generator',k)} and ${list.length} E-mode machines">`;
   for (let x=Math.ceil(x0); x<=x1; x++) svg+=`<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="var(--line)" stroke-width="0.4"/>`;
   for (let y=Math.ceil(y0); y<=y1; y++) svg+=`<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="0.4"/>`;
+  // Machines get a solid base (hiding the grid), then the powered area's tint goes over that, then each machine's own
+  // colour at 30%: the part of a machine inside the area shows the tint, and the area's dashed edge runs over the top.
+  const mr=t=>`x="${X(t.x)+.8}" y="${Y(t.y)+.8}" width="${t.w*T-1.6}" height="${t.h*T-1.6}" rx="3"`;
+  svg+=G.placed.map(t=>`<rect ${mr(t)} fill="var(--panel)"/>`).join('');
   // the powered area as one shape: the group's opacity keeps overlaps from showing darker
-  svg+=`<g opacity=".11" fill="var(--j-lightning)">${G.areas.map(A=>`<rect x="${X(A.x)}" y="${Y(A.y)}" width="${A.w*T}" height="${A.h*T}"/>`).join('')}</g>`
-    +`<path d="${unionPath(G.areas,X,Y)}" fill="none" stroke="var(--j-lightning)" stroke-width="1.3" stroke-dasharray="6 4"><title>Powered area: a machine that overlaps it gets power</title></path>`;
-  for (const t of G.placed){ const fs=Math.min(11,(t.w*T-4)/(t.short.length*0.6)), lbl=fs<6.5?t.short.slice(0,2):t.short;
-    svg+=`<g><title>${t.name} · ${t.watts} W</title><rect x="${X(t.x)+.8}" y="${Y(t.y)+.8}" width="${t.w*T-1.6}" height="${t.h*T-1.6}" rx="3" fill="color-mix(in srgb,var(${jobVar(t.job)}) 30%,var(--panel))" stroke="var(${jobVar(t.job)})" stroke-width="1.5"/><text x="${X(t.x+t.w/2)}" y="${Y(t.y+t.h/2)+3.5}" text-anchor="middle" font-size="${Math.max(6.5,fs).toFixed(1)}" font-weight="700" fill="var(--ink)">${lbl}</text></g>`; }
+  svg+=`<g opacity=".14" fill="var(--j-lightning)">${G.areas.map(A=>`<rect x="${X(A.x)}" y="${Y(A.y)}" width="${A.w*T}" height="${A.h*T}"/>`).join('')}</g>`;
+  for (const t of G.placed) svg+=`<rect ${mr(t)} fill="var(${jobVar(t.job)})" fill-opacity=".3" stroke="var(${jobVar(t.job)})" stroke-width="1.5"><title>${t.name} · ${t.watts} W</title></rect>`;
+  svg+=edgeOver(unionPath(G.areas,X,Y), 'var(--j-lightning)', '6 4', 1.3, 'Powered area: a machine that overlaps it gets power');
   // the line that links them: generators and poles on one cable
   const line=[...G.gens, ...G.poles].filter(r=>Math.abs(r.y+r.h/2-1)<1e-6), lx=line.map(r=>r.x+r.w/2);
   if (line.length>1) svg+=`<line x1="${X(Math.min(...lx))}" y1="${Y(1)}" x2="${X(Math.max(...lx))}" y2="${Y(1)}" stroke="var(--j-lightning)" stroke-width="2"/>`;
   for (const q of G.poles) svg+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*T}" height="${q.h*T}" rx="2" fill="var(--j-lightning)"><title>Power Pole</title></rect>`;
   G.gens.forEach((g,i)=>{ const cx=g.x+1, bolt=[[.18,-.72],[-.38,.12],[-.02,.12],[-.18,.72],[.38,-.12],[.02,-.12]].map(([u,v])=>X(cx+u)+','+Y(1+v)).join(' ');
     svg+=`<g><title>Crackle Generator ${i+1}</title><rect x="${X(g.x)}" y="${Y(g.y)}" width="${g.w*T}" height="${g.h*T}" rx="3" fill="var(--j-lightning)"/><polygon points="${bolt}" fill="var(--panel)"/></g>`; });
+  // big machines straddle the area's edge by design: when it runs through a label, move the label into the larger part
+  const inA=(x,y)=>G.areas.some(A=>x>A.x+1e-6 && x<A.x+A.w-1e-6 && y>A.y+1e-6 && y<A.y+A.h-1e-6), eys=[...new Set(G.areas.flatMap(A=>[A.y,A.y+A.h]))];
+  for (const t of G.placed){ const fs=Math.min(11,(t.w*T-4)/(t.short.length*0.6)), lbl=fs<6.5?t.short.slice(0,2):t.short, cx=t.x+t.w/2, cy=t.y+t.h/2;
+    const e=eys.find(y=>Math.abs(y-cy)<0.7 && inA(cx,y-0.05)!==inA(cx,y+0.05)), up=e-t.y, dn=t.y+t.h-e;
+    const ly=e===undefined ? cy : dn>=up ? e+Math.min(dn/2,1.1) : e-Math.min(up/2,1.1);
+    svg+=`<text x="${X(cx)}" y="${Y(ly)+3.5}" text-anchor="middle" font-size="${Math.max(6.5,fs).toFixed(1)}" ${LBL}>${lbl}</text>`; }
   svg+='</svg>';
   const counts=Object.values(G.placed.reduce((m,t)=>{ (m[t.name]=m[t.name]||{t,n:0}).n++; return m; },{}));
   const rate=P.used<=P.cap+1e-6?120:Math.round(120*P.cap/P.used);
