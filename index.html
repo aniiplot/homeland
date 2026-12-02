@@ -300,8 +300,6 @@ tr.grp td{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spa
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ucard{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;display:grid;gap:6px;align-content:start;background:var(--panel)}
 .ucard .zones{display:flex;flex-wrap:wrap;gap:4px}
-.ucard.pair{grid-column:span 2}
-@media (max-width:700px){ .ucard.pair{grid-column:auto} }
 .ucard .top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .ucard svg{width:100%;height:auto;max-width:300px;justify-self:center}
 .ucard.pgrid{grid-column:1/-1}
@@ -656,12 +654,8 @@ body:not(.setup-open) .scrim{display:none}
         </div>
         <div class="toggles adv">
           <span class="lbl">Use</span>
-          <label class="inline"><input type="checkbox" id="useHeat" checked>Heat Furnace</label>
-          <label class="inline"><input type="checkbox" id="useCool" checked>Cooling Unit</label>
-          <label class="inline"><input type="checkbox" id="useLamp" checked>Sunlamp</label>
           <label class="inline"><input type="checkbox" id="usePower" checked>E-mode <i class="tip" tabindex="0" data-tip="Lets the plan put machines, Mines and Wells on generator power (RV 12+). They need no Aniimo and run at their E-mode speed, 20% faster while the load stays under 5/6 of the generators' output. The plan picks which ones are worth it.">?</i></label>
           <label class="inline"><input type="checkbox" id="extras" checked>Leisure &amp; Wells <i class="tip" tabindex="0" data-tip="Fills spare Aniimo slots with Wells and leisure spots (Sandcastle, Dewy House, Nimbus Bed, Starfall Hammock, Floral Windmill). They need no land or ingredients, just one Aniimo each, and their coin counts toward your goal. Leisure spots need a specific species.">?</i></label>
-          <label class="inline"><input type="checkbox" id="pairs">Overlap heat &amp; cold <i class="tip" tabindex="0" data-tip="Where a Heat Furnace and Cooling Unit ranges overlap, temperatures add: Scorching + Cool makes Warm, Warm + Freeze makes Cool. One pair can then serve three climates.">?</i></label>
           <label class="inline"><input type="checkbox" id="freeze" checked>Freeze <i class="tip" tabindex="0" data-tip="The Cooling Unit's colder setting, needed at full speed by Cranberry and Maple Syrup, and by a Sandcastle making Sweet Cone (RV 22). Needs an Ice Lv 2 worker.">?</i></label>
         </div>
         <details class="adv">
@@ -669,18 +663,10 @@ body:not(.setup-open) .scrim{display:none}
           <div class="in">
             <div class="toggles">
               <label class="inline"><input type="checkbox" id="feed" checked>Feed my Aniimo <i class="tip" tabindex="0" data-tip="Every Aniimo at Home eats 10 energy a minute, working or not, and works at 20% speed when the food bowl is empty. The plan sets aside the cheapest food it makes: edible crops or dishes, taken off what it sells. Untick if you feed them from elsewhere.">?</i></label>
-              <label class="inline"><input type="checkbox" id="fillUnits">Fill spare unit space with no-climate crops <i class="tip" tabindex="0" data-tip="Crops with no temperature need (like Quick Recipe: Rice and Quick Formula: Lemon) are drawn together on open ground. Tick to tuck them into spare space inside heat, cold and light ranges instead, for a more compact field.">?</i></label>
               <label class="inline"><input type="checkbox" id="watering" checked>Watering <span class="fx">+33%</span> <i class="tip" tabindex="0" data-tip="Each crop asks for water twice while it grows, and each watering cuts an eighth off its grow time, so a 40 minute crop finishes in 30. Nobody has confirmed whether Aniimo water while you're offline. If you're away from your Homeland a lot, untick this to plan on the slower times.">?</i></label>
               <label class="inline"><input type="checkbox" id="hauling" checked>Hauling + Storage Unit <i class="tip" tabindex="0" data-tip="Hauling workers move full plots into a Storage Unit, so plots never stop. Untick if you collect by hand.">?</i></label>
-              <label class="inline"><input type="checkbox" id="persona">Matching personalities <span class="fx">+20%</span> <i class="tip" tabindex="0" data-tip="Tick if each machine's and Mine's worker has that building's personality. They work 20% faster.">?</i></label>
             </div>
-            <div class="grid">
-              <label class="f"><span>Keep Aniimo free <i class="tip" tabindex="0" data-tip="Slots you use elsewhere, like the Homebuilding Zone or trips. The plan leaves them free.">?</i></span><select id="reserve"></select></label>
-              <label class="f"><span>Check-in every <i class="tip" tabindex="0" data-tip="Only used without Hauling. A plot stops when full: Farmland holds 5 harvests per level, Woodland 8 to 28.">?</i></span><select id="hours"></select></label>
-              <input type="hidden" id="woodValue" value="0"><input type="hidden" id="sv" value="4">
-              <label class="f"><span>Farmland per Furnace/Lamp <i class="tip" tabindex="0" data-tip="Most 2×2 Farmland that can touch one Heat Furnace or Sunlamp range is 24. Lower it if walls or paths are in the way.">?</i></span><select id="capSmall"></select></label>
-              <label class="f"><span>Farmland per Cooling Unit <i class="tip" tabindex="0" data-tip="Most 2×2 Farmland that can touch one Cooling Unit range is 32. Lower it if walls or paths are in the way.">?</i></span><select id="capCool"></select></label>
-            </div>
+            <input type="hidden" id="woodValue" value="0"><input type="hidden" id="sv" value="4">
           </div>
         </details>
       </section>
@@ -759,7 +745,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 2 Dec, 5:40pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 2 Dec, 7:15pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -1078,8 +1064,8 @@ const genCount = rv => rv<12 ? 0 : rv<=14 ? 1 : rv<=17 ? 2 : 3;
 const powerAt = rv => GEN.rv.filter(x=>x && x<=rv).length;
 // The generators you actually have: their level (each is upgraded on its own, and a new one starts at Lv 1) and how many,
 // as set on the Crackle Generator card; null means as high as the RV allows
-const myGenLvl = rv => Math.min(powerAt(rv), (typeof state!=='undefined' && state.genLvl) || 9);
-const myGenN = rv => Math.min(genCount(rv), (typeof state!=='undefined' && state.genN!=null) ? state.genN : 9);
+const myGenLvl = rv => powerAt(rv);
+const myGenN = rv => genCount(rv);
 function genOut(lvl, wl){ if (!lvl) return 0; const ATK=[0,120,150,180,210], DEF=[0,60,75,90,105];
   return GEN.w[lvl]*Math.max(0,Math.min(1,(ATK[Math.max(1,Math.min(4,wl))]-DEF[GEN.need[lvl]])/GEN.wl[lvl])); }
 // Watts a facility draws in E-mode (even when idle): 15 per facility level, 30 for Mines, Wells, Aniipod Maker, Dance Pad
@@ -1137,7 +1123,7 @@ function workerLevel(r, ctx){
 // Minutes one machine needs for one batch
 function batchMinutes(r, ctx){
   const k = MACH[r.m].kind, wl = Math.max(1, Math.min(4, workerLevel(r, ctx)));
-  let rate = RATE[k][r.j][wl] * (ctx.persona ? 1.2 : 1);
+  let rate = RATE[k][r.j][wl];
   if (r.clim==='cool' && !ctx.cool) rate *= 0.8;
   if (r.clim==='warm' && !ctx.heat) rate *= 0.8;
   if (r.clim==='freeze' && !(ctx.cool && ctx.freezeOk!==false)) rate *= 0.5;
@@ -1345,18 +1331,8 @@ const ZONES = [
   {key:'open',   label:'Open ground',               unit:null,   geo:null,    temp:0,  light:false},
 ];
 
-// A Heat Furnace and a Cooling Unit with overlapping ranges: temperatures add where both reach (capped at ±2).
-// Region A = only the furnace reaches, B = only the cooling unit, AB = both. Each template is one exact layout.
-const PAIRS = [{"dx":2,"emph":"total","fA":5,"fB":16,"fAB":15,"wA":0,"wB":0,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"AB"],[-3,-3,2,"AB"],[-3,-1,2,"AB"],[-3,1,2,"AB"],[-3,3,2,"AB"],[-3,5,2,"B"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[-1,5,2,"B"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[7,5,2,"B"]]},{"dx":2,"emph":"fAB","fA":5,"fB":5,"fAB":18,"wA":0,"wB":0,"wAB":0,"plots":[[-4,-4,2,"A"],[-4,-2,2,"A"],[-4,0,2,"A"],[-4,2,2,"A"],[-4,4,2,"A"],[-2,-4,2,"AB"],[-2,-2,2,"AB"],[-2,0,2,"AB"],[-2,2,2,"AB"],[-2,4,2,"AB"],[0,-4,2,"AB"],[0,-2,2,"AB"],[0,2,2,"AB"],[0,4,2,"AB"],[2,-4,2,"AB"],[2,-2,2,"AB"],[2,2,2,"AB"],[2,4,2,"AB"],[4,-4,2,"AB"],[4,-2,2,"AB"],[4,0,2,"AB"],[4,2,2,"AB"],[4,4,2,"AB"],[6,-4,2,"B"],[6,-2,2,"B"],[6,0,2,"B"],[6,2,2,"B"],[6,4,2,"B"]]},{"dx":2,"emph":"wAB","fA":1,"fB":1,"fAB":6,"wA":0,"wB":0,"wAB":8,"plots":[[-4,-2,2,"A"],[-2,-2,2,"AB"],[0,-2,2,"AB"],[0,2,2,"AB"],[2,-2,2,"AB"],[2,2,2,"AB"],[4,-2,2,"AB"],[6,-2,2,"B"],[-4,-6,4,"AB"],[-4,0,4,"AB"],[-4,4,4,"AB"],[0,-6,4,"AB"],[0,4,4,"AB"],[4,-6,4,"AB"],[4,0,4,"AB"],[4,4,4,"AB"]]},{"dx":2,"emph":"wA","fA":1,"fB":16,"fAB":15,"wA":3,"wB":0,"wAB":0,"plots":[[-5,-3,2,"A"],[-3,-5,2,"AB"],[-3,-3,2,"AB"],[-3,-1,2,"AB"],[-3,1,2,"AB"],[-3,3,2,"AB"],[-3,5,2,"B"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[-1,5,2,"B"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[-7,-7,4,"A"],[-7,-1,4,"A"],[-7,3,4,"A"]]},{"dx":2,"emph":"wB","fA":5,"fB":5,"fAB":15,"wA":0,"wB":7,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"AB"],[-3,-3,2,"AB"],[-3,-1,2,"AB"],[-3,1,2,"AB"],[-3,3,2,"AB"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,3,2,"AB"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[5,-5,2,"B"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[-5,5,4,"B"],[-1,5,4,"B"],[3,5,4,"B"],[7,-7,4,"B"],[7,-3,4,"B"],[7,1,4,"B"],[7,5,4,"B"]]},{"dx":3,"emph":"fAB","fA":5,"fB":10,"fAB":17,"wA":0,"wB":0,"wAB":0,"plots":[[-4,-4,2,"A"],[-4,-2,2,"A"],[-4,0,2,"A"],[-4,2,2,"A"],[-4,4,2,"A"],[-2,-4,2,"AB"],[-2,-2,2,"AB"],[-2,0,2,"AB"],[-2,2,2,"AB"],[-2,4,2,"AB"],[0,-4,2,"AB"],[0,-2,2,"AB"],[0,2,2,"AB"],[0,4,2,"AB"],[2,-4,2,"AB"],[2,-2,2,"AB"],[2,2,2,"AB"],[2,4,2,"AB"],[4,-4,2,"AB"],[4,-2,2,"AB"],[4,2,2,"AB"],[4,4,2,"AB"],[6,-4,2,"B"],[6,-2,2,"B"],[6,0,2,"B"],[6,2,2,"B"],[6,4,2,"B"],[8,-4,2,"B"],[8,-2,2,"B"],[8,0,2,"B"],[8,2,2,"B"],[8,4,2,"B"]]},{"dx":3,"emph":"wAB","fA":1,"fB":8,"fAB":7,"wA":0,"wB":0,"wAB":7,"plots":[[-4,-2,2,"A"],[-2,-2,2,"AB"],[0,-2,2,"AB"],[0,2,2,"AB"],[2,-2,2,"AB"],[2,2,2,"AB"],[4,-2,2,"AB"],[4,2,2,"AB"],[6,-2,2,"B"],[6,0,2,"B"],[6,2,2,"B"],[8,-4,2,"B"],[8,-2,2,"B"],[8,0,2,"B"],[8,2,2,"B"],[8,4,2,"B"],[-4,-6,4,"AB"],[-4,0,4,"AB"],[-4,4,4,"AB"],[0,-6,4,"AB"],[0,4,4,"AB"],[4,-6,4,"AB"],[4,4,4,"AB"]]},{"dx":4,"emph":"total","fA":10,"fB":19,"fAB":12,"wA":0,"wB":0,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[-1,5,2,"B"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"]]},{"dx":4,"emph":"fAB","fA":10,"fB":14,"fAB":13,"wA":0,"wB":0,"wAB":0,"plots":[[-5,-4,2,"A"],[-5,-2,2,"A"],[-5,0,2,"A"],[-5,2,2,"A"],[-5,4,2,"A"],[-3,-4,2,"A"],[-3,-2,2,"A"],[-3,0,2,"A"],[-3,2,2,"A"],[-3,4,2,"A"],[-1,-4,2,"AB"],[-1,-2,2,"AB"],[-1,2,2,"AB"],[-1,4,2,"AB"],[1,-4,2,"AB"],[1,-2,2,"AB"],[1,0,2,"AB"],[1,2,2,"AB"],[1,4,2,"AB"],[3,-4,2,"AB"],[3,-2,2,"AB"],[3,2,2,"AB"],[3,4,2,"AB"],[5,-4,2,"B"],[5,-2,2,"B"],[5,2,2,"B"],[5,4,2,"B"],[7,-4,2,"B"],[7,-2,2,"B"],[7,0,2,"B"],[7,2,2,"B"],[7,4,2,"B"],[9,-4,2,"B"],[9,-2,2,"B"],[9,0,2,"B"],[9,2,2,"B"],[9,4,2,"B"]]},{"dx":4,"emph":"wAB","fA":8,"fB":14,"fAB":8,"wA":0,"wB":0,"wAB":4,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-3,2,"AB"],[5,-3,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[-3,-7,4,"AB"],[-3,3,4,"AB"],[3,-7,4,"AB"],[3,3,4,"AB"]]},{"dx":4,"emph":"wA","fA":6,"fB":19,"fAB":12,"wA":3,"wB":0,"wAB":0,"plots":[[-5,1,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[-1,5,2,"B"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[-7,-7,4,"A"],[-7,-3,4,"A"],[-7,3,4,"A"]]},{"dx":4,"emph":"wB","fA":10,"fB":6,"fAB":12,"wA":0,"wB":8,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"AB"],[-1,-3,2,"AB"],[-1,1,2,"AB"],[-1,3,2,"AB"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,3,2,"AB"],[5,-3,2,"B"],[5,3,2,"B"],[7,-3,2,"B"],[7,-1,2,"B"],[7,1,2,"B"],[7,3,2,"B"],[-3,5,4,"B"],[1,5,4,"B"],[5,-7,4,"B"],[5,5,4,"B"],[9,-7,4,"B"],[9,-3,4,"B"],[9,1,4,"B"],[9,5,4,"B"]]},{"dx":6,"emph":"total","fA":14,"fB":22,"fAB":10,"wA":0,"wB":0,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[-1,3,2,"A"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"]]},{"dx":6,"emph":"wAB","fA":12,"fB":17,"fAB":2,"wA":0,"wB":0,"wAB":5,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[1,-3,2,"AB"],[3,-3,2,"AB"],[5,-3,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"],[-1,-7,4,"AB"],[-1,3,4,"AB"],[1,-1,4,"AB"],[3,-7,4,"AB"],[3,3,4,"AB"]]},{"dx":6,"emph":"wA","fA":6,"fB":22,"fAB":10,"wA":5,"wB":0,"wAB":0,"plots":[[-5,1,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[1,5,2,"B"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"],[-7,-7,4,"A"],[-7,-3,4,"A"],[-7,3,4,"A"],[-3,-7,4,"A"],[-3,3,4,"A"]]},{"dx":6,"emph":"wB","fA":14,"fB":9,"fAB":10,"wA":0,"wB":8,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[-1,3,2,"A"],[1,-5,2,"AB"],[1,-3,2,"AB"],[1,-1,2,"AB"],[1,1,2,"AB"],[1,3,2,"AB"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[5,-5,2,"B"],[5,-3,2,"B"],[5,3,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[9,-3,2,"B"],[9,-1,2,"B"],[9,1,2,"B"],[9,3,2,"B"],[-1,5,4,"B"],[3,5,4,"B"],[7,-7,4,"B"],[7,5,4,"B"],[11,-7,4,"B"],[11,-3,4,"B"],[11,1,4,"B"],[11,5,4,"B"]]},{"dx":8,"emph":"total","fA":19,"fB":27,"fAB":5,"wA":0,"wB":0,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[-1,3,2,"A"],[1,-5,2,"A"],[1,-3,2,"A"],[1,-1,2,"A"],[1,1,2,"A"],[1,3,2,"A"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"],[13,-5,2,"B"],[13,-3,2,"B"],[13,-1,2,"B"],[13,1,2,"B"],[13,3,2,"B"],[13,5,2,"B"]]},{"dx":8,"emph":"wAB","fA":16,"fB":25,"fAB":1,"wA":0,"wB":0,"wAB":3,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[-1,3,2,"A"],[1,-5,2,"A"],[1,1,2,"A"],[3,1,2,"AB"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"],[13,-5,2,"B"],[13,-3,2,"B"],[13,-1,2,"B"],[13,1,2,"B"],[13,3,2,"B"],[13,5,2,"B"],[1,-3,4,"AB"],[1,3,4,"AB"],[3,-7,4,"AB"]]},{"dx":8,"emph":"wA","fA":11,"fB":27,"fAB":5,"wA":5,"wB":0,"wAB":0,"plots":[[-5,1,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[1,-5,2,"A"],[1,-3,2,"A"],[1,-1,2,"A"],[1,1,2,"A"],[1,3,2,"A"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[3,5,2,"B"],[5,-5,2,"B"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[5,5,2,"B"],[7,-5,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[7,5,2,"B"],[9,-5,2,"B"],[9,-3,2,"B"],[9,3,2,"B"],[9,5,2,"B"],[11,-5,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[11,5,2,"B"],[13,-5,2,"B"],[13,-3,2,"B"],[13,-1,2,"B"],[13,1,2,"B"],[13,3,2,"B"],[13,5,2,"B"],[-7,-7,4,"A"],[-7,-3,4,"A"],[-7,3,4,"A"],[-3,-7,4,"A"],[-3,3,4,"A"]]},{"dx":8,"emph":"wB","fA":19,"fB":12,"fAB":5,"wA":0,"wB":9,"wAB":0,"plots":[[-5,-5,2,"A"],[-5,-3,2,"A"],[-5,-1,2,"A"],[-5,1,2,"A"],[-5,3,2,"A"],[-3,-5,2,"A"],[-3,-3,2,"A"],[-3,-1,2,"A"],[-3,1,2,"A"],[-3,3,2,"A"],[-1,-5,2,"A"],[-1,-3,2,"A"],[-1,1,2,"A"],[-1,3,2,"A"],[1,-5,2,"A"],[1,-3,2,"A"],[1,-1,2,"A"],[1,1,2,"A"],[1,3,2,"A"],[3,-5,2,"AB"],[3,-3,2,"AB"],[3,-1,2,"AB"],[3,1,2,"AB"],[3,3,2,"AB"],[5,-3,2,"B"],[5,-1,2,"B"],[5,1,2,"B"],[5,3,2,"B"],[7,-3,2,"B"],[7,3,2,"B"],[9,-3,2,"B"],[9,3,2,"B"],[11,-3,2,"B"],[11,-1,2,"B"],[11,1,2,"B"],[11,3,2,"B"],[1,5,4,"B"],[5,-7,4,"B"],[5,5,4,"B"],[9,-7,4,"B"],[9,5,4,"B"],[13,-7,4,"B"],[13,-3,4,"B"],[13,1,4,"B"],[13,5,4,"B"]]}];
-const PAIR_TYPES = [
-  {key:'sc', h:'scorch', c:'cool',   ht:2, ct:-1},
-  {key:'sf', h:'scorch', c:'freeze', ht:2, ct:-2},
-  {key:'wc', h:'warm',   c:'cool',   ht:1, ct:-1},
-  {key:'wf', h:'warm',   c:'freeze', ht:1, ct:-2},
-];
 const TEMP_ZONE = {'2':'scorch','1':'warm','-1':'cool','-2':'freeze','0':null};
 const TEMP_NAME = {'-2':'Freezing','-1':'Cool','0':'Normal','1':'Warm','2':'Scorching'};
-const regionTemp = (pt, r) => r==='A' ? pt.ht : r==='B' ? pt.ct : Math.max(-2, Math.min(2, pt.ht+pt.ct));
 
 function efficiency(crop, zone){
   if (crop.light) return zone.light ? 1 : 0;
@@ -1374,7 +1350,6 @@ function plotValue(crop, zone, o){
   const cycle = cycleMinutes(crop, eff, o);
   let rate = 60/cycle;
   const storage = crop.kind==='wood' ? o.woodStorage : o.farmStorage;
-  if (!o.hauling && o.checkHours>0) rate = Math.min(rate, storage/o.checkHours);
   const value = rate*(crop.yield*crop.price + (crop.wood||0)*o.woodValue - crop.seed);
   return {eff, cycle, rate, value};
 }
@@ -1478,7 +1453,7 @@ function plan(requests, fillers, o, lp){
   C.farmTotal={max:o.farmPlots}; C.woodTotal={max:o.woodPlots};
   for (const z of active){
     if (z.key==='open') continue;
-    const u = UNIT[z.geo], capF = Math.min(u.F0, z.geo==='cool'?o.capCool:o.capSmall);
+    const u = UNIT[z.geo], capF = u.F0;
     C['slot_'+z.key]={max:0}; C['mix_'+z.key]={max:0}; C['wmax_'+z.key]={max:0}; C['fcap_'+z.key]={max:0};
     V['n_'+z.key] = {obj:-EPS-UCOST, [z.unit]:1, ['slot_'+z.key]:-u.F0, ['mix_'+z.key]:-(u.F0+4), ['wmax_'+z.key]:-u.Wmax, ['fcap_'+z.key]:-capF};
     model.ints['n_'+z.key]=1;
@@ -1494,7 +1469,7 @@ function plan(requests, fillers, o, lp){
     const k=[g.zone, g.key, g.bonus, g.src?1:0].join('|'); if (!gGroups.has(k)) gGroups.set(k,[]); gGroups.get(k).push(g); }
   const perZone={}; for (const gs of gGroups.values()) perZone[gs[0].zone]=(perZone[gs[0].zone]||0)+gs.length;
   [...gGroups.values()].forEach((gs,gi)=>{ const g=gs[0];
-    const z=ZONES.find(q=>q.key===g.zone), u=UNIT[z.geo], capF=Math.min(u.F0, z.geo==='cool'?o.capCool:o.capSmall);
+    const z=ZONES.find(q=>q.key===g.zone), u=UNIT[z.geo], capF=u.F0;
     C['gc_'+gi]={max:gs.length}; const names=[];
     HOST_COST[z.geo].slice(0, perZone[g.zone]>1 ? 2 : 1).forEach((cost,h)=>{ const before=hostCost(z.geo,h).slot, after=before+cost.slot;   // a second only when the climate has two to host
       const name='g'+(h+1)+'_'+gi, v={obj: (mode==='coin'||o.coinFirst) ? g.bonus : TIE*g.bonus, ['host'+(h+1)+'_'+g.zone]:1, ['slot_'+g.zone]:cost.slot, ['mix_'+g.zone]:cost.mix, ['wmax_'+g.zone]:cost.wmax,
@@ -1506,29 +1481,6 @@ function plan(requests, fillers, o, lp){
       V[name]=v; model.ints[name]=1; names.push(name); });
     C['host1_'+g.zone]={max:0}; C['host2_'+g.zone]={max:0}; C['hord_'+g.zone]={max:0}; V['n_'+g.zone]['host1_'+g.zone]=-1; V['n_'+g.zone]['host2_'+g.zone]=-1;
     guestVars.push({names, gs}); });
-  // Overlapping pairs add plot slots to the climates their regions make. Each pair uses one Heat Furnace and one Cooling Unit.
-  const pairVars = [];
-  if (o.pairs && o.heat>0 && o.cool>0){
-    const zs=new Set();
-    for (const pt of PAIR_TYPES){
-      if (pt.c==='freeze' && !o.allowFreeze) continue;
-      PAIRS.forEach((t,ti)=>{ const name='y_'+pt.key+'_'+ti, v={obj:-3*EPS-2*UCOST, heat:1, cool:1}; if (SL && SL.units) v.slots=2; else UW[name]=2;   // dearer than two lone units: pairs only when they earn more
-        let useful=false;
-        for (const r of ['A','B','AB']){ const zk=TEMP_ZONE[regionTemp(pt,r)]; if (!zk) continue;
-          if (t['f'+r]){ v['pcf_'+zk]=(v['pcf_'+zk]||0)-t['f'+r]; useful=true; }
-          if (t['w'+r]){ v['pcw_'+zk]=(v['pcw_'+zk]||0)-t['w'+r]; useful=true; }
-          zs.add(zk); }
-        if (!useful || (o.pairOnly && !o.pairOnly.has(name))) return;
-        V[name]=v; if (!o.pairRelax) model.ints[name]=1; pairVars.push({name, pt, ti}); });
-    }
-    // pf_z / pw_z: Farmland and Woodland of climate z that sit in pair slots instead of lone units
-    for (const zk of zs){
-      if (!active.some(z=>z.key===zk)){ C['slot_'+zk]={max:0}; C['mix_'+zk]={max:0}; C['wmax_'+zk]={max:0}; C['fcap_'+zk]={max:0}; active.push(ZONES.find(z=>z.key===zk)); }
-      C['pcf_'+zk]={max:0}; C['pcw_'+zk]={max:0};
-      V['pf_'+zk]={['pcf_'+zk]:1, ['slot_'+zk]:-1, ['mix_'+zk]:-1, ['fcap_'+zk]:-1}; model.ints['pf_'+zk]=1;
-      V['pw_'+zk]={['pcw_'+zk]:1, ['slot_'+zk]:-1, ['mix_'+zk]:-2, ['wmax_'+zk]:-1}; model.ints['pw_'+zk]=1;
-    }
-  }
   const crops = [...new Map([...requests.map(r=>r.crop), ...fillers, ...(o.demandCrops||[])].map(c=>[c.id,c])).values()];
   const reqOf = Object.fromEntries(requests.map(r=>[r.crop.id, r.plots]));
   const fillOk = new Set(o.fill ? fillers.map(c=>c.id) : []);
@@ -1576,8 +1528,8 @@ function plan(requests, fillers, o, lp){
     for (const zk of zonesFor(c)){
       const z = ZONES.find(q=>q.key===zk);
       if (!active.includes(z)) continue;
-      // crops with no climate need grow on open ground, kept out of unit ranges unless you ask to fill spare unit space
-      if (zk!=='open' && c.temp===0 && !c.light && !o.neutralOk) continue;
+      // crops with no climate need grow on open ground, kept out of unit ranges
+      if (zk!=='open' && c.temp===0 && !c.light) continue;      // no-climate crops grow on open ground
       const pv = plotValue(c, z, o);
       if (pv.eff<=0) continue;
       const coin = coinOf(c,pv), wood = woodOf(c,pv);
@@ -1730,10 +1682,8 @@ function plan(requests, fillers, o, lp){
   } finally { LP.tl=tl0; }
   const val = k => Math.round(res[k]||0);
   const counts = {}; for (const z of ZONES) if (z.key!=='open') counts[z.key]=val('n_'+z.key);
-  const pairs = pairVars.map(pv=>({pt:pv.pt, ti:pv.ti, n:val(pv.name)})).filter(x=>x.n>0);
   const hosted = guestVars.flatMap(gv=>gv.gs.slice(0, Math.round(gv.names.reduce((t,n)=>t+val(n),0))));
   const guestCoin = hosted.reduce((t,g)=>t+g.bonus,0);
-  const pairSlots = {}; for (const z of ZONES) if (z.key!=='open') pairSlots[z.key]={farm:val('pf_'+z.key), wood:val('pw_'+z.key)};
   const placed = [];
   for (const xv of xvars){ const n = val(xv.name); if (n) placed.push({crop:xv.crop, zone:xv.zone, plots:n, pv:xv.pv, coin:xv.coin, wood:xv.wood}); }
   const byCrop = {};
@@ -1799,7 +1749,7 @@ function plan(requests, fillers, o, lp){
   const foodCoin = food.reduce((t,f)=>t+f.perHour*f.price,0);
   const coinRate = out.reduce((s,p)=>s+p.plots*p.coin, 0) - consumed + mineCoin + (o.extraCoin||0) + guestCoin + autoCoin + extrasCoin - foodCoin;
   const woodRate = out.reduce((s,p)=>s+p.plots*p.wood, 0);
-  return {feasible: res.feasible!==false, raw: res, counts, pairs, pairSlots, hosted, placed: out, coinRate, woodRate, sandRate, mines, mineCoin, made, shortfall, consumed, mode, objective: res.result, model,
+  return {feasible: res.feasible!==false, raw: res, counts, hosted, placed: out, coinRate, woodRate, sandRate, mines, mineCoin, made, shortfall, consumed, mode, objective: res.result, model,
     auto, autoMach, autoMachR, autoCoin, autoUse, goodsUse, extraCount, extrasCoin, workers, poolBusy, power, food, foodCoin, foodNeed, foodShort, limited:!!res.limited, exact:!!lp.exact, shortlisted:!!(o.oneRecipe && o.shortlisted && (o.auto||[]).length)};
 }
 
@@ -1811,7 +1761,7 @@ const HOST_COST = { small:[{slot:1,mix:2,wmax:1},{slot:1,mix:2,wmax:1}], cool:[{
 const hostCost = (k, h) => HOST_COST[k].slice(0,h).reduce((t,c)=>({slot:t.slot+c.slot, mix:t.mix+c.mix, wmax:t.wmax+c.wmax}), {slot:0,mix:0,wmax:0});
 const hostFarm = (k, w, h=1) => { const c=hostCost(k,h); return w>UNIT[k].Wmax-c.wmax ? -1 : Math.min(UNIT[k].F0-c.slot-w, UNIT[k].F0+4-c.mix-2*w); };   // h hosted buildings
 function distribute(zone, n, farmList, woodList, o, hosts=0){
-  const u = UNIT[zone.geo], capF = Math.min(u.F0, zone.geo==='cool'?o.capCool:o.capSmall);
+  const u = UNIT[zone.geo], capF = u.F0;
   const W = woodList.length, F = farmList.length;
   if (n<=0) return null;
   const hOf = i => (i<hosts?1:0) + (i+n<hosts?1:0);   // a second guest goes in once every unit has one
@@ -1837,43 +1787,7 @@ function distribute(zone, n, farmList, woodList, o, hosts=0){
   return ws.map((w,i)=>{ const un={w, host:hOf(i), wood:woodList.slice(wi,wi+w), farm:farmList.slice(fi,fi+fs[i])}; wi+=w; fi+=fs[i]; return un; });
 }
 
-// Best plan with overlapping pairs. With HiGHS the model holding every pair layout is solved exactly in one go.
-// The fallback solver is slower, so it solves without pairs, asks the relaxed problem which pair layouts help, then
-// solves with each of those (up to 6, within a time budget) and keeps the best.
-function planBest(requests, fillers, o, lp){
-  const withPairs = o.pairs && o.heat>0 && o.cool>0;
-  // The model with every pair layout can also choose none, so when it's solved to the end it's the answer
-  if (lp.exact && withPairs){
-    const full = plan(requests, fillers, o, lp);
-    // no pair in it: nothing for the pair-free plan to beat. Except with one recipe per machine, where each model
-    // shortlists its own products, so the pair-free model can find a better product mix: then solve both and keep the better.
-    const shortlists = o.oneRecipe && (o.auto||[]).length;
-    if (full.feasible && !(full.pairs||[]).length && !shortlists) return full;
-    // A pair has to earn its keep: the solver may stop within a hair of the best, which can leave a pair whose
-    // second unit does nothing. Keep it only when it clearly beats the plan without pairs.
-    const base = plan(requests, fillers, {...o, pairs:false}, lp);
-    if (full.feasible && !(full.pairs||[]).length) return full.objective > base.objective + 1e-6 ? full : base;
-    const tol = Math.max(1e-6, 3e-4*Math.abs(base.objective||0));
-    return full.feasible && full.objective > base.objective + tol ? full : base;
-  }
-  const base = plan(requests, fillers, {...o, pairs:false}, lp);
-  // the fallback solver can't bound its relaxed solves, and they can run for minutes: no pair search there
-  if (!withPairs || !lp.exact) return base;
-  const t0 = lpNow(), BUDGET = 6000;
-  const rel = plan(requests, fillers, {...o, lpOnly:true}, lp);
-  const pick = r => Object.keys(r.raw||{}).filter(k=>k.startsWith('y_') && r.raw[k]>1e-6).sort((a,b)=>r.raw[b]-r.raw[a]).slice(0,6);
-  // also ask without hosted buildings, so a pair isn't hidden behind them
-  const cands = [...new Set([...pick(rel), ...((o.guests||[]).length ? pick(plan(requests, fillers, {...o, lpOnly:true, guests:[]}, lp)) : [])])];
-  let best = base;
-  const tried = new Set();
-  const tryOne = name => { if (tried.has(name) || lpNow()-t0 > BUDGET) return; tried.add(name);
-    const r = plan(requests, fillers, {...o, pairOnly:new Set([name])}, lp);
-    if (r.feasible && r.objective > best.objective + 1e-6) best = r; };
-  cands.forEach(tryOne);
-  // then every layout of the pair type that won
-  if (best.pairs && best.pairs.length){ const pt=best.pairs[0].pt.key; PAIRS.forEach((t,ti)=>tryOne('y_'+pt+'_'+ti)); }
-  return best;
-}
+function planBest(requests, fillers, o, lp){ return plan(requests, fillers, o, lp); }
 
 // Ranked goals: best for the first, then the best for the next without giving up more than 0.1% of the ones before
 function planRanked(requests, fillers, o, lp, order){
@@ -1886,19 +1800,6 @@ function planRanked(requests, fillers, o, lp, order){
   r.ranked = order; return r;
 }
 
-// Fill each overlapping pair's slots from the plots set aside for pairs (by climate). Returns one entry per pair.
-function distributePairs(pairs, pool){
-  const out=[];
-  for (const u of pairs) for (let k=0;k<u.n;k++){
-    const t=PAIRS[u.ti], plots=[], free=[];
-    // nearest the units first, so a part-filled row or column stays in one piece
-    const near=([x,y,s])=>Math.min(Math.hypot(x+s/2-0.5, y+s/2-0.5), Math.hypot(x+s/2-t.dx-1, y+s/2-1));
-    for (const [x,y,s,reg] of t.plots.slice().sort((a,b)=>near(a)-near(b))){ const zk=TEMP_ZONE[regionTemp(u.pt,reg)], q=zk && pool[zk] && pool[zk][s===4?'wood':'farm'];
-      if (q && q.length) plots.push({x,y,s,reg,p:q.shift()}); else free.push({x,y,s,reg,temp:regionTemp(u.pt,reg)}); }
-    out.push({pair:true, pt:u.pt, ti:u.ti, dx:t.dx, plots, free});
-  }
-  return out;
-}
 
 
 
@@ -2084,9 +1985,9 @@ const MODULE_RV = {kitchen:[0,2,4,8,10,13,16,19], crafting:[0,5,7,10,12,17,18,19
 const moduleAt = (k,rv) => { let l=0; MODULE_RV[k].forEach((r,i)=>{ if(i&&rv>=r) l=i; }); return l; };
 const ORE_TIER = {'Mineral Sand':1,'Coarse-Sifted Ore':8,'Sintered Ore Brick':64,'Refined Ore':512,'Microcrystalline Ore Plate':2048};
 const FRONTIER_CLEAN = {"small": [{"w": 0, "f": 24, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-4, 4], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2], [4, 4]], "wood": []}, {"w": 1, "f": 23, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-4, 4], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[4, 4]]}, {"w": 2, "f": 22, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, 4], [4, 4]]}, {"w": 3, "f": 21, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, 4]]}, {"w": 4, "f": 20, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, -6], [4, 4]]}, {"w": 5, "f": 18, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 6, "f": 16, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [2, -4], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, 4], [0, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 7, "f": 14, "farm": [[-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [2, -4], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, -2], [-6, 4], [0, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 8, "f": 12, "farm": [[-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -2], [0, 2], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, -2], [-6, 4], [0, -6], [0, 4], [4, -6], [4, -2], [4, 4]]}], "cool": [{"w": 0, "f": 32, "farm": [[-5, -5], [-5, -3], [-5, -1], [-5, 1], [-5, 3], [-5, 5], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": []}, {"w": 1, "f": 31, "farm": [[-5, -5], [-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": [[-7, 5]]}, {"w": 2, "f": 30, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": [[-7, -7], [-7, 5]]}, {"w": 3, "f": 29, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [5, 5]]}, {"w": 4, "f": 28, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [5, -7], [5, 5]]}, {"w": 5, "f": 26, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [1, 5], [5, -7], [5, 5]]}, {"w": 6, "f": 24, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, 5], [1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 7, "f": 22, "farm": [[-5, -3], [-5, -1], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, 1], [-7, 5], [-1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 8, "f": 20, "farm": [[-5, -3], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, -1], [-7, 5], [-3, 5], [1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 9, "f": 18, "farm": [[-5, -3], [-5, -1], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, 1], [-7, 5], [-3, 5], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 10, "f": 16, "farm": [[-5, -3], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -1], [-7, 5], [-3, 5], [-1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 11, "f": 14, "farm": [[-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -3], [-7, 1], [-7, 5], [-3, 5], [-1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 12, "f": 12, "farm": [[-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -3], [-7, 1], [-7, 5], [-3, -7], [-3, 5], [1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}]};
-const FORM_IDS = ['sv','rv','farmPlots','woodPlots','farmLvl','woodLvl','eco','heat','cool','lamp','mines','kilns','benches','useHeat','useCool','useLamp','extras','pairs','fillUnits','freeze',
-  'watering','hauling','persona','events','slotCost','unlockCost','autoProd','power','gens','usePower','feed','hours','woodValue','capSmall','capCool','fill','session','goalMode','haveCoin','haveTier','haveWB','haveOre','haveSand',
-  'needCoin','needWood','needSand','haveHab','kitchen','crafting','detector','reserve'];
+const FORM_IDS = ['sv','rv','farmPlots','woodPlots','farmLvl','woodLvl','eco','heat','cool','lamp','mines','kilns','benches','extras','freeze',
+  'watering','hauling','events','slotCost','unlockCost','autoProd','power','gens','usePower','feed','woodValue','fill','session','goalMode','haveCoin','haveTier','haveWB','haveOre','haveSand',
+  'needCoin','needWood','needSand','haveHab','kitchen','crafting','detector'];
 const DEFAULT_STATE = {requests:[], custom:[], noFill:[],
   products:[], crewLvl:3, tab:'layout', layoutView:'map', mode:'quick'};
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2112,7 +2013,6 @@ function cleanState(raw){
   // Simple mode: the goal you picked there and your event-crop plot counts
   st.simpleGoal=['rv','coin'].includes(d.simpleGoal)?d.simpleGoal:null;
   st.evPlots={}; if (d.evPlots && typeof d.evPlots==='object') for (const c of CROPS.filter(c=>c.event)) if (d.evPlots[c.id]!=null) st.evPlots[c.id]=Math.round(nb(d.evPlots[c.id],0,42,4));
-  st.genLvl=[1,2,3,4,5].includes(+d.genLvl)?+d.genLvl:null; st.genN=[1,2,3].includes(+d.genN)?+d.genN:null;
   if (typeof d.tab==='string') st.tab=d.tab;
   st.done={}; if (d.done&&typeof d.done==='object') for (const k of Object.keys(d.done).slice(0,300)) if (typeof k==='string' && k.length<200) st.done[k]=1;
   const pids=new Set(PROC.map(r=>r.id));
@@ -2148,28 +2048,22 @@ function buildSelects(){
   fillSelect('eco', range(0,9), l=>l===0?'None':'Lv '+l);
   for (const k of ['heat','cool','lamp']) fillSelect(k, range(0,3));
   fillSelect('power', range(0,5), l=>l===0?'None':'Lv '+l+' · '+fmt(GEN.w[l])+' W'+(rv<GEN.rv[l]?' · RV '+GEN.rv[l]:'')); fillSelect('gens', range(0,3));
-  fillSelect('reserve', range(0,10)); fillSelect('mines', range(0,10)); fillSelect('kilns', range(0,4)); fillSelect('benches', range(0,4));
-  fillSelect('hours', [0,0.5,1,2,3,4,6,8,12,24], h=>h===0?'Always on':h+' h');
-  fillSelect('capSmall', range(1,24)); fillSelect('capCool', range(1,32));
+  fillSelect('mines', range(0,10)); fillSelect('kilns', range(0,4)); fillSelect('benches', range(0,4));
   fillSelect('session', [1,2,4,6,8,12,24,48,72], h=>h+' h');
   
   for (const [k,n] of [['kitchen',7],['crafting',8],['detector',10]]) fillSelect(k, range(0,n), l=>l?'Lv '+l+(rv<MODULE_RV[k][l]?' · RV '+MODULE_RV[k][l]:''):'None');
 }
-const DEFAULTS = {hours:'0', capSmall:'24', capCool:'32', session:'8', rv:'12'};
+const DEFAULTS = {session:'8', rv:'12'};
 function readForm(){ const o={}; for (const k of FORM_IDS){ const el=$(k); o[k]= el.type==='checkbox'?el.checked:el.value; } return o; }
 // Saves from before a setting existed: give it the default it would have had
 function migrateForm(f){ const rv=Math.max(1,Math.min(MAX_RV,parseInt(f&&f.rv)||12));
   if (f && !('feed' in f)) $('feed').checked=true;
-  // settings version 2: overlapping heat and cold became opt-in
-  if (f && !(parseInt(f.sv)>=2)){ $('pairs').checked=false; }
-  // settings version 3: the old Quick-mode bug could leave either unit capacity at 1; put both back once
-  if (f && !(parseInt(f.sv)>=3) && (String(f.capSmall)==='1' || String(f.capCool)==='1')){ $('capSmall').value=DEFAULTS.capSmall; $('capCool').value=DEFAULTS.capCool; }
   // settings version 4: the event switch meant Harvest Moon; the new season starts switched off
   if (f && !(parseInt(f.sv)>=4)) $('events').checked=false;
   if (f) $('sv').value='4';
-  // an earlier version reset these to 1 when switching to Quick; nobody means 1 Farmland per unit
-  if (f && String(f.capSmall)==='1' && String(f.capCool)==='1'){ $('capSmall').value=DEFAULTS.capSmall; $('capCool').value=DEFAULTS.capCool; }
-  if (f && !('power' in f)){ $('power').value=String(myGenLvl(rv)); $('gens').value=String(myGenN(rv)); $('usePower').checked=true; } }
+  if (f && !('power' in f)){ $('power').value=String(myGenLvl(rv)); $('gens').value=String(myGenN(rv)); $('usePower').checked=true; }
+  // the Heat Furnace / Cooling Unit / Sunlamp ticks are gone: one switched off becomes a count of 0
+  if (f) for (const [k,id] of [['useHeat','heat'],['useCool','cool'],['useLamp','lamp']]) if (f[k]===false) $(id).value='0'; }
 function writeForm(o){ for (let [k,v] of Object.entries(o||{})){ if (!FORM_IDS.includes(k)) continue; const el=$(k); if(!el) continue; if (k==='rv') v=Math.max(1,Math.min(MAX_RV,parseInt(v)||12));
   if (el.type==='checkbox') el.checked=!!v; else { const was=el.value; el.value=String(v); if (el.tagName==='SELECT' && el.selectedIndex<0){
       // a number this RV can't have (40 Farmland at RV 4): take the most it allows
@@ -2192,7 +2086,7 @@ function available(c){
   return {ok:true};
 }
 // Settings only Custom shows: Quick and Start over put them back to how the page starts
-const QUICK_RESET = ['usePower','feed','autoProd','watering','hauling','persona','fillUnits','freeze','pairs','extras','useHeat','useCool','useLamp','reserve','hours','capSmall','capCool','woodValue'];
+const QUICK_RESET = ['usePower','feed','autoProd','watering','hauling','freeze','extras','woodValue'];
 let PRISTINE=null;
 function quickDefaults(){ if (!PRISTINE) return; const f={}; for (const k of QUICK_RESET) if (k in PRISTINE) f[k]=PRISTINE[k];
   f.slotCost='500'; f.unlockCost=true;   // Simple skips Aniimo that add under 500 coin an hour: 1-4 fewer for under 1% of coin
@@ -2209,7 +2103,7 @@ function maxAll(){
   for (const k of ['kitchen','crafting','detector']) $(k).value=moduleAt(k,rv);
   $('mines').value=placeAt('mine',rv); $('kilns').value=placeAt('kiln',rv); $('benches').value=placeAt('bench',rv);
   $('power').value=String(myGenLvl(rv)); $('gens').value=String(myGenN(rv));
-  $('useHeat').checked=$('useCool').checked=$('useLamp').checked=$('extras').checked=true;
+  $('extras').checked=true;
   $('maxAll').style.boxShadow='';
 }
 
@@ -2241,11 +2135,11 @@ function opts(){
   const fl=Math.max(1,int('farmLvl')), wl=int('woodLvl');
   return {
     farmPlots:int('farmPlots'), woodPlots: wl>0?int('woodPlots'):0,
-    heat:$('useHeat').checked?int('heat'):0, cool:$('useCool').checked?int('cool'):0, lamp:$('useLamp').checked?int('lamp'):0,
+    heat:int('heat'), cool:int('cool'), lamp:int('lamp'),
     allowFreeze:$('freeze').checked, watering:$('watering').checked, hauling:$('hauling').checked,
-    checkHours:parseFloat($('hours').value)||0, farmStorage:5*fl, woodStorage:4*(wl+1), woodValue:0, slotCost:Math.max(0,parseFloat($('slotCost').value)||0),
-    capSmall:int('capSmall')||24, capCool:int('capCool')||32, fill:$('fill').checked,
-    pairs:$('pairs').checked, neutralOk:$('fillUnits').checked,
+    farmStorage:5*fl, woodStorage:4*(wl+1), woodValue:0, slotCost:Math.max(0,parseFloat($('slotCost').value)||0),
+    fill:$('fill').checked,
+
     powerLvl:$('usePower').checked?int('power'):0, gens:int('gens'), feed:$('feed').checked,
   };
 }
@@ -2329,7 +2223,7 @@ function renderFillChips(){
 
 // ---------- Item rows ----------
 const PRODUCT_NAMES = [...new Set(PROC.filter(r=>!offSeason(r.u.ev)).map(r=>r.n))];
-function chainCtx(o){ return {avoid:new Set(SIMPLE()?[]:(state.avoid||[])), choose:SIMPLE()?{}:(state.recipeFor||{}), rv:int('rv'), workerLvl:state.crewLvl===4?4:3, persona:$('persona').checked, kitchen:int('kitchen'), crafting:int('crafting'),
+function chainCtx(o){ return {avoid:new Set(SIMPLE()?[]:(state.avoid||[])), choose:SIMPLE()?{}:(state.recipeFor||{}), rv:int('rv'), workerLvl:state.crewLvl===4?4:3, kitchen:int('kitchen'), crafting:int('crafting'),
   detector:int('detector'), events:$('events').checked, heat:o.heat>0, cool:o.cool>0, freezeOk:$('freeze').checked, lamp:o.lamp>0, oneRecipe:true}; }   // each machine sticks to one recipe (switching recipes by hand isn't planned for)
 // Plots of crops needed per 1 item an hour, assuming each crop gets its best climate
 function plotsPerItem(recipe, ctx, o){
@@ -2430,7 +2324,7 @@ function solveFor0(reqs, fillers, o, gs){
   if (m==='target' && first.raw && first.raw.r>0) second=planBest(reqs, fillers, {...o, minR:first.raw.r*(1-1e-6), coinFirst:true}, SOLVER);
   else if (m==='wood') second=planBest(reqs, fillers, {...o, goal:{mode:'coin'}, minWood:Math.max(0, first.woodRate*(1-1e-6)-1e-9)}, SOLVER);
   // with a minimum earning per Aniimo, a slot counts against the coin it brings in
-  const units=r=>Object.values(r.counts||{}).reduce((t,n)=>t+n,0)+2*(r.pairs||[]).length;
+  const units=r=>Object.values(r.counts||{}).reduce((t,n)=>t+n,0);
   const net=r=>r.coinRate-(o.slotCost||0)*slotsUsed(r)-UNIT_COST*units(r);
   return second && second.feasible && net(second) > net(first) + 1e-6 ? second : first;
 }
@@ -2526,10 +2420,9 @@ function planSteps(L){
   const short=(arr,max=3)=>arr.slice(0,max).join(', ')+(arr.length>max?` +${arr.length-max}`:'');
   const steps=[];
   // climate units
-  { const g=new Map(); let pairs=0;
-    for (const x of real||[]){ if (x.pair){ pairs++; continue; } const k=x.zone.unit+'|'+x.zone.key; g.set(k,{u:x.zone.unit, z:x.zone.key, n:((g.get(k)||{}).n||0)+1}); }
+  { const g=new Map();
+    for (const x of real||[]){ const k=x.zone.unit+'|'+x.zone.key; g.set(k,{u:x.zone.unit, z:x.zone.key, n:((g.get(k)||{}).n||0)+1}); }
     const items=[...g.values()].map(({u,z,n})=>({t:plural(UNITNAME[u],n), sub:u==='lamp'||!SETTING[z]?'':'on '+SETTING[z], sw:'--unit-'+u}));
-    if (pairs) items.push({t:plural('overlap pair',pairs), sub:'a Heat Furnace and a Cooling Unit with their ranges overlapping', sw:'--unit-heat'});
     if (items.length) steps.push({id:'c', tab:'layout', title:'Place climate units', intro:'Each one warms, cools or lights the plots around it.', items}); }
   // crops, by where they grow
   { const c=new Map(); for (const p of best.placed){ const k=p.crop.id+'|'+p.zone.key+'|'+p.zone.unit, e=c.get(k)||{p, plots:0}; e.plots+=p.plots; c.set(k,e); }
@@ -2738,7 +2631,7 @@ function renderCrew(){
     return `<div class="cc" style="--jc:var(${jobVar(r.job)})"><div class="top">${jobChip(r.job, r.lvl>1?' Lv '+r.lvl+'+':'')}<span class="n">${r.n}</span></div><div class="for">${r.does}</div>${r.busy>0.005?`<div class="for"><b>${Math.round(100*r.busy/Math.max(1,r.n))}%</b> busy on machines${r.n>1?' each':''}</div>`:''}${head}${pers}
       ${groups.length?`<details class="opts"><summary>${all.length} option${all.length>1?'s':''} · tap the ones you own</summary>${chips}${note?`<p class="muted">${note}</p>`:''}</details>`:''}</div>`;
   };
-  $('pane-crew').innerHTML = `<div class="head"><p class="note" style="max-width:60ch"><b>${crewMin}</b>${cap?` of ${cap}`:''} Aniimo slots used${int('reserve')?` (${int('reserve')} kept free)`:''}.${cap&&crewMin>cap?' <b>More than your Home holds.</b>':''} <i class="tip" tabindex="0" data-tip="Climate units, Mines, Wells and leisure spots each keep their own worker. Machines don't run all the time, so they share: each job gets enough workers for its total machine time, plus a little for field work. If plots or machines sit waiting in game, add another worker for that job.">?</i></p>
+  $('pane-crew').innerHTML = `<div class="head"><p class="note" style="max-width:60ch"><b>${crewMin}</b>${cap?` of ${cap}`:''} Aniimo slots used.${cap&&crewMin>cap?' <b>More than your Home holds.</b>':''} <i class="tip" tabindex="0" data-tip="Climate units, Mines, Wells and leisure spots each keep their own worker. Machines don't run all the time, so they share: each job gets enough workers for its total machine time, plus a little for field work. If plots or machines sit waiting in game, add another worker for that job.">?</i></p>
     <label class="f" style="width:170px"><span>Suggested workers <i class="tip" tabindex="0" data-tip="Lv 3 picks are regular forms you can catch. Lv 4 picks are mostly Prismana forms, which are rare. Level changes machine and Mine speed (Lv 3 does 120 work a minute at a Mine, Lv 4 does 150).">?</i></span><select id="crewLvl"><option value="3"${lv===3?' selected':''}>Lv 3 · easier to get</option><option value="4"${lv===4?' selected':''}>Lv 4 · Prismana</option></select></label></div>
     ${rosterHtml(roster, crewList, assign)}
     <div class="seg" role="group" aria-label="Show workers"><button type="button" data-cm="job" aria-pressed="${!fewest}">By job</button><button type="button" data-cm="fewest" aria-pressed="${fewest}">Fewest Aniimo</button></div>
@@ -2801,7 +2694,7 @@ function crewRows(best, real, o){
   if (jobs.E.size) rows.push({job:'Earth', field:true, n:1, does:'Reclaims soil: '+list(jobs.E)});
   if (jobs.D.size) rows.push({job:'Dark', field:true, n:1, does:'Reaps: '+list(jobs.D)});
   if (o.watering && best.placed.length) rows.push({job:'Water', field:true, n:1, does:'Waters every plot'});
-  const cnt={scorch:0,warm:0,cool:0,freeze:0,lamp:0}; for (const u of real){ if (u.pair){ cnt[u.pt.h]++; cnt[u.pt.c]++; } else cnt[u.zone.key]++; }
+  const cnt={scorch:0,warm:0,cool:0,freeze:0,lamp:0}; for (const u of real) cnt[u.zone.key]++;
   if (cnt.scorch+cnt.warm) rows.push({job:'Fire', n:cnt.scorch+cnt.warm, does:(cnt.scorch+cnt.warm)+' Heat Furnace'+(cnt.scorch+cnt.warm>1?'s':'')});
   if (cnt.cool) rows.push({job:'Ice', n:cnt.cool, does:cnt.cool+' Cooling Unit'+(cnt.cool>1?'s':'')+' on Cool'});
   if (cnt.freeze) rows.push({job:'Ice', lvl:2, n:cnt.freeze, does:cnt.freeze+' Cooling Unit'+(cnt.freeze>1?'s':'')+' on Freeze'});
@@ -2820,7 +2713,7 @@ const MACH_SIZE = {gen:[2,2], mill:[5.5,5.5], table:[4,4], claw:[3.5,3.5], dryer
 const CLIM_ZONE = {warm:'warm', cool:'cool', freeze:'freeze', light:'lamp'};
 
 // A cluster's local layout in tiles: its climate unit(s) with ranges, and its plots with what grows there.
-// A single unit sits at (0,0); an overlapping pair has the Heat Furnace at (0,0) and the Cooling Unit at (dx,0).
+// A unit sits at (0,0).
 function geomOf(u, style){ return withFaces(geomOf0(u, style)); }   // Packed is tightest: worker fronts may be covered
 // The tile in front of a climate unit, where its worker stands
 const coreFront=(q,d=q.face,k=1)=>{ const s=q.s; return d==='up'?{x:q.x,y:q.y-k,w:s,h:1} : d==='down'?{x:q.x,y:q.y+s+k-1,w:s,h:1} : d==='left'?{x:q.x-k,y:q.y,w:1,h:s} : {x:q.x+s+k-1,y:q.y,w:1,h:s}; };
@@ -2832,10 +2725,6 @@ function withFaces(G){
     q.face = best && best.n>0 ? best.d : null; }
   return G; }
 function geomOf0(u, style){
-  if (u.pair){ const dx=u.dx;
-    return {cores:[{x:0,y:0,s:1,unit:'heat',zk:u.pt.h},{x:dx,y:0,s:2,unit:'cool',zk:u.pt.c}],
-      ranges:[{x:-4,y:-4,w:9,h:9,unit:'heat',zk:u.pt.h},{x:dx-3.5,y:-3.5,w:9,h:9,unit:'cool',zk:u.pt.c}],
-      plots:u.plots.map(q=>({x:q.x,y:q.y,s:q.s,p:q.p})), c:[Math.floor((dx+2)/2),1]}; }
   const g=UNIT[u.zone.geo], pts=unitPoints(u.zone.geo, u.w, u.farm.length, style==='packed'?'packed':'clean', u.host);
   const fL=patchOrder(pts.farm, u.farm, 2, g.size/2), wL=patchOrder(pts.wood, u.wood, 4, g.size/2);
   const farm=pts.farm.map((xy,i)=>({x:xy[0],y:xy[1],s:2,p:fL[i]}));
@@ -2865,7 +2754,11 @@ const within = (a,R) => a.x >= R.x-1e-9 && a.y >= R.y-1e-9 && a.x+a.w <= R.x+R.w
 // Same-climate fields and crop patches. Units go down one climate setting at a time (the biggest group first, so it
 // gets the middle), each one beside the units of its own setting already placed, and turned so its crops face the same
 // crops already down: your Scorching furnaces make one hot field, and a crop split over two units makes one patch.
-const unitGroup=u=>u.pair ? 'pair' : u.zone.key;
+const unitGroup=u=>u.zone.key;
+// Heat and cold add up where ranges overlap, up to Scorching or Freeze. So two Scorching units' ranges may overlap, and
+// one may cover the other's plots (still Scorching), and the same for Freeze. Warm, Cool and Sunlamp ranges never
+// overlap anything: two Warm would make Scorching, and so on.
+const shareZone=(a,b)=>a===b && (a==='scorch' || a==='freeze');
 function groupOrder(list, sizeOf){
   const tot={}; for (const e of list){ const g=unitGroup(e.u); tot[g]=(tot[g]||0)+sizeOf(e); }
   return list.slice().sort((a,b)=>{ const ga=unitGroup(a.u), gb=unitGroup(b.u); return ga===gb ? sizeOf(b)-sizeOf(a) : (tot[gb]-tot[ga] || ga.localeCompare(gb)); }); }
@@ -2976,13 +2869,13 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
     let best=null;
     for (const [ox,oy] of offs){
       for (const [ri,R] of rots.entries()){
-        const cores=R.cores.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s})), parts=R.plots.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s}));
+        const zk=u.zone.key, cores=R.cores.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s,zk})), parts=R.plots.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s,zk}));
         const rr=R.ranges.map(q=>({x:ox+q.x,y:oy+q.y,w:q.w,h:q.h}));
-        const gsq=(R.guests||[]).map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s}));
+        const gsq=(R.guests||[]).map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s,zk}));
         const all=[...cores,...parts,...gsq];
         if (!all.every(onLand) || !rr.every(onLand)) continue;            // plots and ranges on your land
-        if (all.some(q=>ranges.some(r=>hit(q,r)) || solid.some(r=>hit(q,r)))) continue;   // nothing in another unit's range
-        if (rr.some(r=>solid.some(q=>hit(r,q)))) continue;                                  // this cluster's ranges stay clear of other plots
+        if (all.some(q=>ranges.some(r=>hit(q,r) && !shareZone(r.zk,zk)) || solid.some(r=>hit(q,r)))) continue;   // nothing in another unit's range (but Scorching by Scorching, Freeze by Freeze)
+        if (rr.some(r=>solid.some(q=>hit(r,q) && !shareZone(q.zk,zk)))) continue;                                  // this unit's range stays clear of other plots (same rule)
         const pl=F.pull(ccs[ri], ox, oy), spread=pl!==null ? pl : parts.reduce((t,q)=>t+Math.hypot(q.x+q.w/2-AX,q.y+q.h/2-AY),0);
         if (!best || spread<best.spread) best={ox,oy,R,all,rr,spread};
       }
@@ -3181,23 +3074,6 @@ function openSvg(openPlots, colorOf){
   return s+'</svg>';
 }
 
-// One cluster drawn on its own (used for overlapping pairs in the per-unit view)
-function clusterSvg(u, colorOf, style){
-  const G=geomOf(u, style), T=12, P=6;
-  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
-  for (const q of [...G.cores,...G.plots]){ x0=Math.min(x0,q.x); y0=Math.min(y0,q.y); x1=Math.max(x1,q.x+q.s); y1=Math.max(y1,q.y+q.s); }
-  for (const r of G.ranges){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
-  x0=Math.floor(x0); y0=Math.floor(y0); x1=Math.ceil(x1); y1=Math.ceil(y1);
-  const X=v=>P+(v-x0)*T, Y=v=>P+(v-y0)*T, W=(x1-x0)*T, Hh=(y1-y0)*T;
-  let s=`<svg viewBox="0 0 ${W+2*P} ${Hh+2*P}" role="img" aria-label="Overlapping pair layout">`;
-  for (let i=0;i<=x1-x0;i++) s+=`<line x1="${X(x0+i)}" y1="${P}" x2="${X(x0+i)}" y2="${P+Hh}" stroke="var(--line)" stroke-width="0.5"/>`;
-  for (let i=0;i<=y1-y0;i++) s+=`<line x1="${P}" y1="${Y(y0+i)}" x2="${P+W}" y2="${Y(y0+i)}" stroke="var(--line)" stroke-width="0.5"/>`;
-  for (const q of G.plots) s+=`<rect x="${X(q.x)+1}" y="${Y(q.y)+1}" width="${q.s*T-2}" height="${q.s*T-2}" rx="${q.s>2?3:2}" fill="var(${colorOf(q.p)})" fill-opacity="${PLOT_OP}"><title>${q.p.crop.name}</title></rect>`;
-  for (const r of G.ranges) s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" pointer-events="none"/>`;
-  for (const r of G.ranges) s+=edgeOver(rectPath(X(r.x),Y(r.y),r.w*T,r.h*T), `var(--unit-${r.unit})`, '4 3', 1.2, UNITNAME[r.unit]+' range');
-  for (const q of G.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="var(--unit-${q.unit})"/>`+coreMark(q,X,Y,T);
-  return s+'</svg>';
-}
 
 // ---------- Clean homeland map ----------
 // Tidy rather than tightest: each unit, each crop's open plots and each kind of building is one block; blocks keep a
@@ -3232,8 +3108,8 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
       if (!parts.every(onLand) || !rr.every(onLand)) continue;            // plots and ranges on your land
       const pb=bboxOf(parts), pad={x:pb.x-GAP,y:pb.y-GAP,w:pb.w+2*GAP,h:pb.h+2*GAP};
       if (solid.some(q=>hit(pad,q))) continue;                                    // keep a walkway
-      if (rangeRule ? !rangeRule(parts) : parts.some(q=>ranges.some(r=>hit(q,r)))) continue;
-      if (rr.some(r=>solid.some(q=>hit(r,q)))) continue;
+      if (rangeRule ? !rangeRule(parts) : parts.some(q=>ranges.some(r=>hit(q,r) && !shareZone(r.zk,V.zk)))) continue;
+      if (rr.some(r=>solid.some(q=>hit(r,q) && !shareZone(q.zk,r.zk)))) continue;
       solid.push(...parts); ranges.push(...rr); boxes.push(b);
       return {parts, rr, ox, oy, vi};
     }
@@ -3244,12 +3120,12 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
   const putPower=()=>{ const V=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, pen:k%2?1:0, parts:blockParts(B)}; }), got=place(V, ()=>true);
     if (got) pw=moveBlock(V[got.vi].B, got.ox, got.oy); };
   if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
-  // Units and pairs: one climate group at a time, each unit beside its group and its crops beside the same crops
+  // Units: one climate group at a time, each unit beside its group and its crops beside the same crops
   const placed=[]; let unplaced=0; const F=fieldAim();
   const order=groupOrder(real.map(u=>({u, G:geomOf(u,'clean')})), e=>e.G.cores.length*1000+e.G.plots.length);
   for (const {u,G} of order){
-    const vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0, cc:F.cropCentres(R.plots),
-      parts:[...R.cores.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s})), ...R.plots.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s})), ...(R.guests||[]).map(q=>({x:q.x,y:q.y,w:q.s,h:q.s}))],
+    const zk=u.zone.key, vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0, cc:F.cropCentres(R.plots), zk,
+      parts:[...R.cores.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...R.plots.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...(R.guests||[]).map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk}))],
       ranges:R.ranges.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,zk:q.zk,unit:q.unit}))}; });
     const got=place(vars, null, {at:F.anchor(u,ax,ay), pull:F.pull});
     if (!got){ unplaced++; continue; }
@@ -3480,9 +3356,10 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
     const unitOK=(u,R,ox,oy)=>{
       const parts=[...R.cores,...R.plots,...(R.guests||[])].map(q=>({x:q.x+ox,y:q.y+oy,w:q.s,h:q.s})), rr=R.ranges.map(q=>({x:q.x+ox,y:q.y+oy,w:q.w,h:q.h}));
       if (!parts.every(r=>inside(r) && !occ(r)) || !rr.every(r=>inside(r))) return false;
-      if (rr.some(r=>ranges.some(q=>hit(r,q)) || plotsK.some(q=>hit(r,q)))) return false;       // no shared or crossed ranges
+      const zk=u.zone.key;          // no shared or crossed ranges, but Scorching by Scorching and Freeze by Freeze
+      if (rr.some(r=>ranges.some(q=>hit(r,q) && !shareZone(q.zk,zk)) || plotsK.some(q=>hit(r,q) && !(q.u && shareZone(q.u.zone.key,zk))))) return false;
       const own=R.plots.map(q=>({x:q.x+ox,y:q.y+oy,w:q.s,h:q.s}));
-      return !own.some(r=>ranges.some(q=>hit(r,q))); };
+      return !own.some(r=>ranges.some(q=>hit(r,q) && !shareZone(q.zk,zk))); };
     // corners
     const at=[[X0,Y0],[X1-cw(1),Y0],[X1-cw(2),Y1-ch(2)],[X0,Y1-ch(3)]];
     for (let i=0;i<fits.length;i++){ const F=fits[i], ox=at[i][0]-F.f.x, oy=at[i][1]-F.f.y;
@@ -3547,7 +3424,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
     // Open ground goes down before the machines, so it stays together: one field (Woodland rows, then each Farmland crop
     // together) at the spot nearest the border where it fits; else a tidy block per crop (halved until it fits); any
     // plots left go one by one along the edges after the machines.
-    const keepOut=p=>sens(p) || !$('fillUnits').checked;      // open-ground crops stay out of every range unless you fill units
+    const keepOut=()=>true;      // open-ground crops stay out of every range
     const fitsAt=(parts,ox,oy)=>parts.every(q=>{ const r={x:q.x+ox, y:q.y+oy, w:q.w, h:q.h}; return !occ(r) && !(keepOut(q.p) && ranges.some(R=>hit(r,R))); });
     const putPlots=(parts,ox,oy)=>{ for (const q of parts){ const r={x:q.x+ox, y:q.y+oy, w:q.s, h:q.s}; fill(r); open.push({x:r.x, y:r.y, s:q.s, p:q.p}); if (sens(q.p)) plotsK.push(r); } };
     let openBox=null; const looseW=[], looseF=[];
@@ -3574,7 +3451,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
       for (const t of T.left) if (!edgeOne(t)) return null; }
     // open ground left over: plot by plot along the edges
     for (const [list,s] of [[looseW,4],[looseF,2]]) for (const p of list){ const g='p:'+p.crop.id;
-      const r=putFirst(s,s, q=>!((sens(p) || !$('fillUnits').checked) && ranges.some(R=>hit(q,R))), g); if (!r) return null;   // open-ground crops stay out of every range unless you fill units
+      const r=putFirst(s,s, q=>!ranges.some(R=>hit(q,R)), g); if (!r) return null;   // open-ground crops stay out of every range
       fill(r); (kin[g]||(kin[g]=[])).push(r); open.push({x:r.x, y:r.y, s, p}); if (sens(p)) plotsK.push(r); }
     // Pull machines outward: rows can leave a small machine stranded toward the middle when nothing near the edge
     // lined up with it. Deepest first, each moves to the free spot nearest the edge that sits against something
@@ -3615,15 +3492,8 @@ function renderLayout(){
   lastPlan.layoutStale=false;
   const {real, best, o, colorOf}=lastPlan, style=['packed','square'].includes(state.layoutStyle)?state.layoutStyle:'clean';
   const cards=[]; const cnt={heat:0,cool:0,lamp:0}, lastOf={};
-  let pn=0;
   for (const u of real){
     const t={}; for (const p of [...u.wood,...u.farm]){ t[p.crop.id]=t[p.crop.id]||{p,n:0}; t[p.crop.id].n++; }
-    if (u.pair){ cnt.heat++; cnt.cool++; pn++; lastOf.heat=lastOf.cool=cards.length;
-      const ice=u.pt.c==='freeze';
-      cards.push(`<div class="ucard pair"><div class="top"><b><span class="dot" style="background:var(--unit-heat)"></span><span class="dot" style="background:var(--unit-cool)"></span>Overlap pair ${pn}</b><span>${jobChip('Fire')}${jobChip('Ice', ice?' Lv 2':'')}</span></div>
-        <div class="zones"><span class="pill">Furnace · ${SETTING[u.pt.h]}</span><span class="pill">Cooling · ${SETTING[u.pt.c]}</span><span class="pill hot">Overlap · ${TEMP_NAME[Math.max(-2,Math.min(2,u.pt.ht+u.pt.ct))]}</span></div>
-        ${clusterSvg(u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}</div></div>`);
-      continue; }
     cnt[u.zone.unit]++; lastOf[u.zone.unit]=cards.length;
     cards.push(`<div class="ucard"><div class="top"><b><span class="dot" style="background:var(--unit-${u.zone.unit})"></span>${UNITNAME[u.zone.unit]} ${cnt[u.zone.unit]}</b><span><span class="pill">${SETTING[u.zone.key]}</span>${jobChip(WORKER[u.zone.key].replace(' Lv 2',''), WORKER[u.zone.key].includes('Lv 2')?' Lv 2':'')}</span></div>${fieldSvg(u.zone,u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}${(u.guests||[]).length?`<span>Hosts the ${(u.guests||[]).map(gu=>MACH[gu.key].name).join(' and the ')}${Object.keys(t).length?'':(u.guests.length>1?', which work faster inside this range':', which works faster inside this range')}</span>`:''}</div></div>`);
   }
@@ -3636,7 +3506,7 @@ function renderLayout(){
   const view=['units','power'].includes(state.layoutView)?state.layoutView:'map';
   // Clean vs Packed only differs for full units; part-filled units always use their tightest layout
   const same=u=>JSON.stringify(unitPoints(u.zone.geo,u.w,u.farm.length,'clean',u.host))===JSON.stringify(unitPoints(u.zone.geo,u.w,u.farm.length,'packed',u.host));
-  const anyFull=view==='map' || real.some(u=>!u.pair && !same(u));
+  const anyFull=view==='map' || real.some(u=>!same(u));
   const seg=`<div class="seg" role="group" aria-label="Layout view"><button type="button" data-view="units" aria-pressed="${view==='units'}">Each unit</button><button type="button" data-view="map" aria-pressed="${view==='map'}">Homeland map</button><button type="button" data-view="power" aria-pressed="${view==='power'}">Power grid</button></div>
     <div class="seg" role="group" aria-label="Layout style"${anyFull?'':' title="Clean grid and Packed come out the same for these units."'}><button type="button" data-style="clean" aria-pressed="${style==='clean'}"${anyFull?'':' disabled'}>Clean grid</button><button type="button" data-style="packed" aria-pressed="${style==='packed'}"${anyFull?'':' disabled'}>Packed</button><button type="button" data-style="square" aria-pressed="${style==='square'}"${view==='map'?'':' hidden'}>Square</button></div>${anyFull?'':'<span class="note">Clean grid and Packed come out the same here.</span>'}`;
   if (view==='map'){ renderHomeMap(seg, style); return; }
@@ -3656,7 +3526,7 @@ function renderLayout(){
 function unitWorth(){
   if (!lastPlan || !lastPlan.real) return null;
   if (lastPlan.worth) return lastPlan.worth;
-  const used={heat:0,cool:0,lamp:0}; for (const u of lastPlan.real){ if (u.pair){ used.heat++; used.cool++; } else used[u.zone.unit]++; }
+  const used={heat:0,cool:0,lamp:0}; for (const u of lastPlan.real) used[u.zone.unit]++;
   const form=readForm(), keep={crewLvl:state.crewLvl, land:state.land}, out={};
   const etaOf=(b,n)=>n ? Math.max(n.coin>0?n.coin/b.coinRate:0, n.wood>0?n.wood/b.woodRate:0, n.sand>0?n.sand/b.sandRate:0) : null;
   const need=lastPlan.gs.need, base={coin:lastPlan.best.coinRate, eta:etaOf(lastPlan.best, need)}, tl0=LP.tl, gap0=LP.gap;
@@ -3760,7 +3630,6 @@ const COMPACT = {"small":{"0,1":{"farm":[[0,-2]],"wood":[]},"0,2":{"farm":[[-2,-
 // they don't all fit this way (then the usual layout is used).
 // corner: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left
 function cornerGeom(u, corner){
-  if (u.pair) return null;
   const g=UNIT[u.zone.geo], lo=g.lo, hi=g.hi, core={x:0,y:0,w:g.size,h:g.size}, R={x:lo,y:lo,w:hi-lo,h:hi-lo};
   const top=corner<2, left=corner===0||corner===3, C=[left?lo-4:hi+4, top?lo-4:hi+4];
   const out=r=>Math.max(top ? lo-r.y : r.y+r.h-hi, left ? lo-r.x : r.x+r.w-hi);       // how far it reaches past the outer sides
@@ -4049,46 +3918,31 @@ function autoCandidates(ctx0){
 }
 function layoutUnits(best, o){
   const units=[]; let distErr=false;
-  const pool={};                                   // plots of each climate set aside for overlapping pairs
   for (const z of ZONES){
     if (z.key==='open') continue;
     const pl=best.placed.filter(p=>p.zone.key===z.key).sort((a,b)=>a.requested-b.requested);
     const farm=[], wood=[]; for (const p of pl) for (let i=0;i<p.plots;i++) (p.crop.kind==='wood'?wood:farm).push(p);
-    const ps=(best.pairSlots||{})[z.key]||{farm:0,wood:0};
-    pool[z.key]={farm:farm.splice(0,ps.farm), wood:wood.splice(0,ps.wood)};
+    farm.reverse(); wood.reverse();
     const n=best.counts[z.key]; if(!n){ if (farm.length||wood.length) distErr=true; continue; }
     const guests=(best.hosted||[]).filter(g=>g.zone===z.key);
-    const list=distribute(z,n,farm.reverse(),wood.reverse(),o,guests.length);
-    if (!list){ distErr=true; continue; }
-    list.forEach((un,i)=>{ const gs=[guests[i], guests[i+n]].slice(0, un.host||0).filter(Boolean);
-      // two only when both fit on the map with these plots (otherwise the second is placed like any other building)
-      while (gs.length && ['clean','packed'].some(st=>(unitPoints(z.geo, un.w, un.farm.length, st, gs.length).guests||[]).length<gs.length)) gs.pop();
-      units.push({zone:z, ...un, host:gs.length, guests:gs}); });
+    // k units of this setting: their plots, and the hosted buildings that fit with them
+    const build=k=>{ const list=distribute(z,k,farm,wood,o,guests.length); if (!list) return null; let hosted=0;
+      const us=list.map((un,i)=>{ const gs=[guests[i], guests[i+k]].slice(0, un.host||0).filter(Boolean);
+        // two only when both fit on the map with these plots (otherwise the second is placed like any other building)
+        while (gs.length && ['clean','packed'].some(st=>(unitPoints(z.geo, un.w, un.farm.length, st, gs.length).guests||[]).length<gs.length)) gs.pop();
+        hosted+=gs.length; return {zone:z, ...un, host:gs.length, guests:gs}; });
+      return {us, hosted}; };
+    const full=build(n); if (!full){ distErr=true; continue; }
+    // Never more units than the plots and hosted buildings need: the solver may stop a hair short of the best plan
+    // and leave a spare unit holding a few plots that fit in the others. The fewest that hold everything (and host as
+    // many buildings) are kept, and the plan's count follows, so the spare unit's Aniimo is free.
+    let got=full;
+    for (let k=1;k<n;k++){ const b=build(k); if (b && b.hosted>=full.hosted){ got=b; best.counts[z.key]=k; if (best.raw) best.raw['n_'+z.key]=k; break; } }
+    units.push(...got.us);
   }
-  for (const pr of distributePairs(best.pairs||[], pool))
-    units.push({...pr, zone:{unit:'pair', key:'pair_'+pr.pt.key}, farm:pr.plots.filter(q=>q.s===2).map(q=>q.p), wood:pr.plots.filter(q=>q.s===4).map(q=>q.p)});
-  if (Object.values(pool).some(q=>q.farm.length||q.wood.length)) distErr=true;
-  // Crops with no climate need: move them from open ground into spare unit space, so fields stay compact
-  const loose={farm:[], wood:[]}, rest=[];
-  for (const p of best.placed.filter(p=>p.zone.key==='open')){
-    const neutral=p.crop.temp===0 && !p.crop.light;
-    for (let i=0;i<p.plots;i++) (neutral ? loose[p.crop.kind==='wood'?'wood':'farm'] : rest).push(p);
-  }
-  for (const u of units){
-    if (u.pair){
-      for (let i=u.free.length-1;i>=0;i--){ const f=u.free[i], q=loose[f.s===4?'wood':'farm'];
-        if (!q.length || !o.neutralOk) continue;
-        const p=q.shift(); u.plots.push({x:f.x,y:f.y,s:f.s,reg:f.reg,p}); (f.s===4?u.wood:u.farm).push(p); u.free.splice(i,1); }
-      continue; }
-    if (!o.neutralOk) continue;
-    const capF=Math.min(UNIT[u.zone.geo].F0, u.zone.geo==='cool'?o.capCool:o.capSmall);
-    // only while the unit's Woodland can stay as tidy as it is
-    const h=Math.min(2,u.host||0), tidy=(w,f)=>untidy(u.zone.geo,h,w,f)<=untidy(u.zone.geo,h,u.wood.length,u.farm.length)+1e-9;
-    while (loose.wood.length && u.wood.length<UNIT[u.zone.geo].Wmax-hostCost(u.zone.geo,h).wmax && u.farm.length<=Math.min(h?hostFarm(u.zone.geo,u.wood.length+1,h):unitFarm(u.zone.geo,u.wood.length+1),capF) && tidy(u.wood.length+1,u.farm.length)){ u.wood.push(loose.wood.shift()); u.w=u.wood.length; }
-    while (loose.farm.length && u.farm.length<Math.min(h?hostFarm(u.zone.geo,u.wood.length,h):unitFarm(u.zone.geo,u.wood.length),capF) && tidy(u.wood.length,u.farm.length+1)) u.farm.push(loose.farm.shift());
-  }
-  const left=[...loose.wood, ...loose.farm, ...rest], agg=new Map();
-  for (const p of left){ const e=agg.get(p)||{...p, plots:0}; e.plots++; agg.set(p,e); }
+  // Crops with no climate need stay on open ground, in one field of their own
+  const agg=new Map();
+  for (const p of best.placed.filter(p=>p.zone.key==='open')){ const e=agg.get(p)||{...p, plots:0}; e.plots+=p.plots; agg.set(p,e); }
   return {units, real:units.filter(u=>u.farm.length||u.wood.length||(u.guests||[]).length), distErr, openLeft:[...agg.values()]};
 }
 
@@ -4205,22 +4059,21 @@ function unionPath(rects, X, Y){
 // The Crackle Generator card's own setting: the level and number of generators you really have. The plan counts on every
 // generator at that level, so one a level lower than planned drops the whole network under 120% (a Lv 1 generator where
 // the plan expects Lv 2 shows 90% in game).
-function genPickHtml(P){ const rv=int('rv'), top=powerAt(rv), most=genCount(rv), lv=Math.min(int('power')||P.lvl, top), n=int('gens');
-  const opt=(v,cur,txt)=>`<option value="${v}"${v===cur?' selected':''}>${txt}</option>`;
-  // a generator can't go past the Power Module's level, and the module is upgraded on its own on the RV screen
+// What the plan assumes about your generators, and where to change it (Setup in Advanced; Simple plans for every
+// generator your RV allows at the top level)
+function genNoteHtml(P){ const rv=int('rv'), top=powerAt(rv), lv=P.lvl;
   const modCoin=(MODULE_COST['Power Module']||[]).slice(lv,top).reduce((t,m)=>t+m[1],0);
   const up=lv<top ? `<p class="note">Lv ${top} makes ${fmt(GEN.w[top])} W each instead of ${fmt(GEN.w[lv])} W. The game only lets a generator reach your Power Module's level, so if it shows Lv ${lv} as the most, upgrade the Power Module on the RV screen first (${fmt(modCoin)} Home Coin and a Toolkit a level, up to Lv ${top} at RV ${GEN.rv[top]}). Then each generator costs ${fmt(FAC_COST['Crackle Generator'].slice(lv,top).reduce((t,c)=>t+c,0))} Home Coin to upgrade.</p>` : '';
-  return `<div class="genpick"><label class="f"><span>Your generators</span><select id="genNPick" aria-label="How many Crackle Generators you have">${[...Array(most).keys()].map(i=>opt(i+1,n,String(i+1))).join('')}</select></label>
-    <label class="f"><span>at level</span><select id="genLvlPick" aria-label="Your Crackle Generators' level">${[...Array(top).keys()].map(i=>opt(i+1,lv,'Lv '+(i+1)+' · '+fmt(GEN.w[i+1])+' W')).join('')}</select></label></div>
-    <p class="note">The Power Module only unlocks each level: every generator is upgraded on its own in build mode, and a new one starts at Lv 1. Set yours here so the plan doesn't load them past what they make.</p>${up}
+  const where=SIMPLE() ? `Simple plans for every generator your RV allows, at the top level. If yours differ, <button type="button" class="linkbtn" data-goadv>switch to Advanced</button> and set them in Setup.` : `Planned for ${P.gens} generator${P.gens>1?'s':''} at Lv ${lv}. <button type="button" class="linkbtn" data-gensetup>Change them in Setup</button>.`;
+  return `<p class="note">The Power Module only unlocks each level: every generator is upgraded on its own in build mode, and a new one starts at Lv 1. ${where}</p>${up}
     <details class="gencheck"><summary>The game shows under 120%?</summary><ul class="evtips">
-      <li>Check each generator's level matches the one above. A generator one level lower than planned is the usual cause: a Lv 1 generator where the plan expects Lv 2 shows exactly 90%.</li>
+      <li>Check each generator's level matches the plan's. A generator one level lower than planned is the usual cause: a Lv 1 generator where the plan expects Lv 2 shows exactly 90%.</li>
       <li>Every generator needs a Lightning Aniimo of Lv ${GEN.need[P.lvl]} or higher working it, and fed. A higher level adds nothing once the generator makes its full output.</li>
       <li>Link all generators into one network with Power Poles, so their output adds up.</li>
       <li>Only the machines the plan marks ⚡ should be set to E-mode: a machine with an E-mode recipe set draws its power even while idle.</li></ul></details>`; }
-function wireGenPick(){ const a=$('genLvlPick'), b=$('genNPick');
-  if (a) a.onchange=()=>{ const v=parseInt(a.value), rv=int('rv'); state.genLvl = v>=powerAt(rv) ? null : v; $('power').value=String(myGenLvl(rv)); if (!$('usePower').checked) $('usePower').checked=true; save(); refreshInputs(); run(); };
-  if (b) b.onchange=()=>{ const v=parseInt(b.value), rv=int('rv'); state.genN = v>=genCount(rv) ? null : v; $('gens').value=String(myGenN(rv)); save(); refreshInputs(); run(); }; }
+function wireGenNote(){
+  document.querySelectorAll('[data-gensetup]').forEach(b=>b.onclick=()=>{ setSetup(true); const el=$('power'); if (el) setTimeout(()=>{ el.scrollIntoView({block:'center'}); el.focus(); }, 50); });
+  document.querySelectorAll('.mc [data-goadv]').forEach(b=>b.onclick=()=>setMode('custom')); }
 function renderPowerMap(seg){
   const L=lastPlan, P=L&&L.best.power, rv=int('rv');
   const head=`<div class="layhead">${seg}</div>`;
@@ -4350,7 +4203,7 @@ function prepare(){
   if (gs.rv){ if (gs.rv.woodChain.length) J(MACH.bench.job).base+=int('benches'); if (gs.rv.oreChain.length) J(MACH.kiln.job).base+=int('kilns'); }
   for (const a of o.auto) for (const k of Object.keys(a.mh)) if (POOLED(k)) J(MACH[k].job);
   o.pool={jobs};
-  const cap=(AN_CAP[rv]||0)-int('reserve');
+  const cap=AN_CAP[rv]||0;
   if (cap>0){
     const fixed=chain.machines.filter(m=>!POOLED(m.key)).reduce((t,m)=>t+m.need,0);           // Wells, Mines... your items use
     const minPool=Object.values(jobs).reduce((t,P)=>t+Math.max(P.field||P.base>0?1:0, Math.ceil(P.base+(P.field?FIELD_SHARE:0)-1e-9)),0);
@@ -4369,7 +4222,7 @@ function run(){
   if (!LP.exact && !window.solver){ $('summary').innerHTML='<p class="err">The planner couldn\'t load its solver. Check your connection and reload the page.</p>'; return; }
   const {o, warnings, reqs, fillers, reqFarm, reqWood, ctx, chain, chainMines, gs}=prepare();
   const best=solveFor(reqs, fillers, o, gs), lay=layoutUnits(best, o);
-  const cap=Math.max(0,(AN_CAP[int('rv')]||0)-int('reserve'));
+  const cap=AN_CAP[int('rv')]||0;
   const extras=[]; for (const e of o.extraOpts) for (let i=0;i<((best.extraCount||{})[e.key]||0);i++) extras.push(e);
   extras.sort((a,b)=>b.coin-a.coin);
   const extrasCut=o.extraOpts.reduce((t,e)=>t+e.free,0)-extras.length-((best.power&&best.power.eExtras)||[]).reduce((t,e)=>t+e.count,0);
@@ -4389,10 +4242,6 @@ function run(){
   const usedF=best.placed.filter(p=>p.crop.kind==='farm').reduce((s,p)=>s+p.plots,0);
   const usedW=best.placed.filter(p=>p.crop.kind==='wood').reduce((s,p)=>s+p.plots,0);
 
-  // a lowered unit capacity changes the whole plan (a Sunlamp per plot, say), so say so whenever it's in play
-  { const used=z=>(best.counts||{})[z]>0, small=['scorch','warm','lamp'].some(used), cool=['cool','freeze'].some(used);
-    if (small && o.capSmall<24) warnings.push(`"Farmland per Furnace/Lamp" is set to ${o.capSmall} (most that fits is 24), so each Heat Furnace and Sunlamp here holds at most ${o.capSmall} Farmland. Change it in More settings if that's not what you meant.`);
-    if (cool && o.capCool<32) warnings.push(`"Farmland per Cooling Unit" is set to ${o.capCool} (most that fits is 32), so each Cooling Unit here holds at most ${o.capCool} Farmland. Change it in More settings if that's not what you meant.`); }
   if (o.feed && best.foodShort>1) warnings.push(`Nothing the plan makes covers ${fmt(best.foodShort)} of the ${fmt(best.foodNeed||best.foodShort)} food energy your Aniimo eat an hour. Stock the food bowl yourself or they work at 20% speed.`);
   // ----- Goal timing -----
   let goalHtml='';
@@ -4469,7 +4318,7 @@ function run(){
     h+=`<tr class="grp"><td colspan="5">${label}</td></tr>`;
     for (const r of list){
       const coin=r.pv.rate*(r.crop.yield*r.crop.price-r.crop.seed);
-      const where = r.zone.key==='open' ? (o.neutralOk && r.crop.temp===0 && !r.crop.light ? 'Anywhere · fills spare unit space' : 'Open ground') : (best.pairSlots&&best.pairSlots[r.zone.key]&&(best.pairSlots[r.zone.key].farm+best.pairSlots[r.zone.key].wood)>0 ? TEMP_NAME[r.zone.temp]+' · unit or overlap' : UNITNAME[r.zone.unit]+(r.zone.key==='lamp'?'':' · '+SETTING[r.zone.key]));
+      const where = r.zone.key==='open' ? 'Open ground' : UNITNAME[r.zone.unit]+(r.zone.key==='lamp'?'':' · '+SETTING[r.zone.key]);
       const it = CROP_ITEM[r.crop.id]||r.crop.name;
       const tag = r.requested ? '' : o.demand[it] ? '<span class="pill leaf">for items</span>' : (best.autoUse||{})[it]>1e-6 ? '<span class="pill leaf">for products</span>' : '<span class="pill">leftover</span>';
       h+=`<tr title="${r.pv.cycle.toFixed(1)} min per harvest · ${fmt(coin)} coin/h per plot"><td><span class="sw" style="background:var(${colorOf(r)})"></span>${r.crop.name}${tag}<div class="wh">${where}${r.pv.eff<0.999?' · '+Math.round(r.pv.eff*100)+'% speed':''}</div></td><td class="from">${where}</td><td class="n">${r.plots}</td><td class="n from">${Math.round(r.pv.eff*100)}%</td><td class="n">${fmt(coin*r.plots)}</td></tr>`;
@@ -4543,7 +4392,7 @@ function run(){
         return `<div class="mc">${head}<div class="meter" style="--jc:${jc}"><i style="width:${Math.min(100,100*P.used/Math.max(1,P.cap))}%"></i></div>
           <ul><li><span>Power used</span><span>${fmt(P.used)} / ${fmt(P.cap)} W</span></li><li><span>E-mode speed</span><span>${rate}%</span></li><li><span>Each makes</span><span>${fmt(P.out)} W</span></li></ul>
           <p class="note">Each generator needs one Lightning Aniimo (Lv ${GEN.need[P.lvl]}+). Machines run at 120% while the load stays at or under output ÷ 1.2, which is ${fmt(P.cap)} W here. Link machines to it with Power Poles.</p>
-          ${genPickHtml(P)}
+          ${genNoteHtml(P)}
           ${(()=>{ const full=GEN.w[P.lvl]; if (P.out>=full-1e-6) return ''; const lv=[1,2,3,4].find(w=>genOut(P.lvl,w)>=full-1e-6);
             return `<p class="warn">Your workers make each generator give ${fmt(P.out)} of its ${fmt(full)} W.${lv?` A Lv ${lv} Lightning Aniimo gives the full ${fmt(full)} W.`:''}</p>`; })()}</div>`; }
       if (m.forRv){ const nE=Math.min(m.need, ((PWR||{}).eRv||{})[m.key]||0);
@@ -4580,7 +4429,7 @@ function run(){
   if (extrasCut>0) mh+=`<p class="note">${extrasCut} more Well${extrasCut>1?'s or leisure spots':' or leisure spot'} could go in, but the plan gets more from those Aniimo slots and buildings elsewhere.</p>`;
   const av=(state.avoid||[]).map(id=>PROC.find(r=>r.id===id)).filter(Boolean);
   if (av.length) mh=`<p class="note">Not using: ${av.map(r=>`<button type="button" class="chipbtn" data-unavoid="${r.id}" title="Use again">${r.n} · ${MACH[r.m].name} Lv ${r.l} ✕</button>`).join(' ')}</p>`+mh;
-  $('pane-mach').innerHTML=mh; wireGenPick();
+  $('pane-mach').innerHTML=mh; wireGenNote();
   $('pane-mach').querySelectorAll('select[data-item]').forEach(el=>el.onchange=()=>{ const rf=state.recipeFor||(state.recipeFor={}); if (el.value) rf[el.dataset.item]=el.value; else delete rf[el.dataset.item]; renderProducts(); run(); });
   $('pane-mach').querySelectorAll('button[data-avoid]').forEach(b=>b.onclick=()=>{ const a=new Set(state.avoid||[]); a.add(b.dataset.avoid); state.avoid=[...a]; renderProducts(); run(); });
   $('pane-mach').querySelectorAll('button[data-unavoid]').forEach(b=>b.onclick=()=>{ state.avoid=(state.avoid||[]).filter(x=>x!==b.dataset.unavoid); renderProducts(); run(); });
@@ -4852,7 +4701,7 @@ matchMedia('(max-width:1180px)').addEventListener('change',()=>{ if (state.tab==
 // ---------- Share codes ----------
 // Setup codes: only what differs from a fresh page, squeezed (deflate) into a short code starting "2.".
 // Things that are yours alone (your Aniimo, ticked checklist, tabs, layout style, orders) stay out of the code.
-const SHARE_STATE=['requests','products','noFill','crewLvl','avoid','recipeFor','rank','land','mode','allMach','genLvl','genN'];
+const SHARE_STATE=['requests','products','noFill','crewLvl','avoid','recipeFor','rank','land','mode','allMach'];
 const b64u={ enc:u8=>{ let s=''; for (const c of u8) s+=String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(s,c=>c.charCodeAt(0)); } };
 async function zip(str, inflate){ const cs=inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');
@@ -4913,7 +4762,7 @@ function simpleEvNormalize(){ const ids=EV_CROPS().map(c=>c.id), ep=state.evPlot
   for (const id of ids) if (!state.requests.some(r=>r.id===id)){ const n=ep[id]!=null?ep[id]:4; if (n>0) state.requests.push({id, plots:n}); }
   evFit(); }
 // The most event plots there's room for: they share your Farmland, and each Sunlamp grows up to 24
-function evCap(){ const o=opts(); return Math.max(0, Math.min(o.farmPlots, (o.lamp||0)*Math.min(UNIT.small.F0, o.capSmall||UNIT.small.F0))); }
+function evCap(){ const o=opts(); return Math.max(0, Math.min(o.farmPlots, (o.lamp||0)*UNIT.small.F0)); }
 const evRoom = id => Math.max(0, evCap()-EV_CROPS().reduce((t,c)=>t+(c.id!==id?evPlots(c.id):0),0));
 // More than fits (after lowering your RV, say): the later crop gives way
 function evFit(){ let left=evCap(); const ids=EV_CROPS().map(c=>c.id), ep=state.evPlots||(state.evPlots={});
@@ -5039,7 +4888,7 @@ function clampToRv(){ const rv=int('rv'), lim={farmPlots:farmCap(rv), woodPlots:
   let n=0; for (const [id,mx] of Object.entries(lim)) if (int(id)>mx){ $(id).value=String(mx); n++; }
   CLAMP_MSG = n ? `Lowered ${n} setting${n>1?'s':''} to what RV ${rv} allows.` : ''; return n; }
 let CLAMP_MSG='';
-for (const id of ['farmPlots','woodPlots','farmLvl','woodLvl','eco','events','kitchen','crafting','detector','persona','useLamp','useHeat','useCool','watering','hauling','hours']) $(id).addEventListener('change',()=>{ renderRequests(); renderProducts(); renderFillChips(); });
+for (const id of ['farmPlots','woodPlots','farmLvl','woodLvl','eco','events','kitchen','crafting','detector','watering','hauling']) $(id).addEventListener('change',()=>{ renderRequests(); renderProducts(); renderFillChips(); });
 for (const id of ['unlockCost','goalMode','haveCoin','haveTier','haveWB','haveOre','haveSand','needCoin','needWood','needSand']) $(id).addEventListener('input',renderGoalInputs);
 $('goalMode').addEventListener('change',()=>{ renderGoalInputs(); updateMbar(); });
 $('rv').addEventListener('change',()=>{ if (SIMPLE()){ simpleGoalFix(); simpleEvNormalize(); renderRequests(); renderSimpleSetup(); scheduleRun(); } });
