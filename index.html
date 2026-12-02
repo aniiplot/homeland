@@ -759,7 +759,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 2 Dec, 3:30pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 2 Dec, 5:40pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -2837,11 +2837,21 @@ function geomOf0(u, style){
       ranges:[{x:-4,y:-4,w:9,h:9,unit:'heat',zk:u.pt.h},{x:dx-3.5,y:-3.5,w:9,h:9,unit:'cool',zk:u.pt.c}],
       plots:u.plots.map(q=>({x:q.x,y:q.y,s:q.s,p:q.p})), c:[Math.floor((dx+2)/2),1]}; }
   const g=UNIT[u.zone.geo], pts=unitPoints(u.zone.geo, u.w, u.farm.length, style==='packed'?'packed':'clean', u.host);
-  const farm=pts.farm.map((xy,i)=>({x:xy[0],y:xy[1],s:2,p:u.farm[i]}));
-  const wood=pts.wood.map((xy,i)=>({x:xy[0],y:xy[1],s:4,p:u.wood[i]}));
+  const fL=patchOrder(pts.farm, u.farm, 2, g.size/2), wL=patchOrder(pts.wood, u.wood, 4, g.size/2);
+  const farm=pts.farm.map((xy,i)=>({x:xy[0],y:xy[1],s:2,p:fL[i]}));
+  const wood=pts.wood.map((xy,i)=>({x:xy[0],y:xy[1],s:4,p:wL[i]}));
   return {cores:[{x:0,y:0,s:g.size,unit:u.zone.unit,zk:u.zone.key}], ranges:[{x:g.lo,y:g.lo,w:g.hi-g.lo,h:g.hi-g.lo,unit:u.zone.unit,zk:u.zone.key}],
     plots:[...wood,...farm], c:[g.size/2,g.size/2], guests:(u.guests||[]).map((gu,i)=>(pts.guests||[])[i] ? {x:pts.guests[i][0], y:pts.guests[i][1], s:5, g:gu} : null).filter(Boolean)};
 }
+// Each crop in one patch: a unit's plot spots taken in order round its core (starting after the widest gap between
+// them, so no patch wraps across it), and each crop's plots handed out as one run, the biggest first
+function patchOrder(pts, list, s, c){
+  if (pts.length!==list.length || new Set(list.map(p=>p.crop.id)).size<2) return list;
+  const A=pts.map(([x,y],i)=>({i, a:Math.atan2(y+s/2-c, x+s/2-c)})).sort((p,q)=>p.a-q.a);
+  let gi=0, gw=-1; A.forEach((o,k)=>{ const nx=A[(k+1)%A.length], g=k+1<A.length ? nx.a-o.a : nx.a+2*Math.PI-o.a; if (g>gw+1e-9){ gw=g; gi=(k+1)%A.length; } });
+  const groups={}; for (const p of list) (groups[p.crop.id]||(groups[p.crop.id]=[])).push(p);
+  const seq=Object.values(groups).sort((a,b)=>b.length-a.length || a[0].crop.id.localeCompare(b[0].crop.id)).flat(), out=Array(list.length);
+  [...A.slice(gi), ...A.slice(0,gi)].forEach((o,k)=>out[o.i]=seq[k]); return out; }
 // Rotate a square [x,x+s) a quarter turn about (cx,cy), k times
 function rot(x,y,s,cx,cy,k){ for (let i=0;i<k;i++){ const nx=cx+cy-y-s, ny=cy+x-cx; x=nx; y=ny; } return [x,y]; }
 const TURN=['up','right','down','left'];
@@ -2852,6 +2862,23 @@ const hit = (a,b) => a.x < b.x+b.w && b.x < a.x+a.w && a.y < b.y+b.h && b.y < a.
 const ovArea = (a,b) => Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 const within = (a,R) => a.x >= R.x-1e-9 && a.y >= R.y-1e-9 && a.x+a.w <= R.x+R.w+1e-9 && a.y+a.h <= R.y+R.h+1e-9;
 
+// Same-climate fields and crop patches. Units go down one climate setting at a time (the biggest group first, so it
+// gets the middle), each one beside the units of its own setting already placed, and turned so its crops face the same
+// crops already down: your Scorching furnaces make one hot field, and a crop split over two units makes one patch.
+const unitGroup=u=>u.pair ? 'pair' : u.zone.key;
+function groupOrder(list, sizeOf){
+  const tot={}; for (const e of list){ const g=unitGroup(e.u); tot[g]=(tot[g]||0)+sizeOf(e); }
+  return list.slice().sort((a,b)=>{ const ga=unitGroup(a.u), gb=unitGroup(b.u); return ga===gb ? sizeOf(b)-sizeOf(a) : (tot[gb]-tot[ga] || ga.localeCompare(gb)); }); }
+function fieldAim(){
+  const grp={}, crop={}, sum=(M,k,x,y)=>{ const C=M[k]||(M[k]={x:0,y:0,n:0}); C.x+=x; C.y+=y; C.n++; };
+  return {
+    add(u, plots, cores){ for (const q of [...cores,...plots]) sum(grp, unitGroup(u), q.x+q.s/2, q.y+q.s/2); for (const q of plots) sum(crop, q.p.crop.id, q.x+q.s/2, q.y+q.s/2); },
+    // the middle of the unit's own group so far, else the given spot
+    anchor(u, x, y){ const G=grp[unitGroup(u)]; return G ? [G.x/G.n, G.y/G.n] : [x, y]; },
+    // a variant's crops, each with its local centre; then how far (on average, in tiles) they'd sit from the same crops
+    // already down, or null when none of them is
+    cropCentres(plots){ const c={}; for (const q of plots) sum(c, q.p.crop.id, q.x+q.s/2, q.y+q.s/2); return c; },
+    pull(cc, ox, oy){ let t=0, n=0; for (const id in cc){ const C=crop[id]; if (!C) continue; const L=cc[id]; t+=L.n*Math.hypot(L.x/L.n+ox-C.x/C.n, L.y/L.n+oy-C.y/C.n); n+=L.n; } return n ? t/n : null; } }; }
 function planHomeland(real, openPlots, style, land, edge, things=[], power=null){
   if (style==='square') return planHomelandSquare(real, openPlots, land, edge, things, power);
   return withPower(pw=>(style==='packed'?planHomelandPacked:planHomelandClean)(real, openPlots, land, edge, things, pw), power);
@@ -2862,6 +2889,60 @@ function planHomeland(real, openPlots, style, land, edge, things=[], power=null)
 // all, its pieces are placed one by one (none).
 function withPower(plan, power){ if (!power) return plan(null);
   return plan({...power, must:true}) || plan({...power, first:true, must:true}) || plan({...power, none:true}); }
+// A quarter-tile table of blocked ground (off your land, or under any of rects): clear(r) says in one look whether r
+// sits wholly on free land of yours
+function freeTable(N, own, rects){ const Q=4, M=N*Q, S=new Int32Array((M+1)*(M+1)), bad=new Uint8Array(M*M);
+  for (let y=0;y<M;y++) for (let x=0;x<M;x++) if (!own(Math.floor(x/Q),Math.floor(y/Q))) bad[y*M+x]=1;
+  for (const r of rects){ const x0=Math.max(0,Math.round(r.x*Q)), y0=Math.max(0,Math.round(r.y*Q)), x1=Math.min(M,Math.round((r.x+r.w)*Q)), y1=Math.min(M,Math.round((r.y+r.h)*Q)); for (let y=y0;y<y1;y++) if (x1>x0) bad.fill(1, y*M+x0, y*M+x1); }
+  for (let y=0;y<M;y++) for (let x=0;x<M;x++) S[(y+1)*(M+1)+x+1]=bad[y*M+x]+S[y*(M+1)+x+1]+S[(y+1)*(M+1)+x]-S[y*(M+1)+x];
+  return r=>{ const x0=Math.round(r.x*Q), y0=Math.round(r.y*Q), x1=Math.round((r.x+r.w)*Q), y1=Math.round((r.y+r.h)*Q);
+    return x0>=0 && y0>=0 && x1<=M && y1<=M && S[y1*(M+1)+x1]-S[y0*(M+1)+x1]-S[y1*(M+1)+x0]+S[y0*(M+1)+x0]===0; }; }
+// Small machines into the nooks between things. A nook is a free spot whose front (a 1-tile strip on a side the machine
+// can face) is open ground you can walk to from the edge of your free land, and whose other three sides are at least
+// half against other pieces (units, plots, machines). The deepest nook near the middle wins; each one placed becomes a
+// piece the next can tuck against, and its front stays clear. pieces count as contact; walls only block (walkways in
+// front of things). own(x,y): the tiles you may build on. Returns the placed ones (with their face) and the rest.
+const SMALL=t=>t.w*t.h<=9;
+function tuckInto(N, own, pieces, walls, items, mid, area){
+  const A0=area||{x:0,y:0,w:N,h:N};
+  const Q=4, M=N*Q, P=new Uint8Array(M*M), B=new Uint8Array(M*M), L=new Uint8Array(M*M);
+  for (let y=0;y<M;y++) for (let x=0;x<M;x++) if (!own(Math.floor(x/Q),Math.floor(y/Q))) L[y*M+x]=B[y*M+x]=1;
+  const span=r=>[Math.max(0,Math.round(r.x*Q)), Math.max(0,Math.round(r.y*Q)), Math.min(M,Math.round((r.x+r.w)*Q)), Math.min(M,Math.round((r.y+r.h)*Q))];
+  const paint=(A,r)=>{ const [x0,y0,x1,y1]=span(r); if (x1>x0) for (let y=y0;y<y1;y++) A.fill(1,y*M+x0,y*M+x1); };
+  for (const r of pieces){ paint(P,r); paint(B,r); } for (const r of walls) paint(B,r);
+  const sat=A=>{ const S=new Int32Array((M+1)*(M+1)); for (let y=0;y<M;y++){ let row=0; for (let x=0;x<M;x++){ row+=A[y*M+x]; S[(y+1)*(M+1)+x+1]=S[y*(M+1)+x+1]+row; } } return S; };
+  const sum=(S,r)=>{ const [x0,y0,x1,y1]=span(r); return x1>x0&&y1>y0 ? S[y1*(M+1)+x1]-S[y0*(M+1)+x1]-S[y1*(M+1)+x0]+S[y0*(M+1)+x0] : 0; };
+  const inMap=r=>r.x>=0 && r.y>=0 && r.x+r.w<=N && r.y+r.h<=N;
+  const out=[], left=[];
+  for (const t of items.slice().sort((a,b)=>b.w*b.h-a.w*a.h || a.key.localeCompare(b.key))){
+    // ground you can walk to: a 1-tile square stepped a quarter tile at a time, from free spots along the edge of your
+    // free land (so a quarter-tile gap between two plots is no way through)
+    const SB=sat(B), SL=sat(L), SP=sat(P), K=M-Q+1, R=new Uint8Array(K*K), q=new Int32Array(K*K); let qh=0, qt=0;
+    const winFree=(x,y)=>SB[(y+Q)*(M+1)+x+Q]-SB[y*(M+1)+x+Q]-SB[(y+Q)*(M+1)+x]+SB[y*(M+1)+x]===0;
+    for (let y=0;y<K;y++) for (let x=0;x<K;x++){ if (!winFree(x,y)) continue;
+      const x0=x-1, y0=y-1, x1=x+Q+1, y1=y+Q+1, edge=x0<0||y0<0||x1>M||y1>M || SL[y1*(M+1)+x1]-SL[y0*(M+1)+x1]-SL[y1*(M+1)+x0]+SL[y0*(M+1)+x0]>0;
+      if (edge){ R[y*K+x]=1; q[qt++]=y*K+x; } }
+    while (qh<qt){ const i=q[qh++], x=i%K, y=(i-x)/K;
+      for (const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) if (nx>=0 && ny>=0 && nx<K && ny<K && !R[ny*K+nx] && winFree(nx,ny)){ R[ny*K+nx]=1; q[qt++]=ny*K+nx; } }
+    const SR=new Int32Array((K+1)*(K+1)); for (let y=0;y<K;y++){ let row=0; for (let x=0;x<K;x++){ row+=R[y*K+x]; SR[(y+1)*(K+1)+x+1]=SR[y*(K+1)+x+1]+row; } }
+    // a front strip you can reach: free all along, and somewhere in it a reachable tile to stand on
+    const reachable=f=>{ const x0=Math.round(f.x*Q), y0=Math.round(f.y*Q), x1=Math.round((f.x+f.w)*Q)-Q+1, y1=Math.round((f.y+f.h)*Q)-Q+1;
+      return x0>=0 && y0>=0 && x1<=K && y1<=K && x1>x0 && y1>y0 && SR[y1*(K+1)+x1]-SR[y0*(K+1)+x1]-SR[y1*(K+1)+x0]+SR[y0*(K+1)+x0]>0; };
+    let best=null;
+    for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (let x=A0.x;x+w<=A0.x+A0.w;x+=0.5) for (let y=A0.y;y+h<=A0.y+A0.h;y+=0.5){
+      const r={x,y,w,h}; if (sum(SB,r)) continue;
+      const g=0.25, ring={up:{x,y:y-g,w,h:g}, down:{x,y:y+h,w,h:g}, left:{x:x-g,y,w:g,h}, right:{x:x+w,y,w:g,h}};
+      const ct={}; for (const d in ring) ct[d]=inMap(ring[d]) ? sum(SP,ring[d])/(Math.round(ring[d].w*Q)*Math.round(ring[d].h*Q)) : 0;
+      for (const d of w===h?['up','down','left','right']:w>h?['up','down']:['left','right']){
+        const f=d==='up'?{x,y:y-1,w,h:1} : d==='down'?{x,y:y+h,w,h:1} : d==='left'?{x:x-1,y,w:1,h} : {x:x+w,y,w:1,h};
+        if (!inMap(f) || sum(SB,f) || !reachable(f)) continue;
+        let c=0, len=0; for (const k in ring) if (k!==d){ const l=k==='up'||k==='down'?w:h; c+=ct[k]*l; len+=l; }
+        c/=len; if (c<0.5) continue;
+        const sc=Math.hypot(x+w/2-mid[0], y+h/2-mid[1])-12*c;
+        if (!best || sc<best.sc) best={sc, x, y, w, h, face:d, fr:f}; } }
+    if (!best){ left.push(t); continue; }
+    out.push({t, x:best.x, y:best.y, w:best.w, h:best.h, face:best.face, fr:best.fr}); paint(P,best); paint(B,best); paint(B,best.fr); }
+  return {placed:out, left}; }
 function planHomelandPacked(real, openPlots, land, edge, things, power){
   const N=4*edge, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   // A rect sits fully on owned land
@@ -2875,12 +2956,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   // The power grid: the turn and spot nearest the middle where every piece is on free land of yours (its powered area
   // may cover anything). A quarter-tile table of blocked ground keeps each check quick.
   let pw=null;
-  const putPower=()=>{ const Q=4, M=N*Q, S=new Int32Array((M+1)*(M+1)), bad=new Uint8Array(M*M);
-    for (let y=0;y<M;y++) for (let x=0;x<M;x++) if (!own(Math.floor(x/Q),Math.floor(y/Q))) bad[y*M+x]=1;
-    for (const r of solid){ const x0=Math.max(0,Math.round(r.x*Q)), y0=Math.max(0,Math.round(r.y*Q)), x1=Math.min(M,Math.round((r.x+r.w)*Q)), y1=Math.min(M,Math.round((r.y+r.h)*Q)); for (let y=y0;y<y1;y++) bad.fill(1, y*M+x0, y*M+x1); }
-    for (let y=0;y<M;y++) for (let x=0;x<M;x++) S[(y+1)*(M+1)+x+1]=bad[y*M+x]+S[y*(M+1)+x+1]+S[(y+1)*(M+1)+x]-S[y*(M+1)+x];
-    const clear=r=>{ const x0=Math.round(r.x*Q), y0=Math.round(r.y*Q), x1=Math.round((r.x+r.w)*Q), y1=Math.round((r.y+r.h)*Q);
-      return x0>=0 && y0>=0 && x1<=M && y1<=M && S[y1*(M+1)+x1]-S[y0*(M+1)+x1]-S[y1*(M+1)+x0]+S[y0*(M+1)+x0]===0; };
+  const putPower=()=>{ const clear=freeTable(N, own, solid);
     const turns=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, parts:blockParts(B)}; }), opts=[];
     turns.forEach(({B},k)=>{ for (let ox=0; ox+B.W<=N; ox++) for (let oy=0; oy+B.H<=N; oy++) opts.push([Math.hypot(ox+B.W/2-ax, oy+B.H/2-ay)+(k%2?0.01:0), k, ox, oy]); });
     opts.sort((a,b)=>a[0]-b[0]);
@@ -2889,16 +2965,17 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
   // Candidate spots, nearest the middle first
   const cands=(sz)=>{ const out=[]; for (let x=0; x+sz<=N; x+=step) for (let y=0; y+sz<=N; y+=step) out.push([x,y,Math.hypot(x+sz/2-ax,y+sz/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); };
-  const order=real.map(u=>({u, G:geomOf(u,'packed')})).sort((a,b)=>(b.G.cores.length-a.G.cores.length)||(b.G.plots.length-a.G.plots.length));
+  // one climate group at a time, each unit as near its group as it fits, turned so its crops face the same crops
+  const F=fieldAim(), order=groupOrder(real.map(u=>({u, G:geomOf(u,'packed')})), e=>e.G.cores.length*1000+e.G.plots.length);
   for (const {u,G} of order){
-    const rots=[0,1,2,3].map(k=>rotGeom(G,k)), [cx,cy]=G.c;
+    const rots=[0,1,2,3].map(k=>rotGeom(G,k)), [cx,cy]=G.c, [AX,AY]=F.anchor(u,ax,ay), ccs=rots.map(R=>F.cropCentres(R.plots));
     let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
     for (const R of rots) for (const q of [...R.cores,...R.plots]){ const sz=q.s; mnx=Math.min(mnx,q.x); mny=Math.min(mny,q.y); mxx=Math.max(mxx,q.x+sz); mxy=Math.max(mxy,q.y+sz); }
-    const offs=[]; for (let ox=Math.ceil(-mnx/step)*step-step*4; ox+mnx<N; ox+=step) for (let oy=Math.ceil(-mny/step)*step-step*4; oy+mny<N; oy+=step) offs.push([ox,oy,Math.hypot(ox+cx-ax,oy+cy-ay)]);
+    const offs=[]; for (let ox=Math.ceil(-mnx/step)*step-step*4; ox+mnx<N; ox+=step) for (let oy=Math.ceil(-mny/step)*step-step*4; oy+mny<N; oy+=step) offs.push([ox,oy,Math.hypot(ox+cx-AX,oy+cy-AY)]);
     offs.sort((a,b)=>a[2]-b[2]);
     let best=null;
     for (const [ox,oy] of offs){
-      for (const R of rots){
+      for (const [ri,R] of rots.entries()){
         const cores=R.cores.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s})), parts=R.plots.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s}));
         const rr=R.ranges.map(q=>({x:ox+q.x,y:oy+q.y,w:q.w,h:q.h}));
         const gsq=(R.guests||[]).map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s}));
@@ -2906,7 +2983,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
         if (!all.every(onLand) || !rr.every(onLand)) continue;            // plots and ranges on your land
         if (all.some(q=>ranges.some(r=>hit(q,r)) || solid.some(r=>hit(q,r)))) continue;   // nothing in another unit's range
         if (rr.some(r=>solid.some(q=>hit(r,q)))) continue;                                  // this cluster's ranges stay clear of other plots
-        const spread=parts.reduce((t,q)=>t+Math.hypot(q.x+q.w/2-ax,q.y+q.h/2-ay),0);
+        const pl=F.pull(ccs[ri], ox, oy), spread=pl!==null ? pl : parts.reduce((t,q)=>t+Math.hypot(q.x+q.w/2-AX,q.y+q.h/2-AY),0);
         if (!best || spread<best.spread) best={ox,oy,R,all,rr,spread};
       }
       if (best) break;
@@ -2915,12 +2992,20 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
     solid.push(...best.all); best.rr.forEach((r,i)=>{ r.zk=best.R.ranges[i].zk; r.unit=best.R.ranges[i].unit; }); ranges.push(...best.rr);
     const {ox,oy,R}=best;
     placed.push({u, cores:R.cores.map(q=>({...q,x:ox+q.x,y:oy+q.y})), ranges:R.ranges.map((q,i)=>({...q,...best.rr[i]})), plots:R.plots.map(q=>({...q,x:ox+q.x,y:oy+q.y})), guests:(R.guests||[]).map(q=>({...q,x:ox+q.x,y:oy+q.y}))});
+    const last=placed[placed.length-1]; F.add(u, last.plots, last.cores);
   }
   if (power && !power.first && !power.none) putPower();
   if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
-  // Open-ground plots: outside every range, Woodland first, nearest the middle
-  const open=[]; let openLeft=0;
-  const list=[]; for (const p of openPlots) for (let i=0;i<p.plots;i++) list.push(p);
+  // Open-ground plots: one field of their own outside every range, nearest the middle (Woodland rows, then each Farmland
+  // crop together); when no field shape fits, plot by plot, Woodland first, nearest the middle
+  const open=[]; let openLeft=0, openBox=null;
+  { const V=openBlocks(openPlots); if (V.length){ const clear=freeTable(N, own, [...solid, ...ranges]), opts=[];
+      V.forEach((v,vi)=>{ for (let ox=0; ox+v.W<=N; ox++) for (let oy=0; oy+v.H<=N; oy++) opts.push([Math.hypot(ox+v.W/2-ax, oy+v.H/2-ay)+vi*0.5, vi, ox, oy]); });
+      opts.sort((a,b)=>a[0]-b[0]);
+      for (const [,vi,ox,oy] of opts) if (V[vi].parts.every(q=>clear({x:q.x+ox, y:q.y+oy, w:q.w, h:q.h}))){
+        for (const q of V[vi].parts){ const r={x:q.x+ox, y:q.y+oy, w:q.s, h:q.s}; solid.push(r); open.push({x:r.x, y:r.y, s:q.s, p:q.p}); }
+        openBox={x:ox, y:oy, w:V[vi].W, h:V[vi].H}; break; } } }
+  const list=[]; if (!openBox) for (const p of openPlots) for (let i=0;i<p.plots;i++) list.push(p);
   list.sort((a,b)=>(b.crop.kind==='wood')-(a.crop.kind==='wood'));
   const ptr={}, oc={};
   for (const p of list){
@@ -2936,7 +3021,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   const builds=[], missed=[];
   const bstep=0.5;
   const bc={};
-  for (const t of things.slice().sort((a,b)=>(!!b.clim-!!a.clim) || b.w*b.h-a.w*a.h)){
+  const putThing=t=>{
     const key=t.w+'x'+t.h, L=bc[key]||(bc[key]=(()=>{ const out=[]; for (let x=0; x+t.w<=N; x+=bstep) for (let y=0; y+t.h<=N; y+=bstep) out.push([x,y,Math.hypot(x+t.w/2-ax,y+t.h/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); })());
     const want=t.clim?CLIM_ZONE[t.clim]:null, okRanges=want?ranges.filter(r=>r.zk===want):[];
     let got=null;
@@ -2955,9 +3040,17 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
         if (onLand(r) && !solid.some(q=>hit(r,q)) && !ranges.some(q=>hit(r,q))){ got=r; break; } }
       inClimate=false;
     }
-    if (!got){ missed.push(t); continue; }
-    solid.push(got); builds.push({...t, x:got.x, y:got.y, inClimate, _r:got});
-  }
+    if (!got){ missed.push(t); return; }
+    solid.push(got); builds.push({...t, x:got.x, y:got.y, inClimate, _r:got}); };
+  const byNeed=things.slice().sort((a,b)=>(!!b.clim-!!a.clim) || b.w*b.h-a.w*a.h);
+  byNeed.filter(t=>t.clim || !SMALL(t)).forEach(putThing);
+  // small machines tuck into the nooks between things first, with a clear front; any left go nearest the middle
+  { const sq=q=>({x:q.x,y:q.y,w:q.s,h:q.s});
+    const pieces=[...placed.flatMap(u=>[...u.cores,...u.plots,...(u.guests||[])].map(sq)), ...open.map(sq), ...(pw?blockParts(pw):[]), ...builds.map(b=>b._r)];
+    const walls=[...placed.flatMap(u=>u.cores.filter(q=>q.face).map(q=>coreFront(q))), ...(pw?[blockLine(pw)]:[])];
+    const T=tuckInto(N, own, pieces, walls, byNeed.filter(t=>!t.clim && SMALL(t)), [ax,ay]);
+    for (const m of T.placed){ builds.push({...m.t, x:m.x, y:m.y, w:m.w, h:m.h, inClimate:null, face:m.face, tucked:true}); solid.push({x:m.x,y:m.y,w:m.w,h:m.h}, m.fr); }
+    T.left.forEach(putThing); }
   // Tidy-up: take each building out, farthest first, and put it back nearer the middle, either way round. If the
   // spot it wants is blocked by one other machine, try nudging that one to its own nearest free spot; keep the swap
   // when the two together end up closer. Repeats while anything improves. Uses a quarter-tile grid of who is where.
@@ -2975,7 +3068,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   const LS=new Int32Array((N+1)*(N+1)); for (let y=0;y<N;y++) for (let x=0;x<N;x++) LS[(y+1)*(N+1)+x+1]=(own(x,y)?1:0)+LS[y*(N+1)+x+1]+LS[(y+1)*(N+1)+x]-LS[y*(N+1)+x];
   const landOK=r=>{ const x0=Math.floor(r.x), y0=Math.floor(r.y), x1=Math.ceil(r.x+r.w-1e-9), y1=Math.ceil(r.y+r.h-1e-9);
     if (x0<0||y0<0||x1>N||y1>N) return false; return LS[y1*(N+1)+x1]-LS[y0*(N+1)+x1]-LS[y1*(N+1)+x0]+LS[y0*(N+1)+x0]===(x1-x0)*(y1-y0); };
-  const owner=new Map(builds.filter(b=>b.inClimate===null).map(b=>[b._r,b]));
+  const owner=new Map(builds.filter(b=>b.inClimate===null && b._r).map(b=>[b._r,b]));
   const occ=r=>{ const [x0,y0,x1,y1]=span(r); for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) if (cell[y*MQ+x]) return true; return false; };
   const free=(r,skip)=>!(skip && hit(r,skip)) && landOK(r) && !occ(r);
   const nearestFree=(b,limit,skip)=>{ let best=null;
@@ -2985,7 +3078,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   const setR=(b,r)=>{ owner.delete(b._r); b._r=r; b.x=r.x; b.y=r.y; b.w=r.w; b.h=r.h; owner.set(r,b); };
   const t0=Date.now();                                  // a time limit keeps very large plans quick
   for (let pass=0; pass<(window.HFP_TIDY??6) && Date.now()-t0<600; pass++){ let moved=false;
-    for (const A of builds.filter(b=>b.inClimate===null).sort((p,q)=>dist(q._r)-dist(p._r))){
+    for (const A of builds.filter(b=>b.inClimate===null && b._r).sort((p,q)=>dist(q._r)-dist(p._r))){
       if (Date.now()-t0>600) break;
       const dA=dist(A._r); take(A._r);
       let done=null, gain=0;
@@ -3010,7 +3103,7 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   solid.length=0; for (const [r] of idOf) solid.push(r);
   for (const b of builds) delete b._r;
   if (pw) builds.push(...blockBuilds(pw));
-  return addFacing({placed, open, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
+  return addFacing({placed, open, openBox, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
 }
 
 function homelandSvg(H, land, edge, colorOf){
@@ -3117,13 +3210,15 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
   ax/=k; ay/=k;
   const solid=[], ranges=[], boxes=[];
   const bboxOf=rs=>{ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const r of rs){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); } return {x:x0,y:y0,w:x1-x0,h:y1-y0}; };
-  // Try a block's variants at every spot; best = near the middle and lined up with blocks already placed
-  const place=(variants, rangeRule)=>{
-    const opts=[];
+  // Try a block's variants at every spot; best = near the middle (or the aim: a unit's own climate group, and the same
+  // crops already down) and lined up with blocks already placed
+  const place=(variants, rangeRule, aim)=>{
+    const opts=[], [tx,ty]=aim ? aim.at : [ax,ay];
     variants.forEach((V,vi)=>{ const bb=bboxOf([...V.parts, ...(V.ranges||[])]);
       for (let ox=-bb.x; ox+bb.x+bb.w<=N; ox++) for (let oy=-bb.y; oy+bb.y+bb.h<=N; oy++){
         const b={x:bb.x+ox, y:bb.y+oy, w:bb.w, h:bb.h};
-        const d=Math.hypot(b.x+b.w/2-ax, b.y+b.h/2-ay);
+        let d=Math.hypot(b.x+b.w/2-tx, b.y+b.h/2-ty);
+        if (aim && V.cc){ const pl=aim.pull(V.cc, ox, oy); if (pl!==null) d=(d+pl)/2; }
         const lined=!boxes.length || boxes.some(q=>q.x===b.x||q.y===b.y||q.x+q.w===b.x+b.w||q.y+q.h===b.y+b.h||q.x+q.w+GAP===b.x||b.x+b.w+GAP===q.x||q.y+q.h+GAP===b.y||b.y+b.h+GAP===q.y);
         // snug: one walkway from a neighbour, with a matching edge or centre line, so blocks form rows and columns
         const ovY=q=>b.y<q.y+q.h && q.y<b.y+b.h, ovX=q=>b.x<q.x+q.w && q.x<b.x+b.w;
@@ -3149,18 +3244,19 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
   const putPower=()=>{ const V=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, pen:k%2?1:0, parts:blockParts(B)}; }), got=place(V, ()=>true);
     if (got) pw=moveBlock(V[got.vi].B, got.ox, got.oy); };
   if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
-  // Units and pairs
-  const placed=[]; let unplaced=0;
-  const order=real.map(u=>({u, G:geomOf(u,'clean')})).sort((a,b)=>(b.G.cores.length-a.G.cores.length)||(b.G.plots.length-a.G.plots.length));
+  // Units and pairs: one climate group at a time, each unit beside its group and its crops beside the same crops
+  const placed=[]; let unplaced=0; const F=fieldAim();
+  const order=groupOrder(real.map(u=>({u, G:geomOf(u,'clean')})), e=>e.G.cores.length*1000+e.G.plots.length);
   for (const {u,G} of order){
-    const vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0,
+    const vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0, cc:F.cropCentres(R.plots),
       parts:[...R.cores.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s})), ...R.plots.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s})), ...(R.guests||[]).map(q=>({x:q.x,y:q.y,w:q.s,h:q.s}))],
       ranges:R.ranges.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,zk:q.zk,unit:q.unit}))}; });
-    const got=place(vars);
+    const got=place(vars, null, {at:F.anchor(u,ax,ay), pull:F.pull});
     if (!got){ unplaced++; continue; }
     const R=vars[got.vi].R;
     placed.push({u, cores:R.cores.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), ranges:got.rr, plots:R.plots.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), guests:(R.guests||[]).map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy}))});
-    for (const q of placed[placed.length-1].cores) if (q.face) solid.push(coreFront(q));   // keep the worker's tile clear
+    const last=placed[placed.length-1]; F.add(u, last.plots, last.cores);
+    for (const q of last.cores) if (q.face) solid.push(coreFront(q));   // keep the worker's tile clear
   }
   if (power && !power.first && !power.none) putPower();
   if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
@@ -3229,8 +3325,16 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
     builds.push({...one, x:got.parts[0].x, y:got.parts[0].y, inClimate});
   }
   const plain=things.filter(t=>!t.clim);
-  const big=plain.filter(t=>t.w*t.h>9), small=plain.filter(t=>t.w*t.h<=9).sort((a,b)=>a.key.localeCompare(b.key));
+  const big=plain.filter(t=>!SMALL(t)); let small=plain.filter(SMALL).sort((a,b)=>a.key.localeCompare(b.key));
   if (big.length) placeGroup(big);
+  // small machines tuck into the nooks between units, plots, the power grid and the big machines; the rest make rows
+  if (small.length){ const frontOf=b=>({up:{x:b.x,y:b.y-1,w:b.w,h:1}, down:{x:b.x,y:b.y+b.h,w:b.w,h:1}, left:{x:b.x-1,y:b.y,w:1,h:b.h}, right:{x:b.x+b.w,y:b.y,w:1,h:b.h}})[b.face];
+    const sq=q=>({x:q.x,y:q.y,w:q.s,h:q.s});
+    const pieces=[...placed.flatMap(u=>[...u.cores,...u.plots,...(u.guests||[])].map(sq)), ...open.map(sq), ...(pw?blockParts(pw):[]), ...builds];
+    const walls=[...placed.flatMap(u=>u.cores.filter(q=>q.face).map(q=>coreFront(q))), ...builds.filter(b=>b.face).map(frontOf), ...(pw?[blockLine(pw)]:[])];
+    const T=tuckInto(N, own, pieces, walls, small, [ax,ay]);
+    for (const m of T.placed){ builds.push({...m.t, x:m.x, y:m.y, w:m.w, h:m.h, inClimate:null, face:m.face, tucked:true}); solid.push({x:m.x,y:m.y,w:m.w,h:m.h}, m.fr); }
+    small=T.left; }
   if (small.length) placeGroup(small);
   if (pw) builds.push(...blockBuilds(pw));
   return addFacing({placed, open, openBox, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
@@ -3297,7 +3401,13 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
   // Every unit's four turns, biggest units first; the four biggest take the corners
   const units=real.map(u=>{ const G=geomOf(u,'clean'); const rots=[0,1,2,3].map(t=>{ const R=rotGeom(G,t); return {R, bb:bboxOf([...[...R.cores,...R.plots,...(R.guests||[])].map(sq), ...R.ranges])}; });
     return {u, rots, area:Math.min(...rots.map(r=>r.bb.w*r.bb.h))}; }).sort((a,b)=>b.area-a.area);
-  const corners=units.slice(0,4), rest=units.slice(4);
+  // which corner each takes: corners along one side get units of the same setting, then ones sharing a crop
+  const corners=(()=>{ const c=units.slice(0,4), n=c.length, crops=e=>new Set([...e.u.wood,...e.u.farm].map(p=>p.crop.id));
+    const side=(a,b)=>(unitGroup(a.u)===unitGroup(b.u)?2:0)+([...crops(a)].some(id=>crops(b).has(id))?1:0);
+    let best=c, bs=-1;
+    const perm=(arr,k)=>{ if (k===n){ let sc=0; for (let i=0;i<n;i++){ const j=(i+1)%n; if (n===4||j>i) sc+=side(arr[i],arr[j]); } if (sc>bs){ bs=sc; best=arr.slice(); } return; }
+      for (let i=k;i<n;i++){ [arr[k],arr[i]]=[arr[i],arr[k]]; perm(arr,k+1); [arr[k],arr[i]]=[arr[i],arr[k]]; } };
+    perm(c.slice(),0); return best; })(), rest=units.slice(4);
   const fits=corners.map((e,i)=>{ const cg=cornerGeom(e.u,i);
     if (cg) return {R:cg, f:bboxOf([...[...cg.cores,...cg.plots,...cg.guests].map(sq), ...cg.ranges])};
     let best=null; for (const r of e.rots) if (!best || r.bb.w*r.bb.h<best.f.w*best.f.h) best={R:r.R, f:r.bb}; return best; });
@@ -3358,7 +3468,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
            :         (Math.abs(r.y+r.h-Y1)<E || near(q=>Math.abs(q.y-(r.y+r.h))<E && ovx(q,r))); };
     const inside=r=>r.x>=X0-1e-9 && r.y>=Y0-1e-9 && r.x+r.w<=X1+1e-9 && r.y+r.h<=Y1+1e-9;
     const ranges=[], plotsK=[];   // ranges placed; plots that no other range may cover
-    const placed=[], open=[], builds=[], missed=[];
+    const placed=[], open=[], builds=[], missed=[], FA=fieldAim();
     const addUnit=(u,R,ox,oy)=>{ const m=q=>({...q,x:q.x+ox,y:q.y+oy});
       const cores=R.cores.map(m), plots=R.plots.map(m), guests=(R.guests||[]).map(m), rr=R.ranges.map(m);
       for (const q of [...cores,...plots,...guests]) fill(sq(q));
@@ -3366,7 +3476,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
       for (const r of rr) ranges.push({...r, u});
       for (const g of guests){ const pf=pickFace(sq(g)); if (pf){ g.face=pf.d; reserve(pf.f); } }
       for (const q of cores) if (q.face) reserve(coreFront(q));    // the unit's worker stands here
-      placed.push({u, cores, ranges:rr, plots, guests}); };
+      placed.push({u, cores, ranges:rr, plots, guests}); FA.add(u, plots, cores); };
     const unitOK=(u,R,ox,oy)=>{
       const parts=[...R.cores,...R.plots,...(R.guests||[])].map(q=>({x:q.x+ox,y:q.y+oy,w:q.s,h:q.s})), rr=R.ranges.map(q=>({x:q.x+ox,y:q.y+oy,w:q.w,h:q.h}));
       if (!parts.every(r=>inside(r) && !occ(r)) || !rr.every(r=>inside(r))) return false;
@@ -3385,10 +3495,21 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
       for (let x=X0;x+w<=X1+1e-9;x+=0.5) for (let y=Y0;y+h<=Y1+1e-9;y+=0.5){ const r={x,y,w,h}; L.push([x,y,Math.min(x-X0,y-Y0,X1-x-w,Y1-y-h),per(r)]); }
       return L.sort((a,b)=>a[2]-b[2] || a[3]-b[3]); })());
     const better=(a,b)=>!b || a[2]<b[2]-1e-9 || (Math.abs(a[2]-b[2])<1e-9 && a[3]<b[3]);
-    // other units: the best turn's first good spot
-    for (const e of rest){ let best=null;
-      for (const r of e.rots){ const o=r.bb; for (const s of spots(o.w,o.h)){ if (best && !better(s,best.s)) break;
-          const ox=s[0]-o.x, oy=s[1]-o.y; if (unitOK(e.u,r.R,ox,oy)){ best={s,R:r.R,ox,oy}; break; } } }
+    // other units: the best turn's first good spot. Once units of its setting are down, any spot within a tile of the
+    // border depth it can reach will do, and the one nearest its group (and the same crops) wins.
+    for (const e of rest){ let best=null; const g=FA.anchor(e.u, null, null);
+      if (g[0]===null){
+        for (const r of e.rots){ const o=r.bb; for (const s of spots(o.w,o.h)){ if (best && !better(s,best.s)) break;
+            const ox=s[0]-o.x, oy=s[1]-o.y; if (unitOK(e.u,r.R,ox,oy)){ best={s,R:r.R,ox,oy}; break; } } } }
+      else { const cand=[];
+        for (const r of e.rots){ const o=r.bb, cc=FA.cropCentres(r.R.plots); let lim=Infinity;
+          for (const s of spots(o.w,o.h)){ if (s[2]>lim+1e-9) break;
+            const ox=s[0]-o.x, oy=s[1]-o.y; if (!unitOK(e.u,r.R,ox,oy)) continue;
+            if (lim===Infinity) lim=s[2]+1;
+            const pl=FA.pull(cc,ox,oy), d=Math.hypot(s[0]+o.w/2-g[0], s[1]+o.h/2-g[1]);
+            cand.push({s, R:r.R, ox, oy, sc:pl!==null?(d+pl)/2:d}); } }
+        const d0=Math.min(...cand.map(c=>c.s[2]));
+        for (const c of cand) if (c.s[2]<=d0+1+1e-9 && (!best || c.sc<best.sc-1e-9)) best=c; }
       if (!best)return null; addUnit(e.u,best.R,best.ox,best.oy); }
     // the power grid: the best turn's first spot nearest the border where every piece is free (its powered area may
     // cover anything, and its machines need no walkway)
@@ -3421,9 +3542,38 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
           if (!first || band<first.band || (band===first.band && !first.t && t)) first={r,band,t};
           if (first.t || ++looked>400) break; } }
       return first ? first.r : null; };
-    for (const t of plainB){ const g='b:'+t.key, r=putFirst(t.w,t.h,()=>true,g); if (!r) return null;
-      fill(r); (kin[g]||(kin[g]=[])).push(r); const pf=pickFace(r)||r.pf; reserve(pf.f); builds.push({...t, x:r.x, y:r.y, w:r.w, h:r.h, inClimate:null, face:pf.d, fr:pf.f, body:r}); }
-    for (const [list,s] of [[woods,4],[farms,2]]) for (const p of list){ const g='p:'+p.crop.id;
+    const edgeOne=t=>{ const g='b:'+t.key, r=putFirst(t.w,t.h,()=>true,g); if (!r) return false;
+      fill(r); (kin[g]||(kin[g]=[])).push(r); const pf=pickFace(r)||r.pf; reserve(pf.f); builds.push({...t, x:r.x, y:r.y, w:r.w, h:r.h, inClimate:null, face:pf.d, fr:pf.f, body:r}); return true; };
+    // Open ground goes down before the machines, so it stays together: one field (Woodland rows, then each Farmland crop
+    // together) at the spot nearest the border where it fits; else a tidy block per crop (halved until it fits); any
+    // plots left go one by one along the edges after the machines.
+    const keepOut=p=>sens(p) || !$('fillUnits').checked;      // open-ground crops stay out of every range unless you fill units
+    const fitsAt=(parts,ox,oy)=>parts.every(q=>{ const r={x:q.x+ox, y:q.y+oy, w:q.w, h:q.h}; return !occ(r) && !(keepOut(q.p) && ranges.some(R=>hit(r,R))); });
+    const putPlots=(parts,ox,oy)=>{ for (const q of parts){ const r={x:q.x+ox, y:q.y+oy, w:q.s, h:q.s}; fill(r); open.push({x:r.x, y:r.y, s:q.s, p:q.p}); if (sens(q.p)) plotsK.push(r); } };
+    let openBox=null; const looseW=[], looseF=[];
+    { let best=null;
+      for (const v of openBlocks(openPlots)) for (const s of spots(v.W,v.H)){ if (best && !better(s,best.s)) break; if (fitsAt(v.parts,s[0],s[1])){ best={s,v}; break; } }
+      if (best){ putPlots(best.v.parts, best.s[0], best.s[1]); openBox={x:best.s[0], y:best.s[1], w:best.v.W, h:best.v.H}; } }
+    if (!openBox && strict && openPlots.length) return null;    // tidy rows want the field whole: try a bigger block first
+    if (!openBox) for (const p of openPlots.slice().sort((a,b)=>(b.crop.kind==='wood')-(a.crop.kind==='wood') || b.plots-a.plots || a.crop.id.localeCompare(b.crop.id))){
+      const s=p.crop.kind==='wood'?4:2; let left=p.plots;
+      while (left>0){ let n=left, got=null;
+        while (n>0 && !got){ const c=Math.ceil(Math.sqrt(n));
+          for (const cols of new Set([c, Math.max(1,Math.ceil(n/c)), n])){ const parts=[]; for (let i=0;i<n;i++) parts.push({x:(i%cols)*s, y:Math.floor(i/cols)*s, w:s, h:s, s, p});
+            const bw=Math.min(n,cols)*s, bh=Math.ceil(n/cols)*s;
+            for (const sp of spots(bw,bh)){ if (got && !better(sp,got.sp)) break; if (fitsAt(parts,sp[0],sp[1])){ got={sp,parts}; break; } } }
+          if (!got) n=Math.floor(n/2); }
+        if (!got) break;
+        putPlots(got.parts, got.sp[0], got.sp[1]); left-=n; }
+      for (let i=0;i<left;i++) (s===4?looseW:looseF).push(p); }
+    for (const t of plainB.filter(t=>!SMALL(t))) if (!edgeOne(t)) return null;
+    // small machines tuck into the nooks between units, the power grid and the big machines (they stay put there);
+    // any that find none go along the edges like the rest
+    { const T=tuckInto(N, (x,y)=>x>=X0 && x<X1 && y>=Y0 && y<Y1, all, [...fronts, ...(pw?[blockLine(pw)]:[])], plainB.filter(SMALL), [X0+W/2, Y0+H/2], {x:X0, y:Y0, w:W, h:H});
+      for (const m of T.placed){ const r={x:m.x, y:m.y, w:m.w, h:m.h}; fill(r); reserve(m.fr); builds.push({...m.t, ...r, inClimate:null, face:m.face, tucked:true}); }
+      for (const t of T.left) if (!edgeOne(t)) return null; }
+    // open ground left over: plot by plot along the edges
+    for (const [list,s] of [[looseW,4],[looseF,2]]) for (const p of list){ const g='p:'+p.crop.id;
       const r=putFirst(s,s, q=>!((sens(p) || !$('fillUnits').checked) && ranges.some(R=>hit(q,R))), g); if (!r) return null;   // open-ground crops stay out of every range unless you fill units
       fill(r); (kin[g]||(kin[g]=[])).push(r); open.push({x:r.x, y:r.y, s, p}); if (sens(p)) plotsK.push(r); }
     // Pull machines outward: rows can leave a small machine stranded toward the middle when nothing near the edge
@@ -3444,7 +3594,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
         fill(b.body); reserve(b.fr); }
       if (!moved) break; }
     for (const b of builds){ delete b.body; delete b.fr; }
-    return addFacing({placed, open, unplaced:0, openLeft:0, N, builds, missed, ax:X0+W/2, ay:Y0+H/2, power:pw});
+    return addFacing({placed, open, openBox, unplaced:0, openLeft:0, N, builds, missed, ax:X0+W/2, ay:Y0+H/2, power:pw});
   };
   // sizes from the smallest square that could hold everything, growing toward square
   const minS=Math.max(8, Math.ceil(Math.sqrt(total)));
@@ -3585,7 +3735,7 @@ function homeMapData(style){
 function renderHomeMap(seg, style){
   const {H, land, warn, legend, SVG, colorOf}=homeMapData(style);
   const picker=`<div class="landpick" role="group" aria-label="Land plots you own">${land.map((v,i)=>`<button type="button" data-plot="${i}" aria-pressed="${v}" aria-label="Plot ${PLOT_NO[i]}">${PLOT_NO[i]}</button>`).join('')}</div>`;
-  $('pane-layout').innerHTML=`<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Packed: tightest, shortest walks. Clean grid: tidy blocks with a walkway between them. Square: one compact block, climate units on the corners with their plots round the outside, everything else pulled toward the edges, with a clear walkway in front of every machine.">?</i></div>
+  $('pane-layout').innerHTML=`<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Packed: tightest, shortest walks. Clean grid: tidy blocks with a walkway between them. Square: one compact block, climate units on the corners with their plots round the outside, everything else pulled toward the edges, with a clear walkway in front of every machine. In every style, units on the same setting sit together, each crop stays in one patch, open ground is one field, and small machines tuck into the gaps between things.">?</i></div>
     <div class="mapwrap"><div class="mapside">
       <div><h3>Land you own</h3>${picker}</div>
       <div><h3>Buildings</h3><label class="inline" style="margin:4px 0 6px"><input type="checkbox" id="allMach"${state.allMach?' checked':''}>Place every one my RV allows <i class="tip" tabindex="0" data-tip="Adds every machine, Mine, Well and leisure spot your RV lets you place, even ones the plan doesn't use, so the map keeps room for them. Unused ones are drawn dashed and need no worker.">?</i></label>
@@ -3832,9 +3982,10 @@ function fieldSvg(zone, un, colorOf, style){
   // hosted machines: a solid base, then the range's tint over it, then their own colour at 30%, so the range shows through
   const gs=(L.guests||[]).map(([x,y],gi)=>({x,y,gu:(un.guests||[])[gi]})).filter(q=>q.gu), gr=q=>`x="${X(q.x)+1}" y="${X(q.y)+1}" width="${5*T-2}" height="${5*T-2}" rx="3"`;
   for (const q of gs) s+=`<rect ${gr(q)} fill="var(--panel)"/>`;
-  woodPts.forEach(([x,y],i)=>{ const p=un.wood[i];
+  const wL=patchOrder(woodPts, un.wood, 4, c), fL=patchOrder(farmPts, un.farm, 2, c);
+  woodPts.forEach(([x,y],i)=>{ const p=wL[i];
     s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${4*T-2}" height="${4*T-2}" rx="3" fill="var(${colorOf(p)})" fill-opacity="${PLOT_OP}"/>`; });
-  farmPts.forEach(([x,y],i)=>{ const p=un.farm[i];
+  farmPts.forEach(([x,y],i)=>{ const p=fL[i];
     s+=`<rect x="${X(x)+1}" y="${X(y)+1}" width="${2*T-2}" height="${2*T-2}" rx="2" fill="var(${colorOf(p)})" fill-opacity="${PLOT_OP}"/>`; });
   // the range's tint goes over the plots, so the part of a plot inside the range shows it
   s+=`<rect x="${X(g.lo)}" y="${X(g.lo)}" width="${(g.hi-g.lo)*T}" height="${(g.hi-g.lo)*T}" fill="${ac}"/>`;
@@ -4037,6 +4188,9 @@ function turnBlock(B, k){ if (!k) return B; const {W,H}=B;
 function moveBlock(B, ox, oy){ const m=r=>({...r, x:r.x+ox, y:r.y+oy});
   return {...B, x:ox, y:oy, gens:B.gens.map(m), poles:B.poles.map(m), placed:B.placed.map(m), areas:B.areas.map(m), cable:B.cable&&[B.cable[0]+ox,B.cable[1]+oy,B.cable[2]+ox,B.cable[3]+oy]}; }
 const blockParts=B=>[...B.gens, ...B.poles, ...B.placed].map(r=>({x:r.x, y:r.y, w:r.w, h:r.h}));
+// the line of generators and poles, gaps included, and a tile round it: room for each generator's Aniimo, so nothing
+// else is tucked in there
+const blockLine=B=>{ const L=[...B.gens, ...B.poles], x0=Math.min(...L.map(r=>r.x)), y0=Math.min(...L.map(r=>r.y)); return {x:x0-1, y:y0-1, w:Math.max(...L.map(r=>r.x+r.w))-x0+2, h:Math.max(...L.map(r=>r.y+r.h))-y0+2}; };
 // The powered area's edge is dash-dot, so it reads apart from a Sunlamp's dashed range in a similar yellow
 const PWR_DASH='7 3 1.5 3', PWR_SW=`<svg class="sw" viewBox="0 0 10 10" aria-hidden="true"><rect x=".75" y=".75" width="8.5" height="8.5" fill="var(--j-lightning)" fill-opacity=".14" stroke="var(--j-lightning)" stroke-width="1.5" stroke-dasharray="4 1.5 1 1.5"/></svg>`;
 // A placed block's machines join the map's buildings: on E-mode they need no worker, so they have no front
