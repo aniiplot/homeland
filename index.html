@@ -294,6 +294,7 @@ td.n,th.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tab
 td.wrap{white-space:normal}
 tr.grp td{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;padding-top:12px;border-bottom:none}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.legend svg.sw{width:10px;height:10px;max-height:none;border-radius:0;flex:none;vertical-align:-1px;cursor:auto}
 .pill{display:inline-block;font-size:.68rem;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:4px;vertical-align:1px;white-space:nowrap}
 .pill.leaf{background:var(--leaf-soft);border-color:transparent;color:var(--ink)}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -758,7 +759,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 29 Nov, 2:45pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 2 Dec, 3:30pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -2851,9 +2852,17 @@ const hit = (a,b) => a.x < b.x+b.w && b.x < a.x+a.w && a.y < b.y+b.h && b.y < a.
 const ovArea = (a,b) => Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 const within = (a,R) => a.x >= R.x-1e-9 && a.y >= R.y-1e-9 && a.x+a.w <= R.x+R.w+1e-9 && a.y+a.h <= R.y+R.h+1e-9;
 
-function planHomeland(real, openPlots, style, land, edge, things=[]){
-  if (style==='square') return planHomelandSquare(real, openPlots, land, edge, things);
-  if (style!=='packed') return planHomelandClean(real, openPlots, land, edge, things);
+function planHomeland(real, openPlots, style, land, edge, things=[], power=null){
+  if (style==='square') return planHomelandSquare(real, openPlots, land, edge, things, power);
+  return withPower(pw=>(style==='packed'?planHomelandPacked:planHomelandClean)(real, openPlots, land, edge, things, pw), power);
+}
+// The power grid goes down after the climate units when it fits there. When it doesn't (it's the biggest block once
+// there are a few generators), the map is planned again with the grid placed first and the units round it. A try
+// stops as soon as the grid misses (must), so only the plan that's kept runs in full; with no room for the grid at
+// all, its pieces are placed one by one (none).
+function withPower(plan, power){ if (!power) return plan(null);
+  return plan({...power, must:true}) || plan({...power, first:true, must:true}) || plan({...power, none:true}); }
+function planHomelandPacked(real, openPlots, land, edge, things, power){
   const N=4*edge, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   // A rect sits fully on owned land
   const onLand=r=>{ for (let x=Math.floor(r.x); x<Math.ceil(r.x+r.w); x++) for (let y=Math.floor(r.y); y<Math.ceil(r.y+r.h); y++) if (!own(x,y)) return false; return true; };
@@ -2862,10 +2871,25 @@ function planHomeland(real, openPlots, style, land, edge, things=[]){
   if (!k) return {placed:[], open:[], unplaced:real.length, openLeft:openPlots.reduce((s,p)=>s+p.plots,0), N, builds:[], missed:things.slice()};
   ax/=k; ay/=k;
   const solid=[], ranges=[], placed=[]; let unplaced=0;
-  const step = style==='packed' ? 1 : 2;           // clean keeps everything on one 2-tile grid
+  const step = 1;
+  // The power grid: the turn and spot nearest the middle where every piece is on free land of yours (its powered area
+  // may cover anything). A quarter-tile table of blocked ground keeps each check quick.
+  let pw=null;
+  const putPower=()=>{ const Q=4, M=N*Q, S=new Int32Array((M+1)*(M+1)), bad=new Uint8Array(M*M);
+    for (let y=0;y<M;y++) for (let x=0;x<M;x++) if (!own(Math.floor(x/Q),Math.floor(y/Q))) bad[y*M+x]=1;
+    for (const r of solid){ const x0=Math.max(0,Math.round(r.x*Q)), y0=Math.max(0,Math.round(r.y*Q)), x1=Math.min(M,Math.round((r.x+r.w)*Q)), y1=Math.min(M,Math.round((r.y+r.h)*Q)); for (let y=y0;y<y1;y++) bad.fill(1, y*M+x0, y*M+x1); }
+    for (let y=0;y<M;y++) for (let x=0;x<M;x++) S[(y+1)*(M+1)+x+1]=bad[y*M+x]+S[y*(M+1)+x+1]+S[(y+1)*(M+1)+x]-S[y*(M+1)+x];
+    const clear=r=>{ const x0=Math.round(r.x*Q), y0=Math.round(r.y*Q), x1=Math.round((r.x+r.w)*Q), y1=Math.round((r.y+r.h)*Q);
+      return x0>=0 && y0>=0 && x1<=M && y1<=M && S[y1*(M+1)+x1]-S[y0*(M+1)+x1]-S[y1*(M+1)+x0]+S[y0*(M+1)+x0]===0; };
+    const turns=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, parts:blockParts(B)}; }), opts=[];
+    turns.forEach(({B},k)=>{ for (let ox=0; ox+B.W<=N; ox++) for (let oy=0; oy+B.H<=N; oy++) opts.push([Math.hypot(ox+B.W/2-ax, oy+B.H/2-ay)+(k%2?0.01:0), k, ox, oy]); });
+    opts.sort((a,b)=>a[0]-b[0]);
+    for (const [,k,ox,oy] of opts) if (turns[k].parts.every(r=>clear({...r, x:r.x+ox, y:r.y+oy}))){ pw=moveBlock(turns[k].B, ox, oy); break; }
+    if (pw) solid.push(...blockParts(pw)); };
+  if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
   // Candidate spots, nearest the middle first
   const cands=(sz)=>{ const out=[]; for (let x=0; x+sz<=N; x+=step) for (let y=0; y+sz<=N; y+=step) out.push([x,y,Math.hypot(x+sz/2-ax,y+sz/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); };
-  const order=real.map(u=>({u, G:geomOf(u,style)})).sort((a,b)=>(b.G.cores.length-a.G.cores.length)||(b.G.plots.length-a.G.plots.length));
+  const order=real.map(u=>({u, G:geomOf(u,'packed')})).sort((a,b)=>(b.G.cores.length-a.G.cores.length)||(b.G.plots.length-a.G.plots.length));
   for (const {u,G} of order){
     const rots=[0,1,2,3].map(k=>rotGeom(G,k)), [cx,cy]=G.c;
     let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
@@ -2892,6 +2916,8 @@ function planHomeland(real, openPlots, style, land, edge, things=[]){
     const {ox,oy,R}=best;
     placed.push({u, cores:R.cores.map(q=>({...q,x:ox+q.x,y:oy+q.y})), ranges:R.ranges.map((q,i)=>({...q,...best.rr[i]})), plots:R.plots.map(q=>({...q,x:ox+q.x,y:oy+q.y})), guests:(R.guests||[]).map(q=>({...q,x:ox+q.x,y:oy+q.y}))});
   }
+  if (power && !power.first && !power.none) putPower();
+  if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
   // Open-ground plots: outside every range, Woodland first, nearest the middle
   const open=[]; let openLeft=0;
   const list=[]; for (const p of openPlots) for (let i=0;i<p.plots;i++) list.push(p);
@@ -2983,14 +3009,15 @@ function planHomeland(real, openPlots, style, land, edge, things=[]){
   }
   solid.length=0; for (const [r] of idOf) solid.push(r);
   for (const b of builds) delete b._r;
-  return addFacing({placed, open, unplaced, openLeft, N, builds, missed, ax, ay});
+  if (pw) builds.push(...blockBuilds(pw));
+  return addFacing({placed, open, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
 }
 
 function homelandSvg(H, land, edge, colorOf){
   const T=10, N=H.N;
   // Crop the view to owned land
   let x0=N,y0=N,x1=0,y1=0; for (let i=0;i<16;i++) if (land[i]){ const px=(i%4)*edge, py=Math.floor(i/4)*edge; x0=Math.min(x0,px); y0=Math.min(y0,py); x1=Math.max(x1,px+edge); y1=Math.max(y1,py+edge); }
-  for (const u of H.placed) for (const r of u.ranges){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
+  for (const r of [...H.placed.flatMap(u=>u.ranges), ...(H.power?H.power.areas:[])]){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
   x0=Math.max(0,Math.floor(x0)); y0=Math.max(0,Math.floor(y0)); x1=Math.min(N,Math.ceil(x1)); y1=Math.min(N,Math.ceil(y1));
   const X=v=>(v-x0)*T, Y=v=>(v-y0)*T, W=(x1-x0)*T, Hh=(y1-y0)*T;
   let s=`<svg viewBox="-2 -2 ${W+4} ${Hh+4}" role="img" aria-label="Homeland map">`;
@@ -3007,8 +3034,18 @@ function homelandSvg(H, land, edge, colorOf){
     s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="var(--area-${r.unit})" pointer-events="none"/>`;
   if (H.openBox){ const b=H.openBox; s+=`<rect x="${X(b.x)-3}" y="${Y(b.y)-3}" width="${b.w*T+6}" height="${b.h*T+6}" rx="5" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"><title>Open ground: crops with no temperature need</title></rect>`; }
   for (const p of H.open) s+=plot(p.x,p.y,p.s,p.p);
-  for (const b of H.builds) s+=`<rect ${br(b)} fill="var(${jobVar(b.job)})" fill-opacity="${b.idle?.1:.3}" stroke="var(${jobVar(b.job)})" stroke-width="1.5"${b.idle?' stroke-dasharray="3 2"':''}><title>${b.name}</title></rect>`;
+  // the powered area as one shape, over the land, plots and machine bases like a range (the group's opacity keeps
+  // overlaps from showing darker)
+  const PW=H.power;
+  if (PW) s+=`<g opacity=".14" fill="var(--j-lightning)" pointer-events="none">${PW.areas.map(A=>`<rect x="${X(A.x)}" y="${Y(A.y)}" width="${A.w*T}" height="${A.h*T}"/>`).join('')}</g>`;
+  for (const b of H.builds) s+=`<rect ${br(b)} fill="var(${jobVar(b.job)})" fill-opacity="${b.idle?.1:.3}" stroke="var(${jobVar(b.job)})" stroke-width="1.5"${b.idle?' stroke-dasharray="3 2"':''}><title>${b.name}${b.e?` · E-mode, ${b.watts} W`:''}</title></rect>`;
   for (const u of H.placed) for (const r of u.ranges) s+=edgeOver(rectPath(X(r.x),Y(r.y),r.w*T,r.h*T), `var(--unit-${r.unit})`, '4 3', 1, UNITNAME[r.unit]+' range');
+  if (PW){ s+=edgeOver(unionPath(PW.areas,X,Y), 'var(--j-lightning)', PWR_DASH, 1.3, 'Powered area: a machine that overlaps it gets power');
+    // generators and poles on one cable, as on the Power grid tab
+    if (PW.cable) s+=`<line x1="${X(PW.cable[0])}" y1="${Y(PW.cable[1])}" x2="${X(PW.cable[2])}" y2="${Y(PW.cable[3])}" stroke="var(--j-lightning)" stroke-width="1.6"/>`;
+    for (const q of PW.poles) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*T}" height="${q.h*T}" rx="2" fill="var(--j-lightning)"><title>Power Pole</title></rect>`;
+    PW.gens.forEach((g,i)=>{ const cx=g.x+g.w/2, cy=g.y+g.h/2, bolt=[[.18,-.72],[-.38,.12],[-.02,.12],[-.18,.72],[.38,-.12],[.02,-.12]].map(([u,v])=>X(cx+u)+','+Y(cy+v)).join(' ');
+      s+=`<g><title>Crackle Generator ${i+1}</title><rect x="${X(g.x)}" y="${Y(g.y)}" width="${g.w*T}" height="${g.h*T}" rx="3" fill="var(--j-lightning)"/><polygon points="${bolt}" fill="var(--panel)"/></g>`; }); }
   for (const u of H.placed) for (const q of u.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="var(--unit-${q.unit})"><title>${UNITNAME[q.unit]} · ${SETTING[q.zk]}</title></rect>`+coreMark(q,X,Y,T);
   H.labels={};
   for (const b of H.builds){
@@ -3072,7 +3109,7 @@ function clusterSvg(u, colorOf, style){
 // ---------- Clean homeland map ----------
 // Tidy rather than tightest: each unit, each crop's open plots and each kind of building is one block; blocks keep a
 // 1-tile walkway between them and line up with each other's edges, still gathered near the middle so walks stay short.
-function planHomelandClean(real, openPlots, land, edge, things){
+function planHomelandClean(real, openPlots, land, edge, things, power){
   const N=4*edge, GAP=1, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   const onLand=r=>{ for (let x=Math.floor(r.x); x<Math.ceil(r.x+r.w); x++) for (let y=Math.floor(r.y); y<Math.ceil(r.y+r.h); y++) if (!own(x,y)) return false; return true; };
   let ax=0, ay=0, k=0; for (let i=0;i<16;i++) if (land[i]){ ax+=(i%4+.5)*edge; ay+=(Math.floor(i/4)+.5)*edge; k++; }
@@ -3107,6 +3144,11 @@ function planHomelandClean(real, openPlots, land, edge, things){
     }
     return null;
   };
+  // The power grid: one block like a unit's, any way round (the line across first), a walkway all round it
+  let pw=null;
+  const putPower=()=>{ const V=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, pen:k%2?1:0, parts:blockParts(B)}; }), got=place(V, ()=>true);
+    if (got) pw=moveBlock(V[got.vi].B, got.ox, got.oy); };
+  if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
   // Units and pairs
   const placed=[]; let unplaced=0;
   const order=real.map(u=>({u, G:geomOf(u,'clean')})).sort((a,b)=>(b.G.cores.length-a.G.cores.length)||(b.G.plots.length-a.G.plots.length));
@@ -3120,6 +3162,8 @@ function planHomelandClean(real, openPlots, land, edge, things){
     placed.push({u, cores:R.cores.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), ranges:got.rr, plots:R.plots.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), guests:(R.guests||[]).map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy}))});
     for (const q of placed[placed.length-1].cores) if (q.face) solid.push(coreFront(q));   // keep the worker's tile clear
   }
+  if (power && !power.first && !power.none) putPower();
+  if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
   // Open-ground plots: one field of their own beside the units if it fits, else one tidy block per crop (Woodland first)
   const open=[]; let openLeft=0, openBox=null;
   { const got=place(openBlocks(openPlots).map(V=>({parts:V.parts.map(q=>({...q}))})));
@@ -3188,7 +3232,8 @@ function planHomelandClean(real, openPlots, land, edge, things){
   const big=plain.filter(t=>t.w*t.h>9), small=plain.filter(t=>t.w*t.h<=9).sort((a,b)=>a.key.localeCompare(b.key));
   if (big.length) placeGroup(big);
   if (small.length) placeGroup(small);
-  return addFacing({placed, open, openBox, unplaced, openLeft, N, builds, missed, ax, ay});
+  if (pw) builds.push(...blockBuilds(pw));
+  return addFacing({placed, open, openBox, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
 }
 
 // Machines work from their front and turn in 90° steps. Face each one toward the side with the most free space
@@ -3199,8 +3244,10 @@ function addFacing(H){
   const rects=[]; for (const u of H.placed) for (const q of [...u.cores,...u.plots]) rects.push({x:q.x,y:q.y,w:q.s,h:q.s});
   for (const p of H.open) rects.push({x:p.x,y:p.y,w:p.s,h:p.s});
   for (const b of H.builds) rects.push({x:b.x,y:b.y,w:b.w,h:b.h,b});
+  if (H.power) for (const r of [...H.power.gens, ...H.power.poles]) rects.push({x:r.x,y:r.y,w:r.w,h:r.h});
   const over=(a,q)=>Math.max(0,Math.min(a.x+a.w,q.x+q.w)-Math.max(a.x,q.x))*Math.max(0,Math.min(a.y+a.h,q.y+q.h)-Math.max(a.y,q.y));
   for (const b of H.builds){
+    if (b.e){ b.face=null; b.faceBlocked=false; continue; }     // E-mode: no worker, so no front
     const cx=b.x+b.w/2, cy=b.y+b.h/2, D=1;
     const front=d=> d==='up'?{x:b.x,y:b.y-D,w:b.w,h:D} : d==='down'?{x:b.x,y:b.y+b.h,w:b.w,h:D} : d==='left'?{x:b.x-D,y:b.y,w:D,h:b.h} : {x:b.x+b.w,y:b.y,w:D,h:b.h};
     if (!b.face){                       // a clear front first, then the middle of your land (shortest walk)
@@ -3237,7 +3284,7 @@ const LBL='font-weight="700" fill="var(--ink)" stroke="var(--panel)" stroke-widt
 // free spot closest to the block's border (clockwise from the top-left on ties), so edges fill first, then the next
 // band in, and the middle fills last. Machines may sit in free space inside a range. The smallest block that holds
 // everything wins. Falls back to Clean grid when even that won't fit your land.
-function planHomelandSquare(real, openPlots, land, edge, things){
+function planHomelandSquare(real, openPlots, land, edge, things, power){
   const N=4*edge, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   const S=new Int32Array((N+1)*(N+1)); for (let y=0;y<N;y++) for (let x=0;x<N;x++) S[(y+1)*(N+1)+x+1]=(own(x,y)?1:0)+S[y*(N+1)+x+1]+S[(y+1)*(N+1)+x]-S[y*(N+1)+x];
   const onLand=r=>{ const x0=Math.floor(r.x+1e-9), y0=Math.floor(r.y+1e-9), x1=Math.ceil(r.x+r.w-1e-9), y1=Math.ceil(r.y+r.h-1e-9);
@@ -3258,7 +3305,8 @@ function planHomelandSquare(real, openPlots, land, edge, things){
   for (const p of openPlots.slice().sort((a,b)=>a.crop.id.localeCompare(b.crop.id))) for (let i=0;i<p.plots;i++) (p.crop.kind==='wood'?woods:farms).push(p);
   const climB=things.filter(t=>t.clim), plainB=things.filter(t=>!t.clim).sort((a,b)=>b.w*b.h-a.w*a.h || a.key.localeCompare(b.key));
   const LANE=Math.max(4, ...things.filter(t=>!t.clim).map(t=>Math.min(t.w,t.h)));   // lane depth for straight rows
-  const total=[...units.map(e=>e.area), ...things.map(t=>t.w*t.h+Math.max(t.w,t.h)), woods.length*16, farms.length*4].reduce((a,b)=>a+b,0);
+  const total=[...units.map(e=>e.area), ...things.map(t=>t.w*t.h+Math.max(t.w,t.h)), woods.length*16, farms.length*4, power?power.W*power.H:0].reduce((a,b)=>a+b,0);
+  const pTurns=power ? [0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, parts:blockParts(B)}; }) : [];
   const sens=p=>p.crop.temp!==0 || p.crop.light;        // open-ground crops that must stay out of every range
 
   const attempt=(W,H,strict)=>{
@@ -3342,6 +3390,14 @@ function planHomelandSquare(real, openPlots, land, edge, things){
       for (const r of e.rots){ const o=r.bb; for (const s of spots(o.w,o.h)){ if (best && !better(s,best.s)) break;
           const ox=s[0]-o.x, oy=s[1]-o.y; if (unitOK(e.u,r.R,ox,oy)){ best={s,R:r.R,ox,oy}; break; } } }
       if (!best)return null; addUnit(e.u,best.R,best.ox,best.oy); }
+    // the power grid: the best turn's first spot nearest the border where every piece is free (its powered area may
+    // cover anything, and its machines need no walkway)
+    let pw=null;
+    if (power){ let best=null;
+      for (const {B,parts} of pTurns) for (const s of spots(B.W,B.H)){ if (best && !better(s,best.s)) break;
+        if (parts.every(r=>!occ({x:r.x+s[0], y:r.y+s[1], w:r.w, h:r.h}))){ best={s,B}; break; } }
+      if (!best) return null;
+      pw=moveBlock(best.B, best.s[0], best.s[1]); for (const r of blockParts(pw)) fill(r); builds.push(...blockBuilds(pw)); }
     // buildings that need a climate: a free spot touching one matching range (most inside it)
     for (const t of climB){ const want=CLIM_ZONE[t.clim], okR=ranges.filter(r=>r.zk===want); let got=null, bo=0;
       for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (const [x,y] of spots(w,h)){ const r={x,y,w,h};
@@ -3388,7 +3444,7 @@ function planHomelandSquare(real, openPlots, land, edge, things){
         fill(b.body); reserve(b.fr); }
       if (!moved) break; }
     for (const b of builds){ delete b.body; delete b.fr; }
-    return addFacing({placed, open, unplaced:0, openLeft:0, N, builds, missed, ax:X0+W/2, ay:Y0+H/2});
+    return addFacing({placed, open, unplaced:0, openLeft:0, N, builds, missed, ax:X0+W/2, ay:Y0+H/2, power:pw});
   };
   // sizes from the smallest square that could hold everything, growing toward square
   const minS=Math.max(8, Math.ceil(Math.sqrt(total)));
@@ -3399,7 +3455,7 @@ function planHomelandSquare(real, openPlots, land, edge, things){
   const minA=sizes.length ? sizes[0][0]*sizes[0][1] : 0;
   for (const [W,H] of sizes){ if (W*H>minA*1.5 || Date.now()-t0>1800) break; const R=attempt(W,H,true); if (R) return R; }
   for (const [W,H] of sizes){ if (Date.now()-t0>3500) break; const R=attempt(W,H,false); if (R) return R; }
-  const H=planHomelandClean(real, openPlots, land, edge, things); H.squareFallback=true; return H;
+  const H=withPower(pw=>planHomelandClean(real, openPlots, land, edge, things, pw), power); H.squareFallback=true; return H;
 }
 
 // ---------- Layout tab ----------
@@ -3503,13 +3559,24 @@ function homeMapData(style){
     for (const u of real) for (const gu of (u.guests||[])) have[gu.key]=(have[gu.key]||0)+1;
     for (const k of Object.keys(MACH)){ const extra=placeAt(k,rv)-(have[k]||0), M=MACH[k], sz=MACH_SIZE[k]; if (!sz) continue;
       for (let i=0;i<extra;i++) things.push({key:k, name:M.name, short:SHORT[k]||M.name.split(' ')[0], job:M.job, w:sz[0], h:sz[1], idle:true}); } }
-  const H=planHomeland(real, open, style, land, edge, things);
+  // The power grid goes down as one block, laid out as on the Power grid tab: its generators and E-mode machines come
+  // out of the loose buildings (kept aside in case the block won't fit, when they're placed one by one as before)
+  let power=null; const P=best.power;
+  if (P && P.gens){ const B=lastPlan._pb||(lastPlan._pb=powerBlock(P, int('rv'))), fallback=[];
+    const take=key=>{ let i=things.findIndex(t=>t.key===key && !t.idle && !t.clim); if (i<0) i=things.findIndex(t=>t.key===key && !t.idle); if (i<0) i=things.findIndex(t=>t.key===key);
+      if (i>=0) fallback.push(things.splice(i,1)[0]); };
+    for (let i=0;i<P.gens;i++) take('gen');
+    for (const t of B.list) take(t.key);
+    power={...B, fallback}; }
+  const H=planHomeland(real, open, style, land, edge, things, power);
+  if (H.power) for (const t of H.power.missed) H.missed.push(t);
   { const shown=new Set(H.placed.map(p=>p.u)); for (const u of real) if (!shown.has(u)) for (const gu of (u.guests||[])) H.missed.push({name:MACH[gu.key].name}); }
   const warn=[]; if (H.missed.length) warn.push(`No room for: ${[...new Set(H.missed.map(t=>t.name))].join(', ')}. Tick more land.`);
   for (const k of new Set(H.builds.filter(b=>b.inClimate===false).map(b=>b.name+'|'+b.clim))){ const [n,cl]=k.split('|');
     const zk=cl==='cool'?'cool':'warm', have=(lastPlan.best.counts||{})[zk]>0;
     warn.push(`${n} works at 80% speed outside a ${cl==='cool'?'Cooling Unit on Cool':'Heat Furnace on Warm'} range${have?', and there wasn\'t room for it inside one':', and your plan has none'}.`); }
   if (H.squareFallback) warn.push('Everything won\'t fit in one block on the land you ticked, so this shows Clean grid. Tick more land for Square.');
+  if (power && !H.power) warn.push('The power grid won\'t fit in one piece on the land you ticked, so its generators and E-mode machines are placed one by one. The Power grid tab shows how to lay them out. Tick more land to fit it here.');
   if (H.unplaced) warn.push(`${H.unplaced} climate unit${H.unplaced>1?'s':''} didn't fit on the land you ticked.`); if (H.openLeft) warn.push(`${H.openLeft} open-ground plot${H.openLeft>1?'s':''} didn't fit.`);
   const legend={}; for (const u of H.placed) for (const p of u.plots) legend[p.p.crop.id]=p.p; for (const p of H.open) legend[p.p.crop.id]=p.p;
   const SVG=land.some(Boolean) ? homelandSvg(H, land, edge, colorOf) : '';   // first, so the Buildings list can show the map's short labels
@@ -3522,11 +3589,11 @@ function renderHomeMap(seg, style){
     <div class="mapwrap"><div class="mapside">
       <div><h3>Land you own</h3>${picker}</div>
       <div><h3>Buildings</h3><label class="inline" style="margin:4px 0 6px"><input type="checkbox" id="allMach"${state.allMach?' checked':''}>Place every one my RV allows <i class="tip" tabindex="0" data-tip="Adds every machine, Mine, Well and leisure spot your RV lets you place, even ones the plan doesn't use, so the map keeps room for them. Unused ones are drawn dashed and need no worker.">?</i></label>
-      ${H.builds.length?`<ul class="also">${Object.values(H.builds.reduce((m,b)=>{ const e=m[b.name]||(m[b.name]={b,n:0,idle:0}); e.n++; if (b.idle) e.idle++; return m; },{})).map(({b,n,idle})=>`<li><span><span class="sw" style="background:var(${jobVar(b.job)})"></span>${b.name}${(H.labels||{})[b.name]&&H.labels[b.name]!==b.name?` <span class="ab">${H.labels[b.name]}</span>`:''}</span><b>${n}${idle?` <span class="muted">(${idle} idle)</span>`:''}</b></li>`).join('')}</ul>`:''}</div>
+      ${H.builds.length||H.power?`<ul class="also">${Object.values([...H.builds, ...(H.power?H.power.gens.map(()=>({name:'Crackle Generator', job:'Lightning'})):[])].reduce((m,b)=>{ const e=m[b.name]||(m[b.name]={b,n:0,idle:0,e:0}); e.n++; if (b.idle) e.idle++; if (b.e) e.e++; return m; },{})).map(({b,n,idle,e})=>`<li><span><span class="sw" style="background:var(${jobVar(b.job)})"></span>${b.name}${(H.labels||{})[b.name]&&H.labels[b.name]!==b.name?` <span class="ab">${H.labels[b.name]}</span>`:''}</span><b>${n}${e?` <span class="muted">(${e<n?e+' on E-mode':n>1?'all on E-mode':'on E-mode'})</span>`:''}${idle?` <span class="muted">(${idle} idle)</span>`:''}</b></li>`).join('')}${H.power&&H.power.poles.length?`<li><span><span class="sw" style="background:var(--j-lightning)"></span>Power Pole</span><b>${H.power.poles.length}</b></li>`:''}</ul>`:''}</div>
     </div>
     <div class="mapmain">${land.some(Boolean) ? warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')+SVG : '<p class="note">Tick the land plots you own to see your map.</p>'}
-      <div class="legend">${Object.values(legend).map(p=>`<span><span class="sw" style="background:var(${colorOf(p)})"></span>${p.crop.name}</span>`).join('')}</div>
-      ${H.builds.length?`<p class="note">▲ marks each machine's front, where its worker stands. Turn it to match in build mode.${H.builds.some(b=>b.faceBlocked)?' Fronts that touch something still work; the worker just stands inside it.':''}</p>`:''}</div></div>`;
+      <div class="legend">${Object.values(legend).map(p=>`<span><span class="sw" style="background:var(${colorOf(p)})"></span>${p.crop.name}</span>`).join('')}${H.power?`<span><span class="sw" style="background:var(--j-lightning)"></span>Crackle Generator${H.power.poles.length?', Power Pole':''}</span><span>${PWR_SW}Powered area</span>`:''}</div>
+      ${H.builds.length?`<p class="note">▲ marks each machine's front, where its worker stands. Turn it to match in build mode.${H.builds.some(b=>b.faceBlocked)?' Fronts that touch something still work; the worker just stands inside it.':''}${H.power?` The power grid is laid out as on the Power grid tab: the machines in it with no ▲ go on E-mode, so they need no worker and can touch.`:''}</p>`:''}</div></div>`;
   wireLayoutSeg();
   $('allMach').onchange=e=>{ state.allMach=e.target.checked; save(); renderLayout(); };
   $('pane-layout').querySelectorAll('.landpick button').forEach(b=>b.onclick=()=>{ const l=landOwned(); l[+b.dataset.plot]=!l[+b.dataset.plot]; state.land=l; save(); renderLayout(); });
@@ -3943,6 +4010,37 @@ function powerGrid(items, k, maxPoles){
     const q={...t, x:r.x, y:r.y}; solid.push(q); ok.push(q); }
   return {...N, placed:ok, missed, margin:0.5};
 }
+// Every E-mode machine the plan runs, with its size and draw (the same list on the Power grid tab and the map)
+function powerList(P, rv){
+  const list=[], add=(k,n)=>{ const sz=MACH_SIZE[k]||[2,2]; for (let i=0;i<n;i++) list.push({key:k, name:MACH[k].name, short:SHORT[k]||MACH[k].name.split(' ')[0], job:MACH[k].job, w:sz[0], h:sz[1], watts:eWatts(k, P.rv||rv)}); };
+  for (const [k,n] of Object.entries(P.eMachK||{})) add(k,n);
+  for (const [k,n] of Object.entries(P.eChainK||{})) add(k,n);
+  for (const [k,n] of Object.entries(P.eRv||{})) add(k,n);
+  if (P.eMines) add('mine', P.eMines);
+  for (const e of P.eExtras||[]) add(e.key, e.count);
+  return list; }
+// The grid as one block for the Homeland map: laid out exactly as on the Power grid tab, moved so its solid pieces
+// (generators, poles, machines) start at 0,0. The powered area may reach past the block; it can cover anything.
+function powerBlock(P, rv){
+  const list=powerList(P, rv), G=powerGrid(list, P.gens, POLE_CAP(rv)), solid=[...G.gens, ...G.poles, ...G.placed];
+  const x0=Math.min(...solid.map(r=>r.x)), y0=Math.min(...solid.map(r=>r.y)), m=r=>({...r, x:r.x-x0, y:r.y-y0});
+  const line=[...G.gens, ...G.poles].filter(r=>Math.abs(r.y+r.h/2-1)<1e-6).map(r=>r.x+r.w/2);
+  return {W:Math.max(...solid.map(r=>r.x+r.w))-x0, H:Math.max(...solid.map(r=>r.y+r.h))-y0, list, missed:G.missed, margin:G.margin,
+    gens:G.gens.map(m), poles:G.poles.map(m), placed:G.placed.map(m), areas:G.areas.map(m),
+    cable: line.length>1 ? [Math.min(...line)-x0, 1-y0, Math.max(...line)-x0, 1-y0] : null}; }
+// k quarter turns clockwise; then moved to ox, oy
+function turnBlock(B, k){ if (!k) return B; const {W,H}=B;
+  const R=r=>k===1?{...r, x:H-r.y-r.h, y:r.x, w:r.h, h:r.w} : k===2?{...r, x:W-r.x-r.w, y:H-r.y-r.h} : {...r, x:r.y, y:W-r.x-r.w, w:r.h, h:r.w};
+  const pt=(x,y)=>k===1?[H-y,x] : k===2?[W-x,H-y] : [y,W-x];
+  return {...B, W:k%2?H:W, H:k%2?W:H, gens:B.gens.map(R), poles:B.poles.map(R), placed:B.placed.map(R), areas:B.areas.map(R),
+    cable:B.cable&&[...pt(B.cable[0],B.cable[1]), ...pt(B.cable[2],B.cable[3])]}; }
+function moveBlock(B, ox, oy){ const m=r=>({...r, x:r.x+ox, y:r.y+oy});
+  return {...B, x:ox, y:oy, gens:B.gens.map(m), poles:B.poles.map(m), placed:B.placed.map(m), areas:B.areas.map(m), cable:B.cable&&[B.cable[0]+ox,B.cable[1]+oy,B.cable[2]+ox,B.cable[3]+oy]}; }
+const blockParts=B=>[...B.gens, ...B.poles, ...B.placed].map(r=>({x:r.x, y:r.y, w:r.w, h:r.h}));
+// The powered area's edge is dash-dot, so it reads apart from a Sunlamp's dashed range in a similar yellow
+const PWR_DASH='7 3 1.5 3', PWR_SW=`<svg class="sw" viewBox="0 0 10 10" aria-hidden="true"><rect x=".75" y=".75" width="8.5" height="8.5" fill="var(--j-lightning)" fill-opacity=".14" stroke="var(--j-lightning)" stroke-width="1.5" stroke-dasharray="4 1.5 1 1.5"/></svg>`;
+// A placed block's machines join the map's buildings: on E-mode they need no worker, so they have no front
+const blockBuilds=B=>B.placed.map(t=>({...t, e:true, inClimate:null, face:null}));
 // The outline of a set of rectangles taken together: each edge, less the parts that run inside another rectangle
 function unionPath(rects, X, Y){
   const segs=[], cut=(a,b,cov)=>{ let parts=[[a,b]]; for (const [c,d] of cov) parts=parts.flatMap(([p,q])=>d<=p||c>=q?[[p,q]]:[[p,Math.max(p,c)],[Math.min(q,d),q]].filter(([u,v])=>v-u>1e-6)); return parts; };
@@ -3973,14 +4071,7 @@ function renderPowerMap(seg){
   const L=lastPlan, P=L&&L.best.power, rv=int('rv');
   const head=`<div class="layhead">${seg}</div>`;
   if (!P || !P.gens){ $('pane-layout').innerHTML=head+`<p class="note">This plan has no machines on E-mode${rv<12?' (Crackle Generators come at RV 12)':''}. With a Power Module and generators set in Custom setup, the plan switches machines to E-mode when it pays.</p>`; wireLayoutSeg(); return; }
-  // every E-mode machine, with its size and draw
-  const W=k=>eWatts(k, P.rv||rv), list=[], add=(k,n)=>{ const sz=MACH_SIZE[k]||[2,2]; for (let i=0;i<n;i++) list.push({key:k, name:MACH[k].name, short:SHORT[k]||MACH[k].name.split(' ')[0], job:MACH[k].job, w:sz[0], h:sz[1], watts:W(k)}); };
-  for (const [k,n] of Object.entries(P.eMachK||{})) add(k,n);
-  for (const [k,n] of Object.entries(P.eChainK||{})) add(k,n);
-  for (const [k,n] of Object.entries(P.eRv||{})) add(k,n);
-  if (P.eMines) add('mine', P.eMines);
-  for (const e of P.eExtras||[]) add(e.key, e.count);
-  const k=P.gens, G=powerGrid(list, k, POLE_CAP(rv)), T=14, pad=6, plural=(nm,n)=>n+' '+nm+(n>1?(/(sh|ch|x|s)$/.test(nm)?'es':'s'):'');
+  const list=powerList(P, rv), k=P.gens, G=powerGrid(list, k, POLE_CAP(rv)), T=14, pad=6, plural=(nm,n)=>n+' '+nm+(n>1?(/(sh|ch|x|s)$/.test(nm)?'es':'s'):'');
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for (const r of [...G.areas, ...G.placed]){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
   const X=v=>+((v-x0)*T+pad).toFixed(2), Y=v=>+((v-y0)*T+pad).toFixed(2);
@@ -3994,7 +4085,7 @@ function renderPowerMap(seg){
   // the powered area as one shape: the group's opacity keeps overlaps from showing darker
   svg+=`<g opacity=".14" fill="var(--j-lightning)">${G.areas.map(A=>`<rect x="${X(A.x)}" y="${Y(A.y)}" width="${A.w*T}" height="${A.h*T}"/>`).join('')}</g>`;
   for (const t of G.placed) svg+=`<rect ${mr(t)} fill="var(${jobVar(t.job)})" fill-opacity=".3" stroke="var(${jobVar(t.job)})" stroke-width="1.5"><title>${t.name} · ${t.watts} W</title></rect>`;
-  svg+=edgeOver(unionPath(G.areas,X,Y), 'var(--j-lightning)', '6 4', 1.3, 'Powered area: a machine that overlaps it gets power');
+  svg+=edgeOver(unionPath(G.areas,X,Y), 'var(--j-lightning)', PWR_DASH, 1.3, 'Powered area: a machine that overlaps it gets power');
   // the line that links them: generators and poles on one cable
   const line=[...G.gens, ...G.poles].filter(r=>Math.abs(r.y+r.h/2-1)<1e-6), lx=line.map(r=>r.x+r.w/2);
   if (line.length>1) svg+=`<line x1="${X(Math.min(...lx))}" y1="${Y(1)}" x2="${X(Math.max(...lx))}" y2="${Y(1)}" stroke="var(--j-lightning)" stroke-width="2"/>`;
@@ -4013,7 +4104,7 @@ function renderPowerMap(seg){
   const lead=k>1?`${k===2?'Both':'All '+k} generators stand in one line with a Power Pole between ${k===2?'them':'each pair'}, which links them into one network so their output adds up.`:'Your generator stands in the middle.';
   $('pane-layout').innerHTML=head+`<p class="note" style="max-width:75ch">${lead} Small machines go next to the line and big ones behind, mirrored on both sides. ${G.margin<1?'Most machines overlap the dashed powered area by at least a tile; a few only just touch it, so check those in build mode.':'Each one overlaps the dashed powered area by at least a tile, so it still gets power if the game\'s areas sit a little differently.'} E-mode machines need no Aniimo, so they can touch.${rate<120?` The load is over ${fmt(P.cap)} W, so they run at ${rate}%.`:''}</p>
     <div class="fields"><div class="ucard pgrid"><div class="top"><b><span class="dot" style="background:var(--j-lightning)"></span>${k>1?'One network, '+plural('Crackle Generator',k):'Crackle Generator'}</b><span class="pill">${fmt(P.used)} / ${fmt(P.cap)} W</span></div>${svg}
-      <div class="legend">${counts.map(({t,n})=>`<span><span class="sw" style="background:var(${jobVar(t.job)})"></span>${plural(t.name,n)}</span>`).join('')}<span><span class="sw" style="background:var(--j-lightning)"></span>${plural('Crackle Generator',k)}${G.poles.length?`, ${plural('Power Pole',G.poles.length)}`:''}</span><span><span class="sw" style="border:1.5px dashed var(--j-lightning)"></span>Powered area</span></div>
+      <div class="legend">${counts.map(({t,n})=>`<span><span class="sw" style="background:var(${jobVar(t.job)})"></span>${plural(t.name,n)}</span>`).join('')}<span><span class="sw" style="background:var(--j-lightning)"></span>${plural('Crackle Generator',k)}${G.poles.length?`, ${plural('Power Pole',G.poles.length)}`:''}</span><span>${PWR_SW}Powered area</span></div>
       ${G.missed.length?`<p class="warn">No room within reach of the generators for ${G.missed.map(t=>t.name).join(', ')}${G.poles.length>=POLE_CAP(rv)?' (at the Power Pole limit for RV '+rv+')':''}.</p>`:''}</div></div>`;
   wireLayoutSeg();
 }
@@ -4761,8 +4852,8 @@ function renderSimple(){
   let map=''; PLAN_STYLE=state.layoutStyle;
   try{ const style=['packed','square'].includes(state.layoutStyle)?state.layoutStyle:'clean', M=homeMapData(style);
     if (M.land.some(Boolean)) map=`<figure class="sp-map"><h3>Where it all goes</h3><div class="mapmain">${M.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}${M.SVG}</div>
-      <div class="legend">${Object.values(M.legend).map(p=>`<span><span class="sw" style="background:var(${M.colorOf(p)})"></span>${p.crop.name.replace(/ \(event\)$/,'')}</span>`).join('')}</div>
-      <figcaption class="note">The small triangle on each building marks its front, where its Aniimo stands. Tap the map to zoom in.</figcaption></figure>`; }catch(e){ map=''; }
+      <div class="legend">${Object.values(M.legend).map(p=>`<span><span class="sw" style="background:var(${M.colorOf(p)})"></span>${p.crop.name.replace(/ \(event\)$/,'')}</span>`).join('')}${M.H.power?`<span><span class="sw" style="background:var(--j-lightning)"></span>Crackle Generator${M.H.power.poles.length?', Power Pole':''}</span><span>${PWR_SW}Powered area</span>`:''}</div>
+      <figcaption class="note">The small triangle on each building marks its front, where its Aniimo stands.${M.H.power?' Machines in the power grid with no triangle go on E-mode: they need no Aniimo.':''} Tap the map to zoom in.</figcaption></figure>`; }catch(e){ map=''; }
   const top=steps.filter(s=>s.id==='c'||s.id==='p'), rest=steps.filter(s=>s.id!=='c'&&s.id!=='p');
   box.innerHTML=`<section class="sp-hero" aria-labelledby="spHead"><h2 id="spHead">${esc(head)}</h2><div class="sp-stats">${stats}</div>${why?`<p class="sp-why">${esc(why)}</p>`:''}</section>
     <div class="sp-top"><div class="sp-col">${top.map((s,i)=>stepHtml(s,i)).join('')}</div>${map}</div>
