@@ -745,7 +745,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 3 Dec, 2:30pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 4 Dec, 3:20am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -1313,8 +1313,8 @@ function unlockCosts(n){
 
 // Coin an hour a climate unit must add to be worth its worker (see plan)
 const UNIT_COST = 100;
-// How wide the product shortlist is (one recipe per machine): extra recipes per machine kind beyond what you can place,
-// and the best few per kind by coin per machine-hour
+// How wide the product shortlist is (quick comparisons with one recipe per machine): extra recipes per machine kind
+// beyond what you can place, and the best few per kind by coin per machine-hour
 const SHORTLIST={extra:3, top:5};
 const UNIT = {
   small:{ F0:24, Wmax:8,  size:1, lo:-4,   hi:5   },
@@ -1379,7 +1379,7 @@ const RV_COST = {
   15:[3760000,'Laminated Beams',390,'Refined Ore',150], 16:[4900000,'Laminated Beams',480,'Refined Ore',310],
   17:[8630000,'Laminated Beams',630,'Refined Ore',380], 18:[11600000,'Laminated Beams',800,'Refined Ore',520],
   19:[17100000,'Densified Timber Component',400,'Microcrystalline Ore Plate',220], 20:[20800000,'Densified Timber Component',490,'Microcrystalline Ore Plate',270],
-  21:[34300000,'Densified Timber Component',830,'Microcrystalline Ore Plate',3720], 22:[52600000,'Densified Timber Component',1190,'Microcrystalline Ore Plate',10580],
+  21:[34300000,'Densified Timber Component',830,'Microcrystalline Ore Plate',460], 22:[52600000,'Densified Timber Component',1190,'Microcrystalline Ore Plate',1320],
 };
 const plMat=(n,x)=>n===1||!/(Block|Component|Brick|Plate)$/.test(x)?x:x+'s';
 const AN_CAP = [0,0,8,11,14,17,20,22,24,26,28,30,32,34,36,38,40,42,43,44,45,46,47];
@@ -1394,9 +1394,9 @@ const woodOf = (c,pv) => pv.rate*(c.wood||0);
 // requests: [{crop, plots}] (one per crop). fillers: crops allowed on leftover ground.
 // o.goal: {mode:'coin'} | {mode:'wood'} | {mode:'target', coin:C, wood:W}  (C, W = what is still needed)
 function plan(requests, fillers, o, lp){
-  // One recipe per machine needs a whole-number choice per recipe, which is slow over every product. Shortlist the
-  // products a quick relaxed solve (machines switching freely) would use, plus the best few per machine by coin per
-  // machine-hour, and solve the real thing over those.
+  // One recipe per machine needs a whole-number choice per recipe. Under a tight time limit (quick comparisons) that's
+  // too slow over every product: shortlist the products a quick relaxed solve (machines switching freely) would use,
+  // plus the best few per machine by coin per machine-hour, and solve the real thing over those.
   // The fallback solver can't take that many whole-number choices: solve with machines switching, keep each machine
   // kind's best recipes (one per machine you can still place, plus the ones your items already run), and solve again
   // over only the products those recipes make.
@@ -1420,7 +1420,9 @@ function plan(requests, fillers, o, lp){
     if (r.foodNeed) for (const k of Object.keys(r.autoMach)) if (!POOLED(k)) r.foodNeed+=EAT_PER_H*Math.max(0,(r.autoMach[k]||0)-(before[k]||0));
     return r;
   }
-  if (o.oneRecipe && (o.auto||[]).length && !o.shortlisted && !o.lpOnly){
+  // A quick comparison (a time limit set by the caller) solves over a shortlist; a plan itself solves over every product,
+  // which takes a little longer but never misses one the shortlist would (up to 2% more coin in tests)
+  if (o.oneRecipe && (o.auto||[]).length && !o.shortlisted && !o.lpOnly && LP.tl){
     const pre = plan(requests, fillers, {...o, oneRecipe:false, lpOnly:true, shortlisted:true, spare:o.spareK||{}}, lp);
     const own=k=>(o.chainRec||{})[k]||new Set(), slots=k=>Math.max(0,(o.machCap||{})[k]||0);
     // recipes worth a machine: the relaxed solve's best on each machine kind (one more than you can place)...
@@ -3918,8 +3920,9 @@ function extraOptions(ctx, chain){
 const POOLED = k => MACH[k] && MACH[k].kind==='proc';
 const FIELD_SHARE = 0.15;
 // Products the planner may make on its own for coin: sold items whose whole chain runs on processing machines
-// (and Wells or leisure spots for their water and goods), from crops you can grow. Per 1 made an hour:
-// crops used, machine-hours on each kind, and coin after the crops it no longer sells.
+// (and Wells, Nimbus Beds and other gathering spots for their water, wool, petals and goods), from crops you can grow
+// or from those spots alone. Per 1 made an hour: crops used, machine-hours on each kind, and coin after the crops it
+// no longer sells (a gathering spot's own output is paid for by the spot it takes from the extras).
 const AUTO_SKIP=new Set(['bench','kiln','mine','dance','pod']);
 function cropPrice(it){ const c=allCrops().find(c=>(CROP_ITEM[c.id]||c.name)===it); return c?c.price:0; }
 // Items Mines and climate-needing leisure spots make (Copper Ore, Star...): product picks can use them instead of
@@ -3936,7 +3939,7 @@ function autoCandidates(ctx0){
     if (ch.steps.some(st=>AUTO_SKIP.has(st.r.m) || lockReason(st.r,ctx) || st.r.u.note || st.r.clim || !isFinite(batchMinutes(st.r,ctx)))) continue;
     const mh={}; for (const st of ch.steps) mh[st.r.m]=(mh[st.r.m]||0)+st.busy;
     const profit=r.p-Object.entries(ch.crops).reduce((t,[it,q])=>t+q*cropPrice(it),0)-Object.entries(ch.goods).reduce((t,[it,q])=>t+q*goodPrice(it),0);
-    if (profit<=1e-6 || !(Object.keys(ch.crops).length || Object.keys(ch.goods).length)) continue;
+    if (profit<=1e-6) continue;
     out.push({n, r, crops:ch.crops, goods:ch.goods, mh, profit, steps:ch.steps.map(st=>({r:st.r, perHour:st.perHour, busy:st.busy}))});
   }
   return out;
