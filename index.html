@@ -613,8 +613,9 @@ body:not(.setup-open) .scrim{display:none}
           <p id="solverNote" class="note" hidden>Your browser couldn't run the fast solver, so very large setups may come out close to best rather than exact.</p>
           <ul class="src">
             <li><a href="https://aniimotools.dev/systems/homeland/stations/" target="_blank" rel="noopener">AniimoTools stations</a> · <a href="https://aniimoguide.com/homeland/recipes" target="_blank" rel="noopener">AniimoGuide recipes</a> · <a href="https://wikily.gg/aniimo/homeland-furniture" target="_blank" rel="noopener">Wikily</a> · <a href="https://aniimo.gg/homeland/object/woodland-level-1/" target="_blank" rel="noopener">Aniimo.gg</a> · <a href="https://ae-bii.github.io/aniimax/" target="_blank" rel="noopener">Aniimax</a> · <a href="https://www.aniimoverse.com/guides/homeland" target="_blank" rel="noopener">AniimoVerse</a> · <a href="https://metaforge.app/aniimo/database/shops/seed-shop" target="_blank" rel="noopener">MetaForge</a></li>
-            <li>29 Oct 2026 update (RV 21–22, new recipes, Magical Wonder Night): <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide RV levels</a> and recipes (game build 1.1.3846247), checked against <a href="https://aniimotools.dev/systems/homeland/rv-levels/" target="_blank" rel="noopener">AniimoTools RV levels</a>, its station and <a href="https://aniimotools.dev/systems/homeland/home-season/" target="_blank" rel="noopener">Home Season</a> pages, and <a href="https://aniimo.th.gl/" target="_blank" rel="noopener">aniimo.th.gl</a>. Where they disagree, the game-file numbers are used.</li>
+            <li>29 Oct 2026 update (RV 21–22, new recipes, Magical Wonder Night): <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide RV levels</a> and recipes (game build 1.1.3846247), checked against <a href="https://aniimotools.dev/systems/homeland/rv-levels/" target="_blank" rel="noopener">AniimoTools RV levels</a>, its station and <a href="https://aniimotools.dev/systems/homeland/home-season/" target="_blank" rel="noopener">Home Season</a> pages, and <a href="https://aniimo.th.gl/" target="_blank" rel="noopener">aniimo.th.gl</a>. Where they disagree, the game-file numbers are used, except for the ore plates RV 21 and 22 ask for: AniimoGuide lists 3,720 and 10,580, but <a href="https://metabot.gg/en/aniimo/items/microcrystalline-ore-plate" target="_blank" rel="noopener">metabot</a> and aniimo.th.gl list 460 and 1,320, in step with the wood, so the planner uses those.</li>
             <li>E-mode times, generator output and power draw: <a href="https://github.com/Shinumino/aniimo-homeland-planner" target="_blank" rel="noopener">Shinumino's Aniimo Homeland Planner</a> (MIT licence, Copyright (c) 2026 Shinumino), checked against <a href="https://wikily.gg/aniimo/homeland-crafting" target="_blank" rel="noopener">Wikily</a>.</li>
+            <li>10 Dec 2026 update (Season 2, RV 23–25, Starfrost Ode): <a href="https://www.aniimo.com/newslist/detail/100386" target="_blank" rel="noopener">official notice</a>. Agave Syrup now uses Natural Mineral Spring. The notice raises the prices of Agave Syrup, Agave Drink, Candied Orange Blossoms, Orange Flower Syrup and Sugar Core Sweet Cone without saying by how much, so the planner still uses the old prices for those five. RV 23–25 aren't in the planner until their costs are published.</li>
           </ul>
         </div>
   </main>
@@ -709,7 +710,7 @@ body:not(.setup-open) .scrim{display:none}
           <span class="btnrow"><button type="button" id="addAll">+ One of each to mutate</button><i class="tip" tabindex="0" data-tip="Adds one plot of every Farmland crop that can mutate, plus the event crops when they're switched on. Quick and Premium versions give the same mutated items as the plain crop (or none, sources disagree), so the plain crop covers each one. Trees have no mutated forms.">?</i></span>
         </header>
         <div class="rows" id="reqRows"></div>
-        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Wonder Night crops <i class="tip" tabindex="0" data-tip="Magical Wonder Night crops and recipes (RV 10, until 10 Dec). Magic Pumpkin and Memory Lanternfruit need a Sunlamp. Their seeds cost Weird Jelly Beans, so they count as free.">?</i></label></div>
+        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Starfrost crops <i class="tip" tabindex="0" data-tip="Starfrost Ode crops and recipes (RV 10, until 20 Jan).">?</i></label></div>
         <details>
           <summary>Allowed on leftover ground <span id="fillCount" class="pill"></span></summary>
           <div class="in" id="fillChips"></div>
@@ -745,7 +746,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 4 Dec, 3:20am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 10 Dec, 8:30am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -856,7 +857,7 @@ const PROC = [
   R('pot',5,3,243,'Malt Sugar',1,3440,[['Premium Wheat',15],['Milled Rice',2],['Deep Rock Spring Water',6]]),
   R('pot',6,3,324,'Cocoa Spread',1,8350,[['Cocoa Powder',1],['Malt Sugar',1]]),
   R('pot',6,3,324,'Cranberry Jam',1,7350,[['Cranberry',7],['Malt Sugar',1]]),
-  R('pot',6,3,162,'Agave Syrup',1,3080,[['Agave',6],['Plain Fresh Water',9]]),
+  R('pot',6,3,162,'Agave Syrup',1,3080,[['Agave',6],['Natural Mineral Spring',9]]),   // 10 Dec 2026: Natural Mineral Spring instead of Plain Fresh Water (official notice; the 9 assumed unchanged)
   // Jukebox Dryer
   R('dryer',1,1,54,'Potato Chips',1,110,[['Potato',8]]),
   R('dryer',2,1,54,'Dried Lemon Slices',1,190,[['Lemon',8]]),
@@ -1134,8 +1135,8 @@ function batchMinutes(r, ctx){
 // Home seasons open at RV 10 (game seed shop; AniimoTools; AniimoGuide). Only the current season's crops and recipes
 // can be used; the others stay in the data for when the game brings them back.
 const EVENT_RV = 10;
-const SEASON_KEY = 'wn';
-const SEASON_NAME = {hm:'Harvest Moon', wn:'Magical Wonder Night'};
+const SEASON_KEY = 'sf';
+const SEASON_NAME = {hm:'Harvest Moon', wn:'Magical Wonder Night', sf:'Starfrost Ode'};
 const offSeason = ev => !!ev && ev!==SEASON_KEY;
 function lockReason(r, ctx){
   const need = MACH[r.m].lv[r.l];
@@ -1367,7 +1368,8 @@ const JOBS = {wheat:'GD',potato:'EGD',qwheat:'GD',rice:'EGD',soybean:'EG',cotton
   palm:'EG',chestnut:'EG',walnut:'EG',qlemon:'EG',rubber:'EGD',coconut:'EG',qmaple:'EGD',cocoa:'EG',orange:'EG',qcoconut:'EG'};
 for (const c of CROPS) c.jobs = JOBS[c.id];
 
-// RV upgrade costs (Home Coin, wood material, ore material) to reach each RV level
+// RV upgrade costs (Home Coin, wood material, ore material) to reach each RV level. RV 21-22 ore plates: 460 and 1,320
+// (metabot and aniimo.th.gl, and in step with the wood); AniimoGuide lists 3,720 and 10,580. RV 23-25 (10 Dec 2026) aren't published yet.
 const WOOD_TIER = {'Wood Block':1,'Rough Lumber':8,'Standard Planks':64,'Laminated Beams':512,'Densified Timber Component':2048};
 const RV_COST = {
   2:[140,'Wood Block',3,null,0], 3:[800,'Wood Block',25,null,0], 4:[2900,'Wood Block',100,'Mineral Sand',120],
@@ -1383,8 +1385,10 @@ const RV_COST = {
 };
 const plMat=(n,x)=>n===1||!/(Block|Component|Brick|Plate)$/.test(x)?x:x+'s';
 const AN_CAP = [0,0,8,11,14,17,20,22,24,26,28,30,32,34,36,38,40,42,43,44,45,46,47];
-// Highest RV level (RV 21 and 22 arrived with the 29 Oct 2026 update)
+// Highest RV level the planner has costs for (RV 21 and 22 arrived with the 29 Oct 2026 update; RV 23-25 came on
+// 10 Dec 2026, but what they cost and open isn't published yet)
 const MAX_RV = 22;
+const RV_NEXT_NOTE = 'RV 23–25 came with the 10 Dec update, but what they cost isn’t published yet';
 
 // Coin (Co-op sales minus seeds) and Wood Blocks per plot per hour
 const coinOf = (c,pv) => pv.rate*(c.yield*c.price - c.seed);
@@ -2373,7 +2377,7 @@ function renderGoalInputs(){
   if (m==='wood') note='Uses every plot for Wood Blocks, then makes the most Home Coin it can.';
   if (m==='custom') note='Balances coins, Wood Blocks and Mineral Sand so they finish together.';
   if (m==='rv'){
-    if (g.maxed) note=`You are at RV ${MAX_RV}, the highest level. Planning for coins instead.`;
+    if (g.maxed) note=`${RV_NEXT_NOTE}. Planning for coins instead.`;
     else { const r=g.rv;
       $('haveTierLbl').textContent=r.tier+' you have'; $('haveWBWrap').hidden = r.tier==='Wood Block';
       $('haveOreWrap').hidden = !r.ore; $('haveSandWrap').hidden = !r.ore || r.ore==='Mineral Sand';
@@ -4587,54 +4591,40 @@ function renderOrderOut(){
   }
   out.innerHTML = rows.length ? `<div class="orders">${rows.join('')}</div>` : '';
 }
-// ---------- Home season: Magical Wonder Night ----------
-// Dates: the official 29 Oct update notice (until 10 Dec, 03:59 server time) and AniimoTools' Home Season page, which also
-// gives the daily tasks, stages, points ladder and seeds. Season orders paying 300 beans and the Formula Note prices come
-// from in-game screenshots noted in Zudin987's Aniimax fork (29 Oct). Times below are UTC; the game day starts 04:00 UTC+8.
-const EVENT = { key:'wn', start: Date.UTC(2026,9,29,2), ends: Date.UTC(2026,11,9,20),   // 29 Oct to 10 Dec 04:00 UTC+8 (the countdown)
-  end: Date.UTC(2026,11,10,20),   // switched off a day later: servers in other regions end at a different hour
-  tasks: [['orders','Complete 3 Home orders',200],['sell','Sell Home produce once',200],['outing','Complete 1 Aniimo outing',200],['soil',"Loosen soil at a friend's Home",200],
-          ['gather','Hand in 1 Nighttime Gathering item (from 12 Nov)',200],['gift',"Claim the Pumpkin God's Thank-You Gift (from 3 Dec)",0]],
-  gatherFrom: Date.UTC(2026,10,11,20), giftFrom: Date.UTC(2026,11,2,20),
-  tiers: [2000,6000,15000,25000,60000,100000,140000,180000,220000,280000] };
-const todayKey = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+// ---------- Home season: Starfrost Ode ----------
+// From the official 10 Dec 2026 notice (Season 2: Echoes of the Singing Sea, Part I) and the Season 1 wrap-up notice:
+// opens at RV 10 after the Home quest "Act Seven: Festivals of Astra" and runs from the update to 20 Jan 2027, 23:59 UTC
+// (Europe; Americas 20 Jan, Asia-Pacific 21 Jan). How its crops grow and sell isn't published yet, so they aren't in the
+// planner. Magical Wonder Night (29 Oct to 10 Dec) has ended; its crops and recipes stay in the data for when it returns.
+const EVENT = { key:'sf', start: Date.UTC(2026,11,10,7), ends: Date.UTC(2027,0,20,23,59),   // the countdown (Europe)
+  end: Date.UTC(2027,0,21,16) };   // switched off once Asia-Pacific has ended too
+const seasonCrops = () => CROPS.some(c=>c.event===SEASON_KEY);
 function renderEventBtn(){
   const b=$('eventBtn'), now=Date.now(); if (now<EVENT.start || now>EVENT.end){ b.hidden=true; return; }
   const days=Math.max(0,Math.ceil((EVENT.ends-now)/864e5)); b.hidden=false;
-  b.innerHTML=`<span aria-hidden="true">🎃</span> Wonder Night <span class="d">${days} day${days===1?'':'s'} left</span>`;
+  b.innerHTML=`<span aria-hidden="true">❄️</span> Starfrost Ode <span class="d">${days} day${days===1?'':'s'} left</span>`;
 }
 function renderEvent(){
-  const ev=state.event||(state.event={}); if (ev.key!==EVENT.key){ ev.key=EVENT.key; ev.points=0; ev.done=[]; }   // last season's points don't carry over
-  if (ev.day!==todayKey()){ ev.day=todayKey(); ev.done=[]; }
-  const now=Date.now(), tasks=EVENT.tasks.filter(t=>(t[0]!=='gather' || now>=EVENT.gatherFrom) && (t[0]!=='gift' || now>=EVENT.giftFrom));
-  const beans=tasks.filter(t=>ev.done.includes(t[0])).reduce((s,t)=>s+t[2],0), max=tasks.reduce((s,t)=>s+t[2],0);
-  const pts=ev.points||0, next=EVENT.tiers.find(t=>t>pts), prev=[0,...EVENT.tiers].filter(t=>t<=pts).pop();
-  const left=Math.max(0,EVENT.ends-now), d=Math.floor(left/864e5), h=Math.floor(left%864e5/36e5);
-  $('evBody').innerHTML=`<div class="evhead"><h2 id="evTitle">🎃 Magical Wonder Night</h2><button type="button" class="icon" id="evClose" aria-label="Close">✕</button></div>
-    <p class="note">Ends in <b>${d}d ${h}h</b> (10 Dec, 04:00 UTC+8). Opens at RV 10 after the quest “Act Seven: Festivals of Astra”.</p>
-    <h3>Today's tasks <span class="note">${fmt(beans)} / ${fmt(max)} Weird Jelly Beans</span></h3>
-    <ul class="evtasks">${tasks.map(t=>`<li><label class="inline"><input type="checkbox" data-task="${t[0]}"${ev.done.includes(t[0])?' checked':''}>${t[1]}</label><span class="note">${t[2]||'gift'}</span></li>`).join('')}</ul>
-    <p class="note">Pumpkin God season orders on the order board pay 300 beans each.${now>=EVENT.giftFrom?'':' From 3 Dec the Pumpkin God’s Thank-You Gift adds a daily claim.'} Ticks reset each day.</p>
-    <h3>Whimsy points</h3>
-    <label class="f" style="max-width:200px"><span>Points you have</span><input type="number" id="evPts" min="0" step="100" value="${pts||''}"></label>
-    ${next?`<div class="evbar"><span style="width:${Math.min(100,100*(pts-prev)/(next-prev))}%"></span></div><p class="note">${fmt(next-pts)} to the next reward at ${fmt(next)}${EVENT.tiers.indexOf(next)===EVENT.tiers.length-1?' (the last one)':''}.</p>`:'<p class="note"><b>All rewards claimed.</b></p>'}
-    <ol class="evtiers">${EVENT.tiers.map(t=>`<li class="${t<=pts?'got':''}">${fmt(t)}</li>`).join('')}</ol>
-    <h3>Tips</h3>
-    <ul class="evtips"><li>Event furniture earns about 8–10 Whimsy points per bean. A seed is worth 2 points and each crop 1, so planting earns about 2.5 per bean.</li>
-      <li>Magic Pumpkin and Memory Lanternfruit seeds cost 4 beans, and each crop first needs its own Formula Note (Magic Pumpkin, Memoryglow Fruit). They need Farmland Lv 5 inside a Sunlamp range, grow in 30 min and give 8 each.</li>
-      <li>The dishes' Formula Notes cost 80 beans each in the Season Exchange (Glowfruit Lantern Set 120).</li>
-      <li>There are 16 mutated crops to collect, 8 of each.</li></ul>
-    <div class="btnrow"><button type="button" class="primary" id="evPlant">${$('events').checked?'Wonder Night crops are on':'Plant Wonder Night crops'}</button></div>`;
+  const left=Math.max(0,EVENT.ends-Date.now()), d=Math.floor(left/864e5), h=Math.floor(left%864e5/36e5);
+  $('evBody').innerHTML=`<div class="evhead"><h2 id="evTitle">❄️ Starfrost Ode</h2><button type="button" class="icon" id="evClose" aria-label="Close">✕</button></div>
+    <p class="note">Ends in <b>${d}d ${h}h</b> (20 Jan, 23:59 UTC; 21 Jan in Asia-Pacific). Opens at RV 10 after the Home quest “Act Seven: Festivals of Astra”.</p>
+    <h3>New crops</h3>
+    <p>Frostpine and Baby Ginger, with the mutated Starfrost Tree and Candied Ginger. Collecting their Special Forms fills out your Home Index.</p>
+    <p class="note">${seasonCrops()?'Switch on Starfrost crops under Crops you want to plan them.':'How they grow and what they sell for isn’t published yet, so the planner can’t plan them until it is.'}</p>
+    <h3>The season</h3>
+    <ul class="evtips"><li><b>Starwish Vote:</b> vote on the Starfrost Tree’s style.</li>
+      <li><b>Starfrost Trimming:</b> get the tree ready and decorate it with your Park neighbours.</li>
+      <li><b>Gifts of Joy:</b> give gifts for season rewards.</li>
+      <li>Rewards include the Starfrost Nights Set furniture and the Starfrost Journey vehicle.</li></ul>
+    <h3>Wonder Night leftovers</h3>
+    <p class="note">Leftover Wonder Sugar Crystals became items you can exchange for mutated crops this season. Season orders that weren’t handed in were removed.</p>`;
   $('evClose').onclick=()=>$('eventDlg').close();
-  $('evBody').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{ const s=new Set(ev.done); c.checked?s.add(c.dataset.task):s.delete(c.dataset.task); ev.done=[...s]; save(); renderEvent(); });
-  $('evPts').onchange=e=>{ ev.points=Math.max(0,parseFloat(e.target.value)||0); save(); renderEvent(); };
-  $('evPlant').onclick=()=>{ if (!$('events').checked){ $('events').checked=true; $('events').dispatchEvent(new Event('change',{bubbles:true})); } renderEvent(); };
 }
 $('eventBtn').onclick=()=>{ renderEvent(); $('eventDlg').showModal(); };
 $('eventDlg').addEventListener('click',e=>{ if (e.target===$('eventDlg')) $('eventDlg').close(); });
 renderEventBtn();
-// After the event, its crops and recipes can't be planted, so the switch goes away
-if (Date.now()>EVENT.end){ $('events').checked=false; $('events').closest('label').hidden=true; }
+// The season crops switch shows while the season runs and the planner has its crops
+if (Date.now()>EVENT.end || !seasonCrops()){ $('events').checked=false; $('events').closest('label').hidden=true; }
 
 function setCount(id,n){ const b=$(id); b.querySelector('.cnt')?.remove(); if(n){ const s=document.createElement('span'); s.className='cnt'; s.textContent=n; b.appendChild(s); } }
 
@@ -4783,9 +4773,9 @@ function scheduleRun(){ clearTimeout(RUN_T); const sp=$('simplePlan');
   RUN_T=setTimeout(()=>lpTask('plan', run), 60); }
 const EV_CROPS = () => CROPS.filter(c=>c.event===SEASON_KEY);
 const evLive = () => { const now=Date.now(); return now>=EVENT.start && now<=EVENT.end; };
-const evAllowed = () => { const rv=int('rv'); return evLive() && rv>=EVENT_RV && limitAt('lamp',rv)>0; };
+const evAllowed = () => { const rv=int('rv'); return evLive() && seasonCrops() && rv>=EVENT_RV && limitAt('lamp',rv)>0; };
 const evName = c => c.name.replace(/ \(event\)$/,'');
-// Simple has two goals; RV 22 has no next RV, so it makes the most coin
+// Simple has two goals; RV 22's next level has no published cost yet, so it makes the most coin
 function simpleGoalFix(){ const g=$('goalMode'), want=int('rv')>=MAX_RV ? 'coin' : (state.simpleGoal || (['rv','coin'].includes(g.value)?g.value:'rv'));
   if (g.value!==want){ g.value=want; renderGoalInputs(); } }
 // Event crops on means a request for each (remembered counts, 4 to start); off means none
@@ -4811,7 +4801,7 @@ function renderSimpleSetup(){
   const rv=int('rv'), top=rv>=MAX_RV, ev=evAllowed(), sig=[rv,top,ev].join('|');
   if (sig!==SS_SIG){ SS_SIG=sig; let q=0;
     const n=1+(top?0:1)+(ev?1:0), ends=new Date(EVENT.ends).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Shanghai'});   // the game's server day
-    box.innerHTML=`<p class="ss-intro">${['One question','Two questions','Three questions'][n-1]}. The plan assumes everything your RV allows is built and upgraded.${top?` RV ${MAX_RV} is the top level, so it makes the most Home Coin.`:''}</p>
+    box.innerHTML=`<p class="ss-intro">${['One question','Two questions','Three questions'][n-1]}. The plan assumes everything your RV allows is built and upgraded.${top?` ${RV_NEXT_NOTE}, so at RV ${MAX_RV} it makes the most Home Coin.`:''}</p>
       <div class="ss-q"><div class="ss-qh"><span class="num">${++q}</span><label for="sRv">Your RV level</label></div>
         <div class="ss-rv"><button type="button" id="sRvDown" aria-label="Lower RV level">−</button><select id="sRv">${range(1,MAX_RV).map(v=>`<option value="${v}">${v}</option>`).join('')}</select><button type="button" id="sRvUp" aria-label="Raise RV level">+</button></div></div>
       ${top?'':`<fieldset class="ss-q"><legend class="ss-qh"><span class="num">${++q}</span>What you're after</legend>
@@ -5010,7 +5000,7 @@ refreshInputs();
 selectTab(SIMPLE() || !TABS.includes(state.tab) ? 'plan' : state.tab);   // Simple opens on the plan
 if (!restored) setSetup(true, false);   // first visit: start with the setup open
 applyMode();
-if (Date.now()>EVENT.end) $('events').checked=false;
+if (Date.now()>EVENT.end || !seasonCrops()) $('events').checked=false;
 startSolver().then(()=>{ run(); lpwSpawn(); });
 </script>
 </body></html>
