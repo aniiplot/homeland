@@ -38,6 +38,13 @@ body.view-plan .side{display:none!important}
 .ss-step button{width:34px;height:34px;padding:0;font-size:1rem}
 .ss-step input[type=text]{width:48px;flex:none;height:34px;text-align:center;font-family:var(--font-mono);font-weight:600;padding:0}
 .ss-foot{margin:0;font-size:.86rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.ss-fruit input[type=text]{width:84px}
+.evopts{display:grid;grid-template-columns:minmax(0,230px) auto;justify-content:start;align-items:end;gap:8px 16px;margin-top:10px}
+.evopts label.inline{padding-bottom:8px}
+.evopts .note{grid-column:1/-1;margin:0}
+@media (max-width:520px){ .evopts{grid-template-columns:minmax(0,1fr)} .evopts label.inline{padding-bottom:0} }
+.sp-ev{max-width:560px}
+.evcard .note{margin:8px 0 0}
 .simpleplan{display:grid;gap:28px;max-width:1180px}
 .sp-working{margin:0}
 .sp-hero{display:grid;gap:10px}
@@ -56,7 +63,7 @@ body.view-plan .side{display:none!important}
 .sp-step{display:grid;gap:4px}
 .sp-h{display:flex;align-items:center;gap:10px}
 .sp-h .num{width:28px;height:28px;font-size:.8rem;flex:none}
-.sp-h .cnt{margin-left:auto;font-family:var(--font-mono);font-size:.8rem;color:var(--muted)}
+.sp-h .cnt{margin-left:auto;font-family:var(--font-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
 .sp-intro{margin:0 0 4px 38px;font-size:.88rem;color:var(--muted)}
 .sp-rows{margin-left:38px}
 .sp-rows.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:24px}
@@ -622,6 +629,7 @@ body:not(.setup-open) .scrim{display:none}
             <li>29 Oct 2026 update (RV 21–22, new recipes, Magical Wonder Night): <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide RV levels</a> and recipes (game build 1.1.3846247), checked against <a href="https://aniimotools.dev/systems/homeland/rv-levels/" target="_blank" rel="noopener">AniimoTools RV levels</a>, its station and <a href="https://aniimotools.dev/systems/homeland/home-season/" target="_blank" rel="noopener">Home Season</a> pages, and <a href="https://aniimo.th.gl/" target="_blank" rel="noopener">aniimo.th.gl</a>. Where they disagree, the game-file numbers are used, except for the ore plates RV 21 and 22 ask for: AniimoGuide lists 3,720 and 10,580, but <a href="https://metabot.gg/en/aniimo/items/microcrystalline-ore-plate" target="_blank" rel="noopener">metabot</a> and aniimo.th.gl list 460 and 1,320, in step with the wood, so the planner uses those.</li>
             <li>E-mode times, generator output and power draw: <a href="https://github.com/Shinumino/aniimo-homeland-planner" target="_blank" rel="noopener">Shinumino's Aniimo Homeland Planner</a> (MIT licence, Copyright (c) 2026 Shinumino), checked against <a href="https://wikily.gg/aniimo/homeland-crafting" target="_blank" rel="noopener">Wikily</a>.</li>
             <li>10 Dec 2026 update (Season 2): the <a href="https://www.aniimo.com/newslist/detail/100386" target="_blank" rel="noopener">official notice</a>; RV 23–25 costs, what each level opens, facility counts, module costs and the 47 new recipes and crops from the game's data, via <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide</a> and checked against <a href="https://aniimo.th.gl/guides/how-to-upgrade-rv" target="_blank" rel="noopener">aniimo.th.gl</a>; the new Agave prices and Agave Syrup recipe from the in-game item cards, which are newer than both sites. Upgrade costs for the new facility levels and Crackle Generator Lv 6’s output aren’t published yet.</li>
+            <li>Starfrost Ode: seed price, Joy reward tiers and the season’s phases from <a href="https://aniimoguide.com/events/starfrost-carols" target="_blank" rel="noopener">AniimoGuide’s Starfrost Ode page</a>; Joy Points per item from the in-game item cards; Frostbell Fruit a day (five daily tasks at 200, two season orders at 300 or 400) from a player’s count, 11 Dec 2026.</li>
           </ul>
         </div>
   </main>
@@ -718,7 +726,12 @@ body:not(.setup-open) .scrim{display:none}
           <span class="btnrow"><button type="button" id="addAll">+ One of each to mutate</button><i class="tip" tabindex="0" data-tip="Adds one plot of every Farmland crop that can mutate, plus the event crops when they're switched on. Quick and Premium versions give the same mutated items as the plain crop (or none, sources disagree), so the plain crop covers each one. Trees have no mutated forms.">?</i></span>
         </header>
         <div class="rows" id="reqRows"></div>
-        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Starfrost crops <i class="tip" tabindex="0" data-tip="Starfrost Ode crops (RV 10, until 20 Jan). Baby Ginger needs a Heat Furnace on Warm; Frostpine is a Woodland tree that needs a Sunlamp. Each needs its Formula Note, and their seeds cost 4 Frostbell Fruit, not coin, so they count as free. They're only planted where you ask for them.">?</i></label></div>
+        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Starfrost crops <i class="tip" tabindex="0" data-tip="Starfrost Ode crops (RV 10, until 20 Jan). Baby Ginger needs a Heat Furnace on Warm; Frostpine is a Woodland tree that needs a Sunlamp. Each needs its Formula Note. Their seeds cost 4 Frostbell Fruit each, not coin, one per harvest. They're only planted where you ask for them, or for the Starfrost items.">?</i></label></div>
+        <div class="evopts" id="evOpts" hidden>
+          <label class="f"><span>Frostbell Fruit a day for seeds <i class="tip" tabindex="0" data-tip="How much of the season's currency you spend on seeds a day. Joyful Daily's five tasks pay 200 each and the two season orders 300 or 400 each, about 1,700 a day. Leave room for the Formula Notes (1,000 for all ten) and the Joy Shop. The plan never plants more season harvests than this buys.">?</i></span><input type="number" id="evFruitIn" min="0" max="99999" step="100"></label>
+          <label class="inline"><input type="checkbox" id="evCraftIn">Craft every Starfrost item <i class="tip" tabindex="0" data-tip="Makes the same number of each finished Starfrost item every day, as many as your seeds allow, with the Gingerbread Base and dyes made on the way. A machine with more than one of these recipes switches between them. Each recipe needs its Formula Note.">?</i></label>
+          <p class="note" id="evOptsNote"></p>
+        </div>
         <details>
           <summary>Allowed on leftover ground <span id="fillCount" class="pill"></span></summary>
           <div class="in" id="fillChips"></div>
@@ -754,7 +767,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 10 Dec, 9:00pm</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 10 Dec, 10:00pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -1230,27 +1243,28 @@ function expandChain(wants, ctx){
   const crops = {};               // raw crop item -> units per hour
   const goods = {};               // with ctx.leaf: Mine and leisure-spot items used, per hour
   const warnings = new Set();
-  const visit = (item, perHour, depth) => {
+  // sea: this much is for a season recipe (one, or what goes into one)
+  const visit = (item, perHour, depth, sea) => {
     if (perHour<=0) return;
     if (depth>12){ warnings.add(`${item}: chain too deep.`); return; }
     if (CROP_ITEMS.has(item)){ crops[item]=(crops[item]||0)+perHour; return; }
     if (ctx.leaf && ctx.leaf.has(item)){ goods[item]=(goods[item]||0)+perHour; return; }   // taken from what Mines and leisure spots make
     const r = pickRecipe(item, ctx);
     if (!r){ warnings.add(`Nothing makes ${item}.`); return; }
-    addRecipe(r, perHour, depth);
+    addRecipe(r, perHour, depth, sea);
   };
-  const addRecipe = (r, perHour, depth) => {
+  const addRecipe = (r, perHour, depth, sea) => {
     const lock = lockReason(r, ctx);
     if (lock) warnings.add(`${r.n} needs ${lock}.`);
     const batches = perHour / r.q;
-    const s = steps.get(r.id) || {r, batches:0, perHour:0}; s.batches += batches; s.perHour += perHour; steps.set(r.id, s);
-    for (const [it,q] of r.i) visit(it, batches*q, depth+1);
+    const s = steps.get(r.id) || {r, batches:0, perHour:0, sea:0}; s.batches += batches; s.perHour += perHour; if (sea || r.u.ev) s.sea += perHour; steps.set(r.id, s);
+    for (const [it,q] of r.i) visit(it, batches*q, depth+1, sea || !!r.u.ev);
   };
   for (const w of wants){
     const r = w.recipe;
-    if (r.u.note) warnings.add(`${r.n} needs its Recipe Note.`);
+    if (r.u.note && !w.ev) warnings.add(`${r.n} needs its Recipe Note.`);
     if (r.doubt) warnings.add(`${r.n}: ${r.doubt}`);
-    addRecipe(r, w.perHour, 0);
+    addRecipe(r, w.perHour, 0, false);
   }
   // Machine time
   const machines = {};
@@ -1264,6 +1278,12 @@ function expandChain(wants, ctx){
   }
   for (const s of steps.values()) s.need = Math.max(1, Math.ceil(s.busy - 1e-9));
   for (const m of Object.values(machines)){
+    // Season recipes come in small daily batches (with the recipes that only feed them, like the Cotton Thread for a
+    // Coaster). Rather than each keeping a machine of its own, their time (seaLoad, machine-hours an hour) goes on
+    // whichever machines of the kind have time to spare, switched over for a while each day, or on one built for them:
+    // the plan works that out (see plan). shared: how many of the kind's recipes take turns.
+    const ev = ctx.oneRecipe && MACH[m.key].kind==='proc' ? m.steps.filter(s=>s.sea>0 && s.sea>=s.perHour*(1-1e-9)) : [];
+    if (ev.length){ m.seaLoad=ev.reduce((t,s)=>t+s.busy,0); ev.forEach(s=>{ s.need=0; s.shared=ev.length; }); }
     m.need = ctx.oneRecipe ? m.steps.reduce((t,s)=>t+s.need,0) : Math.max(1, Math.ceil(m.busy - 1e-9));
     m.can = placeAt(m.key, ctx.rv);
     if (m.need > m.can) warnings.add(`You need ${m.need} ${MACH[m.key].name}${m.need>1?'s':''} but can place ${m.can} at RV ${ctx.rv}. Lower the amounts or expect it to take longer.`);
@@ -1500,6 +1520,7 @@ function plan(requests, fillers, o, lp){
     for (const [k,set] of Object.entries(per)){ const room=Math.max(0,((o.machCap||{})[k]||0)-(eK[k]||0)); let t=0;
       for (const rid of [...set].sort((x,y)=>(busyR[y]||0)-(busyR[x]||0))){ const n=Math.min(Math.max(1,Math.ceil((busyR[rid]||0)-1e-9)), room-t); if (n<=0) break; r.autoMachR[rid]=n; t+=n; }
       r.autoMach[k]=t; }
+    for (const [k,n] of Object.entries(r.seaMach||{})) if (per[k]) r.autoMach[k]=(r.autoMach[k]||0)+n;   // and those built for season work
     // machines that keep their own Aniimo (not shared in a pool) eat too
     if (r.foodNeed) for (const k of Object.keys(r.autoMach)) if (!POOLED(k)) r.foodNeed+=EAT_PER_H*Math.max(0,(r.autoMach[k]||0)-(before[k]||0));
     return r;
@@ -1606,6 +1627,10 @@ function plan(requests, fillers, o, lp){
       if (mode==='target'){ if (NC) v.tCoin=-m.coin; if (NS) v.tSand=-m.sand; }
       V['mine_'+k]=v; model.ints['mine_'+k]=1; mineVars.push({name:'mine_'+k, m}); });
   }
+  // Season seeds: every harvest of a season crop takes a seed, and the season's currency buys a set number a day
+  // (o.evSeedH an hour). A season plot can stand empty part of the day when they run out: i_ is that idle share, taking
+  // back what the plot would have grown and earned.
+  if (o.evSeedH!==undefined && isFinite(o.evSeedH)) C.evSeeds={max:Math.max(0,o.evSeedH)};
   crops.forEach((c,ci)=>{
     const needed = demItems.includes(itemOf(c));
     const limit = (fillOk.has(c.id) || needed) ? Infinity : (reqOf[c.id]||0);
@@ -1637,6 +1662,11 @@ function plan(requests, fillers, o, lp){
       if (limit!==Infinity) v['lim_'+ci]=1;
       if (reqOf[c.id]) v['link_'+ci]=-1;
       const di = allItems.indexOf(itemOf(c)); if (di>=0) v['dem_'+di] = c.yield*pv.rate;
+      if (C.evSeeds && c.event===SEASON_KEY){ v.evSeeds=pv.rate; v['idl_'+name]=-1; C['idl_'+name]={max:0};
+        const iv={evSeeds:-pv.rate, ['idl_'+name]:1};
+        for (const [k,x] of Object.entries(v)) if (x && (k==='obj' || k==='tCoin' || k==='tWood' || k==='lexCoin' || k==='lexWood' || k.startsWith('dem_'))) iv[k]=-x;
+        iv.obj=(iv.obj||0)-EPS;   // so a plot nobody needs isn't planted just to stand empty
+        V['i_'+name]=iv; }
       V[name]=v; model.ints[name]=1; xvars.push({name, crop:c, zone:z, pv, coin, wood});
     }
   });
@@ -1690,7 +1720,7 @@ function plan(requests, fillers, o, lp){
     const jobRow=k=>{ const j=MACH[k].job; return POOLED(k) && C['wb_'+j] ? 'wb_'+j : null; };
     // your items' machines can switch over: each frees its share of worker time (or its own Aniimo)
     for (const m of o.chainM||[]){ const k=m.key; if (!MACH[k]) continue;
-      if (o.oneRecipe){ for (const st of m.steps){ const f=F(st.r); if (!(f>0)) continue; const rid=st.r.id, nm='cv_'+rid;
+      if (o.oneRecipe){ for (const st of m.steps){ const f=F(st.r); if (!(f>0) || st.shared) continue; const rid=st.r.id, nm='cv_'+rid;   // a machine switching between season recipes stays by hand
           V[nm]={obj:-EPS, pw:W(k), ['cvm_'+rid]:1}; C['cvm_'+rid]={max:st.need}; model.ints[nm]=1;
           if (POOLED(k)){ const jr=jobRow(k); if (!jr){ delete V[nm]; delete model.ints[nm]; continue; }
             C['cvc_'+rid]={max:0}; V[nm]['cvc_'+rid]=-f; V['ch_'+rid]={['cvc_'+rid]:1, ['chb_'+rid]:1, [jr]:1}; C['chb_'+rid]={max:st.busy}; }
@@ -1731,6 +1761,20 @@ function plan(requests, fillers, o, lp){
       if (C['gd_'+e.r.n] && e.r.p>0) v['gd_'+e.r.n]=-(coin/e.r.p);
       V['ee_'+ei]=v; model.ints['ee_'+ei]=1; eVars.push({name:'ee_'+ei, key:e.key, extra:{...e, coinOut:coin, perHour:e.perHour*f, coin:e.coin*f, e:true}}); });
   }
+  // Season work on each machine kind: the hours the plan's own picks spend there by hand, less the machines it builds by
+  // hand for them, less machines built just for the season (sm_), must leave room for it. sx_ is a costly last resort
+  // when it can't fit (your own items already fill the kind, say).
+  const seaVars=[], ridKind={}; for (const r of PROC) ridKind[r.id]=r.m;
+  for (const [k,L] of Object.entries(o.seaLoad||{})){ if (!(L>0) || !C['mc_'+k]) continue;
+    const row='sea_'+k, credit=(o.seaCredit||{})[k]||0; C[row]={max:credit-L};
+    V['sm_'+k]={obj:-EPS, ['mc_'+k]:1, [row]:-1}; model.ints['sm_'+k]=1;
+    // (only for what even every machine you can still place couldn't fit)
+    C['sxb_'+k]={max:Math.max(0, L-credit-Math.max(0,(o.machCap||{})[k]||0))};
+    V['sx_'+k]={obj:(mode==='coin'||o.coinFirst) ? -1e6 : -1e3, [row]:-1, ['sxb_'+k]:1};
+    seaVars.push({name:'sm_'+k, slack:'sx_'+k, key:k});
+    for (const av of autoVars){ const h=(av.a.mh||{})[k]||0; if (h) V[av.name][row]=(V[av.name][row]||0)+h; }
+    for (const mv of machVars) if (mv.key===k) V[mv.name][row]=(V[mv.name][row]||0)-1;
+    for (const nm of Object.keys(V)) if (nm.startsWith('eh_') && ridKind[nm.slice(3)]===k) V[nm][row]=(V[nm][row]||0)-1; }
   // Food: every Aniimo the plan places eats 600 energy an hour. Feed them the cheapest way from what the plan grows
   // (edible crops, taken off what's sold) and the dishes it makes (taken off sales). Going hungry costs heavily.
   // A worker has to earn its keep: each Aniimo slot the plan fills costs what you set (taking one away gives it back)
@@ -1771,7 +1815,9 @@ function plan(requests, fillers, o, lp){
   const hosted = guestVars.flatMap(gv=>gv.gs.slice(0, Math.round(gv.names.reduce((t,n)=>t+val(n),0))));
   const guestCoin = hosted.reduce((t,g)=>t+g.bonus,0);
   const placed = [];
-  for (const xv of xvars){ const n = val(xv.name); if (n) placed.push({crop:xv.crop, zone:xv.zone, plots:n, pv:xv.pv, coin:xv.coin, wood:xv.wood}); }
+  // busy: the share of the day a plot grows (under 1 only for season plots that run out of seeds)
+  for (const xv of xvars){ const n = val(xv.name); if (n) placed.push({crop:xv.crop, zone:xv.zone, plots:n, pv:xv.pv, coin:xv.coin, wood:xv.wood,
+    busy:Math.max(0, Math.min(1, 1-(res['i_'+xv.name]||0)/n))}); }
   const byCrop = {};
   for (const p of placed) (byCrop[p.crop.id] ||= []).push(p);
   const out = [];
@@ -1786,6 +1832,9 @@ function plan(requests, fillers, o, lp){
   }
   const auto = autoVars.map(x=>({...x.a, perHour:res[x.name]||0})).filter(x=>x.perHour>1e-6);
   const autoMach = {}, autoMachR = {}; for (const mv of machVars){ const n=val(mv.name); if (n){ autoMach[mv.key]=(autoMach[mv.key]||0)+n; if (mv.rid) autoMachR[mv.rid]=n; } }
+  // machines built just for season work count with the rest; seaShort: season hours that didn't fit
+  const seaMach = {}, seaShort = {};
+  for (const sv of seaVars){ const n=val(sv.name); if (n){ seaMach[sv.key]=n; autoMach[sv.key]=(autoMach[sv.key]||0)+n; } if ((res[sv.slack]||0)>1e-6) seaShort[sv.key]=res[sv.slack]; }
   const extraCount = {}; for (const ev of extraVars) extraCount[ev.e.key]=val(ev.name);
   const autoCoin = auto.reduce((t,a)=>t+a.perHour*a.profit,0);
   const eExtras = eVars.filter(v=>v.extra).map(v=>({...v.extra, count:val(v.name)})).filter(x=>x.count>0);
@@ -1810,7 +1859,7 @@ function plan(requests, fillers, o, lp){
   for (const n of Object.keys(res)) if (/^(eh|ch|chk)_/.test(n) && res[n]>1e-9){ const v=V[n]; for (const c of Object.keys(v)) if (c.startsWith('wb_') && poolBusy[c.slice(3)]!==undefined) poolBusy[c.slice(3)]=Math.max(0,poolBusy[c.slice(3)]-res[n]); }
   const goodsUse = {}; for (const a of auto) for (const [it,q] of Object.entries(a.goods||{})) goodsUse[it]=(goodsUse[it]||0)+q*a.perHour;
   const autoUse = {}; for (const a of auto) for (const [it,q] of Object.entries(a.crops)) autoUse[it]=(autoUse[it]||0)+q*a.perHour;
-  const made = {}; for (const p of out){ const it=itemOf(p.crop); made[it]=(made[it]||0)+p.plots*p.pv.rate*p.crop.yield; }
+  const made = {}; for (const p of out){ const it=itemOf(p.crop); made[it]=(made[it]||0)+p.plots*p.busy*p.pv.rate*p.crop.yield; }
   const shortfall = {}; for (const it of demItems){ const gap = demand[it]-(made[it]||0); if (gap>1e-6) shortfall[it]=gap; }
   const eMines = eVars.filter(v=>v.mine).map(v=>({...v.mine, count:val(v.name)})).filter(x=>x.count>0);
   const mines = [...mineVars.map(mv=>({...mv.m, count:val(mv.name)})).filter(x=>x.count>0), ...eMines];
@@ -1824,7 +1873,7 @@ function plan(requests, fillers, o, lp){
     foodNeed = EAT_PER_H*Math.max(0, (o.fixedAniimo||0) + Object.entries(V).reduce((t,[nm,v])=>t+(nm!=='slk' && v.slots ? v.slots*(res[nm]||0) : 0),0));
     const src=[];
     for (const it of Object.keys(FOOD_E)){ const c=CROPS.find(x=>itemOf(x)===it); if (!c) continue;
-      let made=0; for (const xv of xvars) if (itemOf(xv.crop)===it) made+=(res[xv.name]||0)*xv.pv.rate*xv.crop.yield;
+      let made=0; for (const xv of xvars) if (itemOf(xv.crop)===it) made+=((res[xv.name]||0)-(res['i_'+xv.name]||0))*xv.pv.rate*xv.crop.yield;
       let used=demand[it]||0; for (const av of autoVars) used+=(res[av.name]||0)*(av.a.crops[it]||0);
       if (made-used>1e-6) src.push({item:it, left:made-used, e:FOOD_E[it], price:c.price}); }
     for (const av of autoVars){ const e=FOOD_E[av.a.n], n=res[av.name]||0; if (e && n>1e-6) src.push({item:av.a.n, left:n, e, price:av.a.r.p||0}); }
@@ -1833,10 +1882,10 @@ function plan(requests, fillers, o, lp){
     foodShort=Math.max(0,left);
   }
   const foodCoin = food.reduce((t,f)=>t+f.perHour*f.price,0);
-  const coinRate = out.reduce((s,p)=>s+p.plots*p.coin, 0) - consumed + mineCoin + (o.extraCoin||0) + guestCoin + autoCoin + extrasCoin - foodCoin;
-  const woodRate = out.reduce((s,p)=>s+p.plots*p.wood, 0);
+  const coinRate = out.reduce((s,p)=>s+p.plots*p.busy*p.coin, 0) - consumed + mineCoin + (o.extraCoin||0) + guestCoin + autoCoin + extrasCoin - foodCoin;
+  const woodRate = out.reduce((s,p)=>s+p.plots*p.busy*p.wood, 0);
   return {feasible: res.feasible!==false, raw: res, counts, hosted, placed: out, coinRate, woodRate, sandRate, mines, mineCoin, made, shortfall, consumed, mode, objective: res.result, model,
-    auto, autoMach, autoMachR, autoCoin, autoUse, goodsUse, extraCount, extrasCoin, workers, poolBusy, power, food, foodCoin, foodNeed, foodShort, limited:!!res.limited, exact:!!lp.exact, shortlisted:!!(o.oneRecipe && o.shortlisted && (o.auto||[]).length)};
+    auto, autoMach, autoMachR, autoCoin, autoUse, goodsUse, extraCount, extrasCoin, workers, poolBusy, power, food, foodCoin, foodNeed, foodShort, seaMach, seaShort, limited:!!res.limited, exact:!!lp.exact, shortlisted:!!(o.oneRecipe && o.shortlisted && (o.auto||[]).length)};
 }
 
 // Spread one zone's plots over its units so every unit's layout really fits, and as tidily as the room allows.
@@ -2099,6 +2148,9 @@ function cleanState(raw){
   // Simple mode: the goal you picked there and your event-crop plot counts
   st.simpleGoal=['rv','coin'].includes(d.simpleGoal)?d.simpleGoal:null;
   st.evPlots={}; if (d.evPlots && typeof d.evPlots==='object') for (const c of CROPS.filter(c=>c.event)) if (d.evPlots[c.id]!=null) st.evPlots[c.id]=Math.round(nb(d.evPlots[c.id],0,42,4));
+  // the season currency you spend on seeds a day, and whether to craft every season item
+  if (d.evFruit!=null && d.evFruit!=='') st.evFruit=Math.round(nb(d.evFruit,0,99999,1700));
+  st.evCraft=!!d.evCraft;
   if (typeof d.tab==='string') st.tab=d.tab;
   st.done={}; if (d.done&&typeof d.done==='object') for (const k of Object.keys(d.done).slice(0,300)) if (typeof k==='string' && k.length<200) st.done[k]=1;
   const pids=new Set(PROC.map(r=>r.id));
@@ -2181,7 +2233,8 @@ function quickDefaults(){ if (!PRISTINE) return; const f={}; for (const k of QUI
   writeForm(f); }
 // Simple mode (stored as 'quick'): plans from the RV level, the goal and event crops only; Advanced uses every setting
 const SIMPLE = () => state.mode!=='custom';
-const simpleReqs = () => SIMPLE() ? state.requests.filter(r=>{ const c=cropById(r.id); return c && c.event && available(c).ok; }) : state.requests;
+// (crafting every season item, the plan works out the season plots itself)
+const simpleReqs = () => SIMPLE() ? state.requests.filter(r=>{ const c=cropById(r.id); return c && c.event && available(c).ok && !evCrafting(); }) : state.requests;
 function maxAll(){
   const rv=int('rv'); buildSelects();
   $('farmPlots').value=farmCap(rv); $('woodPlots').value=woodCap(rv);
@@ -2334,9 +2387,13 @@ function wantRate(w, r, ctx, o){
   if (w.unit==='p'){ const pp=plotsPerItem(r, ctx, o); return pp&&pp.plots>0 ? (w.amt||0)/pp.plots : 0; }
   return (w.amt||0)/(w.unit==='d'?24:1);
 }
-// Your items, skipping any your Homeland can't make yet (its machine level or module isn't there)
-function wants(ctx, o=opts()){ return (SIMPLE()?[]:(state.products||[])).map(w=>{ const recipe=pickRecipe(w.n, ctx); return {recipe, perHour:recipe?wantRate(w, recipe, ctx, o):0, w}; })
-  .filter(x=>x.recipe && x.perHour>0 && !lockReason(x.recipe, ctx) && placeAt(x.recipe.m, ctx.rv)>0); }
+// Your items, skipping any your Homeland can't make yet (its machine level or module isn't there), then the season's
+// items when you craft every one (ev: true)
+function wants(ctx, o=opts()){ const list=myWants(ctx, o), ev=evCraftSet(ctx, o, list);
+  if (ev && ev.perDay>1e-9) for (const recipe of ev.items) list.push({recipe, perHour:ev.perDay/24, w:{n:recipe.n, amt:ev.perDay, unit:'d'}, ev:true});
+  return list; }
+const myWants = (ctx, o) => (SIMPLE()?[]:(state.products||[])).map(w=>{ const recipe=pickRecipe(w.n, ctx); return {recipe, perHour:recipe?wantRate(w, recipe, ctx, o):0, w}; })
+  .filter(x=>x.recipe && x.perHour>0 && !lockReason(x.recipe, ctx) && placeAt(x.recipe.m, ctx.rv)>0);
 function lockedWants(ctx){ return (SIMPLE()?[]:(state.products||[])).map(w=>{ const r=pickRecipe(w.n, ctx); if (!r) return null;
   const why=lockReason(r, ctx) || (placeAt(r.m, ctx.rv)>0 ? '' : MACH[r.m].name+' (RV '+((MACH[r.m].place.find?MACH[r.m].place[0][0]:3))+')'); return why ? {n:w.n, why} : null; }).filter(Boolean); }
 function renderProducts(){
@@ -2520,10 +2577,10 @@ function planSteps(L){
     const items=[...g.values()].map(({u,z,n})=>({t:plural(UNITNAME[u],n), sub:u==='lamp'||!SETTING[z]?'':'on '+SETTING[z], sw:'--unit-'+u}));
     if (items.length) steps.push({id:'c', tab:'layout', title:'Place climate units', intro:'Each one warms, cools or lights the plots around it.', items}); }
   // crops, by where they grow
-  { const c=new Map(); for (const p of best.placed){ const k=p.crop.id+'|'+p.zone.key+'|'+p.zone.unit, e=c.get(k)||{p, plots:0}; e.plots+=p.plots; c.set(k,e); }
-    const items=[...c.values()].sort((a,b)=>b.plots-a.plots).map(({p,plots})=>{ const z=p.zone;
+  { const c=new Map(); for (const p of best.placed){ const k=p.crop.id+'|'+p.zone.key+'|'+p.zone.unit, e=c.get(k)||{p, plots:0, seeds:0}; e.plots+=p.plots; e.seeds+=p.plots*(p.busy??1)*p.pv.rate*24; c.set(k,e); }
+    const items=[...c.values()].sort((a,b)=>b.plots-a.plots).map(({p,plots,seeds})=>{ const z=p.zone;
       const where=z.key==='open' ? 'open ground' : 'around a '+UNITNAME[z.unit]+(z.key==='lamp'||!SETTING[z.key]?'':' on '+SETTING[z.key]);
-      return {t:plots+' '+p.crop.name.replace(/ \(event\)$/,''), sub:(p.crop.event?'event crop, ':'')+where, sw:L.colorOf(p)}; });
+      return {t:plots+' '+p.crop.name.replace(/ \(event\)$/,''), sub:(p.crop.event?'event crop, ':'')+where+(p.crop.event?`, ${fmt(seeds)} seeds a day`:''), sw:L.colorOf(p)}; });
     if (items.length) steps.push({id:'p', tab:'plant', title:'Plant', intro:'Numbers are plots. The colours match the map.', items}); }
   // buildings
   { const mc=(L.machCards||[]).filter(m=>!m.power && m.need>0).sort((a,b)=>(a.key==='mine'?-1:0)-(b.key==='mine'?-1:0) || b.need-a.need), items=[];
@@ -2532,6 +2589,9 @@ function planSteps(L){
       items.push({t:plural(MACH[m.key].name, m.need), sub:short(recs), e:e ? (e>=m.need ? (m.need===1?'on':m.need===2?'both on':'all on') : e+' on')+' E-mode' : '', sw:jobVar(MACH[m.key].job)}); }
     if (P && P.gens) items.push({t:plural('Crackle Generator', P.gens)+' at Lv '+P.lvl, sub:P.gens>1?'link them all with Power Poles':'', sw:'--j-lightning'});
     if (items.length) steps.push({id:'b', tab:'mach', title:'Build and set each recipe', short:'Build', intro:items.some(i=>i.e)?'Buildings with the lightning mark go on E-mode: they run on generator power and need no Aniimo.':'', items, cols:true}); }
+  // the season's items, made every day
+  { const S=L.evSet; if (S && S.perDay>0){ const items=S.items.map(r=>({t:fmtN(S.perDay)+' '+r.n, sub:MACH[r.m].name, sw:jobVar(MACH[r.m].job)}));
+    steps.push({id:'s', tab:'mach', title:'Craft the Starfrost items', short:'Starfrost items a day', intro:`Every day, from ${fmt(S.perDay*S.seeds)} seeds (${fmt(S.perDay*S.seeds*EV_SEED_COST)} Frostbell Fruit). The Gingerbread Base and both dyes are made on the way. Where a machine has more than one of these recipes, switch it between them.`, items, cols:true}); } }
   // Aniimo, by job
   { const lv=state.crewLvl===4?4:3, items=[];
     for (const r of L.crewList||[]){ const groups=crewOptions(r, ctx), top=groups.find(g=>lv===4 || g.lvl<=3) || groups[0];
@@ -2591,6 +2651,10 @@ function confidence(best){
   if (best.shortlisted) return {ok:true, text:'Best of the shortlist', tip:'With one recipe per machine the planner first shortlists the products worth making, then finds the best plan among them. Checked against the full list, it\'s usually within 1%.'};
   return {ok:true, text:'Proven best', tip:'Nothing else within your settings earns more: the solver proved it.'};
 }
+// A day's machine time in words: "45 minutes", "2.5 hours"
+const hrsText = h => { const m=Math.max(1,Math.round(h*60)); return m<60 ? `${m} minute${m===1?'':'s'}` : `${fmtN(m/60)} hour${m===60?'':'s'}`; };
+// Season work on a machine kind: hours a day, or whole machines once it's more than one could do
+const seaTime = busy => busy*24<23.5 ? `${hrsText(busy*24)} a day` : `${fmtN(busy)} machines' worth`;
 function etaText(hrs){ if(!isFinite(hrs)) return 'never'; if(hrs<=0) return 'ready'; const t=Math.max(1,Math.round(hrs*60)), d=Math.floor(t/1440), h=Math.floor((t%1440)/60), m=t%60; return (d?d+'d ':'')+h+'h '+m+'m'; }
 
 // ---------- Workers ----------
@@ -4284,6 +4348,21 @@ function prepare(){
     if (!growers.length){ warnings.push(`Your items need ${fmt(rate)} ${item} an hour, but you can't grow ${item} yet.`); continue; }
     o.demand[item]=rate; o.demandCrops.push(...growers);
   }
+  // Season seeds a day, spread over the hours
+  o.evSeedH = $('events').checked ? evSeedsDay()/24 : undefined;
+  // Season plots you ask for: only as many as the seeds keep growing all day, once your items (and every Starfrost item,
+  // when you craft them) have theirs. Trimmed in step across the crops, so a plot never stands empty all day.
+  { const ev=reqs.filter(r=>r.crop.event===SEASON_KEY);
+    if (ev.length && o.evSeedH!==undefined){
+      const per=c=>plotValue(c, {temp:c.temp, light:!!c.light}, o).rate*24;
+      const left=Math.max(0, evSeedsDay()-EV_CROPS().reduce((t,c)=>t+(chain.crops[CROP_ITEM[c.id]]||0)/c.yield*24,0));
+      const want=ev.reduce((t,r)=>t+r.plots*per(r.crop),0);
+      if (want>left+0.5){ const k=left/want, cut=ev.map(r=>({r, n:Math.floor(r.plots*k+1e-9), rem:r.plots*k-Math.floor(r.plots*k+1e-9)}));
+        let used=cut.reduce((t,x)=>t+x.n*per(x.r.crop),0);
+        for (const x of cut.slice().sort((a,b)=>b.rem-a.rem)) if (x.n<x.r.plots && used+per(x.r.crop)<=left+0.5){ x.n++; used+=per(x.r.crop); }
+        const why=`${fmt(evFruit())} Frostbell Fruit buys ${fmt(evSeedsDay())} seeds a day${left<evSeedsDay()-0.5?`, and ${evCrafting()?'the Starfrost items':'your items'} take ${fmt(evSeedsDay()-left)}`:''}`;
+        for (const x of cut) if (x.n<x.r.plots){ warnings.push(x.n ? `Only enough seeds for ${x.n} of your ${x.r.plots} ${evName(x.r.crop)} plots, so the plan plants ${x.n}: ${why}.` : `No seeds left for your ${x.r.plots} ${evName(x.r.crop)} plots: ${why}.`); x.r.plots=x.n; }
+        for (let i=reqs.length-1;i>=0;i--) if (reqs[i].plots<=0) reqs.splice(i,1); } } }
   // Mines not used by item chains can go toward the goal
   const chainMines = (chain.machines.find(m=>m.key==='mine')||{need:0}).need;
   o.mines=Math.max(0, int('mines')-chainMines);
@@ -4311,8 +4390,12 @@ function prepare(){
   setExtras(o, $('extras').checked ? extraOptions(ctx, chain) : [], chain, ctx);
   o.auto = $('autoProd').checked ? autoCandidates(ctx) : [];
   const rv=int('rv'); o.machCap={}; o.spare={};
-  const keys=new Set([...o.extraOpts.map(e=>e.key), ...o.auto.flatMap(a=>Object.keys(a.mh))]);
-  for (const k of keys){ const m=chain.machines.find(x=>x.key===k); o.machCap[k]=placeAt(k,rv)-(m?m.need:0); if (m) o.spare[k]=Math.max(0,m.need-m.busy); }
+  // Season work (seaLoad: machine-hours an hour on a kind) fits in the spare time of that kind's machines, the plan's
+  // own and your items' (seaCredit), or on machines built for it
+  o.seaLoad={}; o.seaCredit={};
+  for (const m of chain.machines) if (m.seaLoad>0){ o.seaLoad[m.key]=m.seaLoad; o.seaCredit[m.key]=m.steps.filter(s=>!s.shared).reduce((t,s)=>t+Math.max(0,s.need-s.busy),0); }
+  const keys=new Set([...o.extraOpts.map(e=>e.key), ...o.auto.flatMap(a=>Object.keys(a.mh)), ...Object.keys(o.seaLoad)]);
+  for (const k of keys){ const m=chain.machines.find(x=>x.key===k); o.machCap[k]=placeAt(k,rv)-(m?m.need:0); if (m) o.spare[k]=Math.max(0,m.need-(m.busy-(m.seaLoad||0))); }
   // One recipe per machine: spare time on your items' machines only helps the recipe they already make
   o.oneRecipe=ctx.oneRecipe; o.spareR={}; o.spareK=o.spare; o.chainRec={};
   for (const m of chain.machines) o.chainRec[m.key]=new Set(m.steps.map(st=>st.r.id));
@@ -4347,8 +4430,12 @@ function run(){
   const extras=[]; for (const e of o.extraOpts) for (let i=0;i<((best.extraCount||{})[e.key]||0);i++) extras.push(e);
   extras.sort((a,b)=>b.coin-a.coin);
   const extrasCut=o.extraOpts.reduce((t,e)=>t+e.free,0)-extras.length-((best.power&&best.power.eExtras)||[]).reduce((t,e)=>t+e.count,0);
-  lastPlan={best,o,chain,gs,ctx,extras};
-  for (const [item,gap] of Object.entries(best.shortfall||{})) warnings.push(`Not enough ground for your items: ${fmt(gap)} ${item} an hour short.`);
+  lastPlan={best,o,chain,gs,ctx,extras,evSet:evCraftSet(ctx, o)};
+  { const evItems=new Set(EV_CROPS().map(c=>CROP_ITEM[c.id])), seedsH=evSeedsUsed(best)/24, outOfSeeds=o.evSeedH!==undefined && seedsH>=o.evSeedH-1e-6;
+    for (const [item,gap] of Object.entries(best.shortfall||{})) warnings.push(evItems.has(item) && outOfSeeds
+      ? `Not enough Starfrost seeds for your items: ${fmt(gap)} ${item} an hour short. ${fmt(evFruit())} Frostbell Fruit a day buys ${fmt(evSeedsDay())} seeds.`
+      : `Not enough ground for your items: ${fmt(gap)} ${item} an hour short.`); }
+  for (const [k,h] of Object.entries(best.seaShort||{})) warnings.push(`Not enough ${MACH[k].name} time for the Starfrost items: ${hrsText(h*24)} a day short. Lower your Frostbell Fruit for seeds, or free up a ${MACH[k].name}.`);
   for (const r of reqs){
     const got=best.placed.filter(p=>p.requested && p.crop.id===r.crop.id).reduce((s,p)=>s+p.plots,0);
     const over=r.crop.kind==='wood'?reqWood>o.woodPlots:reqFarm>o.farmPlots;
@@ -4431,7 +4518,7 @@ function run(){
     <div class="tile"><b>${fmt(best.coinRate*24)}</b><span>coin / day</span></div>
     ${itemsWorth>0?`<div class="tile"><b>${fmt(itemsWorth)}</b><span>coin from products / hour</span></div>`:''}
   </div>`;
-  sum+=`${statusHtml(best, gs)}${goalHtml}`;
+  sum+=`${statusHtml(best, gs)}${goalHtml}${evCardHtml(lastPlan)}`;
   $('summary').innerHTML=sum;
 
   // ----- Plant tab -----
@@ -4447,7 +4534,9 @@ function run(){
       const where = r.zone.key==='open' ? 'Open ground' : UNITNAME[r.zone.unit]+(r.zone.key==='lamp'?'':' · '+SETTING[r.zone.key]);
       const it = CROP_ITEM[r.crop.id]||r.crop.name;
       const tag = r.requested ? '' : o.demand[it] ? '<span class="pill leaf">for items</span>' : (best.autoUse||{})[it]>1e-6 ? '<span class="pill leaf">for products</span>' : '<span class="pill">leftover</span>';
-      h+=`<tr title="${r.pv.cycle.toFixed(1)} min per harvest · ${fmt(coin)} coin/h per plot"><td><span class="sw" style="background:var(${colorOf(r)})"></span>${r.crop.name}${tag}<div class="wh">${where}${r.pv.eff<0.999?' · '+Math.round(r.pv.eff*100)+'% speed':''}</div></td><td class="from">${where}</td><td class="n">${r.plots}</td><td class="n from">${Math.round(r.pv.eff*100)}%</td><td class="n">${fmt(coin*r.plots)}</td></tr>`;
+      // season crops: the seeds they take a day (bought with the season's currency), and how much of the day they grow
+      const busy=r.busy??1, evs=r.crop.event ? ` · ${fmt(r.plots*busy*r.pv.rate*24)} seeds a day${busy<0.995?`, growing ${Math.round(busy*100)}% of the day`:''}` : '';
+      h+=`<tr title="${r.pv.cycle.toFixed(1)} min per harvest · ${fmt(coin)} coin/h per plot"><td><span class="sw" style="background:var(${colorOf(r)})"></span>${r.crop.name}${tag}<div class="wh">${where}${r.pv.eff<0.999?' · '+Math.round(r.pv.eff*100)+'% speed':''}${evs}</div></td><td class="from">${where}${evs}</td><td class="n">${r.plots}</td><td class="n from">${Math.round(r.pv.eff*100)}%</td><td class="n">${fmt(coin*r.plots*busy)}</td></tr>`;
     }
   }
   if (best.mines.length){
@@ -4473,7 +4562,8 @@ function run(){
   const L=(k,r)=>{ const m=K(k); m.maxLvl=Math.max(m.maxLvl,r.l||0); if (!m.lines.has(r.id)) m.lines.set(r.id,{r, perHour:0, busy:0, n:0, coin:0, feeds:new Set(), item:false}); return m.lines.get(r.id); };
   for (const m of chain.machines){ K(m.key).need+=m.need;
     for (const st of m.steps){ const l=L(m.key, st.r); l.perHour+=st.perHour; l.busy+=st.busy; l.item=true; if (one) l.n+=st.need;
-      if (sold.has(st.r.n)) l.coin+=st.perHour*(st.r.p||0); else l.feeds.add('your items'); } }
+      if (st.shared){ l.shared=st.shared; l.shN=(l.shN||0)+st.need; l.shB=(l.shB||0)+st.busy; }
+      if (sold.has(st.r.n)) l.coin+=st.perHour*(st.r.p||0); else l.feeds.add(st.sea>=st.perHour*(1-1e-9) ? 'the Starfrost items' : 'your items'); } }
   for (const a of best.auto||[]) for (const st of a.steps){ const l=L(st.r.m, st.r); l.perHour+=st.perHour*a.perHour; l.busy+=st.busy*a.perHour;
     if (st.r.n===a.n) l.coin+=a.perHour*(a.r.p||0); else l.feeds.add(a.n); }
   for (const [k,n] of Object.entries(best.autoMach||{})) K(k).need+=n;
@@ -4538,14 +4628,28 @@ function run(){
       const fk=Math.min(...ls.filter(l=>l.item).map(fOf)), hk=EH['k:'+m.key]||0;   // your items' machines switched over: at their slowest recipe
       const machHrs=ls.reduce((t,l)=>{ const h=Math.min(l.busy, EH[l.r.id]||0); return t+l.busy-h+h/fOf(l); },0) + (hk && isFinite(fk) ? hk/fk-hk : 0);
       let segs=[];
-      if (one || ls.every(l=>l.extra)) for (const l of ls){ const n=Math.max(1,l.n), u=lineUse(l); for (let k=0;k<n;k++) segs.push(Math.max(0,Math.min(1,u-k))); }
+      // recipes for the season's items take turns on machines with time to spare, then on any built for them (smK); a
+      // recipe the plan also makes for coin keeps machines of its own for that
+      const sh=ls.filter(l=>l.shared), shB=sh.reduce((t,l)=>t+(l.shB||0),0), smK=(best.seaMach||{})[m.key]||0;
+      if (one || ls.every(l=>l.extra)){ for (const l of ls){ if (l.shared && !(l.n>0)) continue;
+          const n=Math.max(1,l.n), u=l.shared ? l.busy-(l.shB||0) : lineUse(l); for (let k=0;k<n;k++) segs.push(Math.max(0,Math.min(1,u-k))); }
+        let left=shB; for (let i=0;i<segs.length && left>1e-9;i++){ const a=Math.max(0,Math.min(1-segs[i], left)); segs[i]+=a; left-=a; }
+        for (let k=0, nk=Math.max(smK, Math.ceil(left-1e-9)); k<nk; k++){ const a=Math.max(0,Math.min(1,left)); segs.push(a); left-=a; } }
       else { const n=Math.max(1,m.need); for (let k=0;k<n;k++) segs.push(Math.max(0,Math.min(1,machHrs-k))); }
       const shown=segs.length<=10 ? segs : [segs.reduce((t,x)=>t+x,0)/segs.length];
       const meter=`<div class="meter" style="--jc:${jc}">${shown.map(x=>`<i style="width:${x*100/shown.length}%"></i>`).join('')}</div>`;
-      const li=l=>{ const n=l.n, e=l.e||0, capH=(n-e)+e*(l.f||1), pct=Math.round(100*l.busy/Math.max(e?1e-9:1, one||l.extra?(e?capH:n):m.need));
-        const sub=[one||l.extra ? `${n} machine${n>1?'s':''}`+(e?` <span class="emode">⚡ ${e===n?(n>1?'all ':''):e+' '}on E-mode</span>`:'') : '', l.extra||!l.r.i.length ? `${l.r.q} a batch` : '', (one||l.extra) ? pct+'% busy' : '', l.coin>0 ? fmt(l.coin)+' coin/h'+(l.feeds.size?' · some for '+[...l.feeds].join(', '):'') : (l.feeds.size ? 'for '+[...l.feeds].join(', ') : ''), l.sand>0 ? '+'+fmtN(l.sand)+' Mineral Sand/h' : ''].filter(Boolean).join(' · ');
+      const li=l=>{ const n=l.n, e=l.e||0, capH=(n-e)+e*(l.f||1);
+        const pct=Math.round(100*l.busy/Math.max(e?1e-9:1, one||l.extra?(e?capH:n):m.need));
+        const use=l.shared ? (n>0 ? `${n} machine${n>1?'s':''}, ${seaTime(l.shB||0)} of it for the Starfrost items` : seaTime(l.shB||0)+((l.shB||0)*24<23.5?', taking turns':'')) : one||l.extra ? `${n} machine${n>1?'s':''}`+(e?` <span class="emode">⚡ ${e===n?(n>1?'all ':''):e+' '}on E-mode</span>`:'') : '';
+        const sub=[use, l.extra||!l.r.i.length ? `${l.r.q} a batch` : '', (one||l.extra) && !l.shared ? pct+'% busy' : '', l.coin>0 ? fmt(l.coin)+' coin/h'+(l.feeds.size?' · some for '+[...l.feeds].join(', '):'') : (l.feeds.size ? 'for '+[...l.feeds].join(', ') : ''), l.sand>0 ? '+'+fmtN(l.sand)+' Mineral Sand/h' : ''].filter(Boolean).join(' · ');
         return `<li class="rl"><div class="rn">${l.extra?`<span>${l.r.n}${varTag(l.r)}</span>`:recipeCtl(l.r, ctx, l.item)}<span>${fmtN(l.perHour)}/h</span></div>${sub?`<div class="rs">${sub}</div>`:''}</li>`; };
-      return `<div class="mc${over?' over':''}" style="--jc:${jc}">${head}${meter}${one?'':`<p class="note">${Math.round(100*machHrs/Math.max(1,m.need))}% busy${m.need>1?' on average across '+m.need:''}</p>`}<ul>${ls.map(li).join('')}</ul>${m.notes.map(t=>`<p class="note">${t}.</p>`).join('')}${over?`<p class="note">Needs more than RV ${rvL} allows.</p>`:''}</div>`; };
+      const seaShortH=((best.seaShort||{})[m.key]||0)*24;
+      // the ones taking turns (a recipe the plan already runs for coin just runs a little longer)
+      const turn=sh.filter(l=>!(l.n>0)), turnB=turn.reduce((t,l)=>t+(l.shB||0),0);
+      const seaNote=!turn.length ? '' : turnB*24>=23.5 ? `<p class="note">The Starfrost ${turn.length>1?'recipes':'recipe'} here keep${turn.length>1?'':'s'} about ${fmtN(turnB)} machines busy all day.${seaShortH>0.05?` ${turn.length>1?'They need':'It needs'} ${hrsText(seaShortH)} a day more than these machines have.`:''}</p>`
+        : `<p class="note">The Starfrost ${turn.length>1?'recipes':'recipe'} here take${turn.length>1?'':'s'} ${seaTime(turnB)}. `+(smK ? (smK===1 ? `One machine is built just for ${turn.length>1?'them: switch it between them':'it'}.` : `${smK} machines are built just for them: switch them between these.`)
+        : `Switch ${m.need>1?'one of these machines':'this machine'} over to ${turn.length>1?'them in turn':'it'}, then back.`)+(seaShortH>0.05?` ${turn.length>1?'They need':'It needs'} ${hrsText(seaShortH)} a day more than these machines have.`:'')+'</p>';
+      return `<div class="mc${over?' over':''}" style="--jc:${jc}">${head}${meter}${one?'':`<p class="note">${Math.round(100*machHrs/Math.max(1,m.need))}% busy${m.need>1?' on average across '+m.need:''}</p>`}<ul>${ls.map(li).join('')}</ul>${seaNote}${m.notes.map(t=>`<p class="note">${t}.</p>`).join('')}${over?`<p class="note">Needs more than RV ${rvL} allows.</p>`:''}</div>`; };
     // grouped like the game's facility menu: power, gathering, processing, and what the RV upgrade needs
     const GROUPS=[['power','Power',''],['gather','Gathering','Mines, Wells and leisure spots: no ingredients needed.'],['proc','Processing','Turn crops and goods into products.'],['rv','For the RV upgrade','Process the materials the next RV level asks for.']];
     const grp=m=>m.power?'power':m.forRv?'rv':(MACH[m.key].kind==='gather'?'gather':'proc');
@@ -4702,9 +4806,10 @@ function renderEvent(){
     <p class="note">Baby Ginger (98 each, 8 a harvest) grows on Farmland in a Heat Furnace’s range set to Warm. Frostpine is a Woodland tree that gives Frostpine Needles (82 each, 8 a harvest) and needs a Sunlamp. Both take 40 minutes, each crop earns a Joy Point, and their seeds cost 4 Frostbell Fruit each once you have their Formula Notes.</p>
     <h3>What they make</h3>
     <table class="evrec"><thead><tr><th>Item</th><th>Sells for</th><th>Joy</th></tr></thead><tbody>${PROC.filter(r=>r.u.ev==='sf').sort((a,b)=>(JOY[b.n]||0)-(JOY[a.n]||0) || b.p-a.p).map(r=>`<tr><td>${r.n}<small>${MACH[r.m].name}: ${r.i.map(([n,q])=>`${q} ${n}`).join(', ')}</small></td><td>${fmt(r.p)}</td><td>+${JOY[r.n]||0}</td></tr>`).join('')}</tbody></table>
-    <p class="note">Each recipe needs its Formula Note, so the planner only makes these when you add them under Food &amp; goods you want in Advanced.</p>
+    <p class="note">Each recipe needs its Formula Note, so the planner only makes these when you ask. Tick “Craft every Starfrost item” (under event crops in Simple, beside Starfrost crops in Advanced) for the same number of each finished item a day, as many as your seeds allow. Or add them one by one under Food &amp; goods you want in Advanced.</p>
     <h3>The season</h3>
-    <ul class="evtips"><li><b>Starwish Vote:</b> vote on the Starfrost Tree’s style.</li>
+    <ul class="evtips"><li><b>Frostbell Fruit:</b> Joyful Daily’s five tasks pay 200 each and the two season orders 300 or 400 each, about 1,700 a day. Seeds cost 4, so set how much goes on seeds and the plan keeps to it.</li>
+      <li><b>Starwish Vote:</b> vote on the Starfrost Tree’s style.</li>
       <li><b>Starfrost Trimming:</b> get the tree ready and decorate it with your Park neighbours.</li>
       <li><b>Gifts of Joy:</b> give gifts for season rewards.</li>
       <li>Rewards include the Starfrost Nights Set furniture and the Starfrost Journey vehicle.</li></ul>
@@ -4726,12 +4831,12 @@ function renderShop(){
   if (!lastPlan) return;
   const hrs=parseFloat($('session').value)||8, list={};
   let coin=0, wood=0, cost=0;
-  for (const p of lastPlan.best.placed){ const e=list[p.crop.id]||(list[p.crop.id]={c:p.crop,harvests:0}); e.harvests+=p.plots*p.pv.rate*hrs; }
+  for (const p of lastPlan.best.placed){ const e=list[p.crop.id]||(list[p.crop.id]={c:p.crop,harvests:0}); e.harvests+=p.plots*(p.busy??1)*p.pv.rate*hrs; }
   let h=`<div class="shop">`;
   for (const e of Object.values(list)){
     const seeds=Math.ceil(e.harvests-1e-9); cost+=seeds*e.c.seed; coin+=e.harvests*e.c.yield*e.c.price; wood+=e.harvests*(e.c.wood||0);
     const col=lastPlan.colorOf?lastPlan.colorOf({crop:e.c}):'--c0';
-    h+=`<div class="sc"><span class="sw" style="background:var(${col})"></span><span class="nm">${e.c.name}</span><span class="buy">${fmt(seeds)}</span><span class="sub"><span>${e.c.event?'season seeds':fmt(seeds*e.c.seed)+' coin'}</span><span>${fmt(e.harvests*e.c.yield)} harvested</span></span></div>`;
+    h+=`<div class="sc"><span class="sw" style="background:var(${col})"></span><span class="nm">${e.c.name}</span><span class="buy">${fmt(seeds)}</span><span class="sub"><span>${e.c.event?fmt(seeds*EV_SEED_COST)+' Frostbell Fruit':fmt(seeds*e.c.seed)+' coin'}</span><span>${fmt(e.harvests*e.c.yield)} harvested</span></span></div>`;
   }
   h+=`</div><div class="tiles"><div class="tile"><b>${fmt(cost)}</b><span>seed cost</span></div><div class="tile"><b>${fmt(coin-cost)}</b><span>Home Coin from crops, after seeds</span></div></div>
   <p class="note">One seed per harvest.</p>`;
@@ -4748,7 +4853,7 @@ function sellData(){
     if (left>1e-6) sell.push({name:it, kind:'Crop', n:left, coin:left*priceOf[it]});
   }
   for (const w of wants(lastPlan.ctx, lastPlan.o)){
-    if (w.recipe.p>0) sell.push({name:w.recipe.n, kind:'Your item', n:w.perHour, coin:w.perHour*w.recipe.p}); else keep.push({name:w.recipe.n, n:w.perHour});
+    if (w.recipe.p>0) sell.push({name:w.recipe.n, kind:w.ev?'Starfrost item':'Your item', n:w.perHour, coin:w.perHour*w.recipe.p}); else keep.push({name:w.recipe.n, n:w.perHour});
   }
   for (const a of best.auto||[]) sell.push({name:a.n, kind:'Made for coin', n:a.perHour, coin:a.perHour*a.r.p});
   const gLeft={...(best.goodsUse||{})};
@@ -4791,7 +4896,7 @@ function renderData(){
     <tbody><tr><td>Coin / h</td>${Object.entries(BEST_RV).map(([k,v])=>`<td class="n${+k===cur?' cur':''}">${fmtK(v)}</td>`).join('')}</tr></tbody></table></div>`;
   $('solverNote').hidden=LP.exact;
 }
-function refreshInputs(){ renderOrders(); renderRequests(); renderProducts(); renderFillChips(); renderGoalInputs(); }
+function refreshInputs(){ renderOrders(); renderRequests(); renderProducts(); renderFillChips(); renderGoalInputs(); renderEvOpts(); }
 
 // ---------- Tabs ----------
 const TABS=['plan','layout','over','plant','mach','crew','shop','orders','data'];
@@ -4872,6 +4977,79 @@ const evUnit = c => c.light ? 'lamp' : c.temp>0 ? 'heat' : c.temp<0 ? 'cool' : n
 const evNeeds = c => ({lamp:'a Sunlamp', heat:c.temp>1?'a Heat Furnace on Scorching':'a Heat Furnace on Warm', cool:c.temp<-1?'a Cooling Unit on Freeze':'a Cooling Unit on Cool'})[evUnit(c)] || 'no climate unit';
 const evAllowed = () => { const rv=int('rv'); return evLive() && seasonCrops() && rv>=EVENT_RV && EV_CROPS().some(c=>!evUnit(c) || limitAt(evUnit(c),rv)>0); };
 const evName = c => c.name.replace(/ \((event|season)\)$/,'');
+// Season seeds cost 4 Frostbell Fruit each, one per harvest, and the season pays a set amount a day: Joyful Daily's
+// five tasks at 200 each and two season orders at 300 or 400 each, about 1,700 (a player's count, 11 Dec 2026)
+const EV_SEED_COST = 4, EV_FRUIT0 = 1700, EV_FRUIT_MAX = 99999;
+const evFruit = () => { const v=Math.round(+state.evFruit); return isFinite(v) ? Math.max(0, Math.min(EV_FRUIT_MAX, v)) : EV_FRUIT0; };
+const evSeedsDay = () => Math.floor(evFruit()/EV_SEED_COST);
+// Season seeds a plan plants a day, by crop and in all
+const evSeedsBy = best => { const by={}; for (const p of (best&&best.placed)||[]) if (p.crop.event===SEASON_KEY) by[p.crop.id]=(by[p.crop.id]||0)+p.plots*(p.busy??1)*p.pv.rate*24; return by; };
+const evSeedsUsed = best => Object.values(evSeedsBy(best)).reduce((t,x)=>t+x,0);
+// Joy Points: the season's last reward tier (AniimoGuide's Starfrost Ode page, 10 Dec 2026)
+const JOY_TOP = 230000;
+// The finished season items: the ones no other season recipe uses (the rest are made on the way)
+const evFinals = () => PROC.filter(r=>r.u.ev===SEASON_KEY && !PROC.some(q=>q.u.ev===SEASON_KEY && q.i.some(([n])=>n===r.n)));
+const evCrafting = () => !!state.evCraft && $('events').checked && evAllowed();
+// Most harvests a day of a season crop: its plots inside the climate units it needs, at full speed, and the rest of its
+// kind of plots at the open-ground speed when it grows there too (not one that needs a Sunlamp)
+function evHarvestCap(c, o){
+  const full=plotValue(c, {temp:c.temp, light:!!c.light}, o).rate*24, inU=evCapOf(c), all=c.kind==='wood'?o.woodPlots:o.farmPlots;
+  const open=c.light ? 0 : plotValue(c, ZONES.find(z=>z.key==='open'), o).rate*24;
+  return inU*full + Math.max(0, all-inU)*open; }
+// Craft every Starfrost item: sets of one of each finished item, as many a day as the seeds allow (or the room to grow
+// their crops, if that runs out first). perDay: sets a day; per: harvests of each season crop a set takes.
+// The season items you add yourself (Advanced) come first: their seeds are taken off the budget.
+function evCraftSet(ctx, o, mine){
+  if (!evCrafting()) return null;
+  const items=evFinals().map(r=>pickRecipe(r.n, ctx)).filter(r=>r && r.u.ev===SEASON_KEY && !lockReason(r, ctx) && placeAt(r.m, ctx.rv)>0);
+  if (!items.length) return null;
+  const ch=expandChain(items.map(recipe=>({recipe, perHour:1})), ctx), per={};
+  let seeds=0;
+  for (const c of EV_CROPS()){ const q=ch.crops[CROP_ITEM[c.id]]||0; if (q>0){ per[c.id]=q/c.yield; seeds+=q/c.yield; } }
+  const own=expandChain(mine||myWants(ctx, o), ctx).crops, ownSeeds=EV_CROPS().reduce((t,c)=>t+(own[CROP_ITEM[c.id]]||0)/c.yield*24,0);
+  const budget=Math.max(0, evSeedsDay()-ownSeeds); let perDay=seeds>0 ? budget/seeds : 0, limit='seeds';
+  for (const c of EV_CROPS()) if (per[c.id]){ const n=evHarvestCap(c, o)/per[c.id]; if (n<perDay-1e-9){ perDay=n; limit=c.id; } }
+  // ...or the machines, every one your RV allows working on them all day (the Wells for their water, say)
+  for (const m of ch.machines) if (m.busy>1e-9){ const n=placeAt(m.key, ctx.rv)*24/m.busy; if (n<perDay-1e-9){ perDay=n; limit='m:'+m.key; } }
+  return {perDay:Math.max(0,perDay), items, per, seeds, budget, limit}; }
+// The season in a plan: seeds a day against what the Frostbell Fruit buys, the plots, and the Joy Points (one for each
+// crop harvested, and each season item crafted, on the way or finished)
+function evStats(L){
+  if (!L || !L.best || !$('events').checked) return null;
+  const by=evSeedsBy(L.best), used=Object.values(by).reduce((t,x)=>t+x,0), set=L.evSet;
+  if (!(used>0.01) && !set) return null;
+  const plots={}, idle={};
+  for (const p of L.best.placed) if (p.crop.event===SEASON_KEY){ plots[p.crop.id]=(plots[p.crop.id]||0)+p.plots; idle[p.crop.id]=(idle[p.crop.id]||0)+p.plots*(1-(p.busy??1)); }
+  let joy=0; for (const c of EV_CROPS()) joy+=(by[c.id]||0)*c.yield*(JOY[CROP_ITEM[c.id]]||0);
+  for (const s of (L.chain||{}).steps||[]) if (s.r.u.ev===SEASON_KEY) joy+=s.perHour*24*(JOY[s.r.n]||0);
+  return {by, used, budget:evSeedsDay(), plots, idle, joy, set}; }
+function evCardHtml(L){ const S=evStats(L); if (!S) return '';
+  const days=Math.max(0,Math.ceil((EVENT.ends-Date.now())/864e5)), set=S.set, rows=[], notes=[];
+  rows.push(['Seeds a day', `${fmt(S.used)} of ${fmt(S.budget)}`]);
+  for (const c of EV_CROPS()) if (S.plots[c.id]) rows.push([evName(c), `${fmt(S.by[c.id]||0)} seeds, ${S.plots[c.id]} plot${S.plots[c.id]>1?'s':''}`]);
+  if (set && set.perDay>0) rows.push([`Each of ${set.items.length} items`, `${fmtN(set.perDay)} a day`]);
+  if (S.joy>0) rows.push(['Joy Points', `${fmt(S.joy)} a day`]);
+  if (set){
+    const mk=set.limit.startsWith('m:') ? set.limit.slice(2) : null, crop=EV_CROPS().find(c=>c.id===set.limit), can=mk ? placeAt(mk, int('rv')) : 0;
+    const mName=mk ? MACH[mk].name+(can===1?'':'s') : '';
+    if (!(set.perDay>0)) notes.push(set.limit==='seeds' ? `Set how much Frostbell Fruit goes on seeds to craft the Starfrost items.`
+      : mk ? `The Starfrost items need a ${MACH[mk].name}, and RV ${int('rv')} has none yet.` : `${evName(crop)} has nowhere to grow, so the Starfrost items can't be made. It needs ${evNeeds(crop)}.`);
+    else { notes.push(`The ${set.items.length} finished items, with the Gingerbread Base and dyes they need made on the way. Machines switch over to the Starfrost recipes for a while each day (see Machines).`);
+      // seeds the items don't need: grown to sell, or left
+      const extra=S.used-set.perDay*set.seeds, left=S.budget-S.used;
+      const rest=extra>0.5 ? ` The other ${fmt(extra)} seeds a day grow more to sell.` : left>0.5 ? ` ${fmt(left)} seeds a day are left over.` : '';
+      if (mk) notes.push((mk==='well' ? `Your ${can} ${mName} set${can===1?'s':''} the pace, not the seeds: most of these items need Plain Fresh Water, and ${can===1?'one Well':can+' Wells'} working all day make${can===1?'s':''} only so much.`
+        : `Your ${can} ${mName} set${can===1?'s':''} the pace, not the seeds, even working all day.`)+rest);
+      else if (crop) notes.push(`The room to grow ${evName(crop)} sets the pace, not the seeds.`+rest);
+      notes.push('The plan counts them as sold. Keep back the ones you vote with or hand in for season orders.'); } }
+  else for (const c of EV_CROPS()){ const n=S.plots[c.id]||0, idle=S.idle[c.id]||0; if (!(n>0) || idle<0.05) continue;
+    notes.push(idle>=n-0.05 ? `Your ${n} ${evName(c)} plot${n>1?'s get':' gets'} no seeds: the ${fmt(S.budget)} a day go to the rest first.`
+      : `Your ${evName(c)} plots stand empty ${Math.round(100*idle/n)}% of the day: ${fmt(S.budget)} seeds don't keep them all growing.`); }
+  if (S.joy>0){ const d=Math.ceil(JOY_TOP/S.joy); notes.push(`At this pace the last Joy reward (${fmt(JOY_TOP)}) takes about ${fmt(d)} day${d===1?'':'s'}${days?`, with ${days} day${days===1?'':'s'} of the season left`:''}.`+
+    (days && d>days ? ` Getting there by the end from nothing takes about ${fmt(JOY_TOP/days)} a day.` : '')); }
+  return `<div class="card evcard"><div class="head"><h3>Starfrost Ode</h3><i class="tip" tabindex="0" data-tip="Seeds cost ${EV_SEED_COST} Frostbell Fruit each, one per harvest. You set how much fruit goes on seeds a day in the setup, beside the Starfrost crops. Joy Points come from the in-game item cards: one for each crop harvested, and more for each item crafted.">?</i></div>
+    <ul class="checks">${rows.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>
+    ${notes.map(t=>`<p class="note">${esc(t)}</p>`).join('')}</div>`; }
 // Simple has two goals; a level with no next RV in the data makes the most coin
 function simpleGoalFix(){ const g=$('goalMode'), want=!RV_COST[int('rv')+1] ? 'coin' : (state.simpleGoal || (['rv','coin'].includes(g.value)?g.value:'rv'));
   if (g.value!==want){ g.value=want; renderGoalInputs(); } }
@@ -4910,8 +5088,12 @@ function renderSimpleSetup(){
         <label class="ss-goal"><input type="radio" name="sGoal" value="coin"><span><b>Make the most Home Coin</b><small>Every plot and building on what sells best.</small></span></label></fieldset>`}
       ${ev?`<div class="ss-q"><div class="ss-qh"><span class="num">${++q}</span><span>Grow event crops?</span><span class="note">${SEASON_NAME[SEASON_KEY].replace(/^Magical /,'')}, until ${ends}</span></div>
         <div class="seg ss-yn" role="group" aria-label="Grow event crops"><button type="button" data-ev="0">No</button><button type="button" data-ev="1">Yes</button></div>
-        <div id="sEvBox" class="ss-q"><div class="ss-ev">${EV_CROPS().map(c=>`<div class="ss-evr"><label for="sEv-${c.id}">${evName(c)}</label><div class="ss-step"><button type="button" data-evstep="${c.id}" data-d="-1" aria-label="Fewer ${evName(c)} plots">−</button><input id="sEv-${c.id}" type="text" inputmode="numeric" maxlength="2" data-evn="${c.id}" aria-describedby="sEvCap"><button type="button" data-evstep="${c.id}" data-d="1" aria-label="More ${evName(c)} plots">+</button></div></div>`).join('')}</div>
-        <p class="note" style="margin:0" id="sEvNote">How many plots of each. ${EV_CROPS().map(c=>`${evName(c)}${c.kind==='wood'?' is a Woodland tree and':''} needs ${evNeeds(c)}`).join('; ')}. Their seeds cost Frostbell Fruit, not coin, so they count as free. <span id="sEvCap"></span></p></div></div>`:''}
+        <div id="sEvBox" class="ss-q">
+          <div class="ss-ev"><div class="ss-evr"><label for="sEvFruit">Frostbell Fruit a day for seeds</label><div class="ss-step ss-fruit"><input id="sEvFruit" type="text" inputmode="numeric" maxlength="5" aria-describedby="sEvSeeds"></div></div></div>
+          <p class="note" style="margin:0" id="sEvSeeds"></p>
+          <label class="ss-goal"><input type="checkbox" id="sEvCraft"><span><b>Craft every Starfrost item</b><small>The same number of each finished item every day, as many as your seeds allow. The plan works out the plots. Each recipe needs its Formula Note.</small></span></label>
+          <div id="sEvPlots" class="ss-q"><div class="ss-ev">${EV_CROPS().map(c=>`<div class="ss-evr"><label for="sEv-${c.id}">${evName(c)}</label><div class="ss-step"><button type="button" data-evstep="${c.id}" data-d="-1" aria-label="Fewer ${evName(c)} plots">−</button><input id="sEv-${c.id}" type="text" inputmode="numeric" maxlength="2" data-evn="${c.id}" aria-describedby="sEvCap"><button type="button" data-evstep="${c.id}" data-d="1" aria-label="More ${evName(c)} plots">+</button></div></div>`).join('')}</div>
+          <p class="note" style="margin:0" id="sEvNote">How many plots of each, to sell the crops. ${EV_CROPS().map(c=>`${evName(c)}${c.kind==='wood'?' is a Woodland tree and':''} needs ${evNeeds(c)}`).join('; ')}. <span id="sEvCap"></span></p></div></div></div>`:''}
       <p class="ss-foot">Your plan updates as soon as you change these. Need your own crops or items, or to match what you've actually built? <button type="button" class="linkbtn" data-goadv>Switch to Advanced</button></p>`;
     const toRv=v=>{ v=Math.max(1,Math.min(MAX_RV,v)); if (v===int('rv')) return; $('rv').value=String(v); $('rv').dispatchEvent(new Event('change',{bubbles:true})); };
     $('sRv').onchange=e=>toRv(+e.target.value); $('sRvDown').onclick=()=>toRv(int('rv')-1); $('sRvUp').onclick=()=>toRv(int('rv')+1);
@@ -4920,6 +5102,10 @@ function renderSimpleSetup(){
     box.querySelectorAll('[data-evstep]').forEach(b=>b.onclick=()=>setEvPlots(b.dataset.evstep, evPlots(b.dataset.evstep)+(+b.dataset.d)));
     box.querySelectorAll('[data-evn]').forEach(inp=>{ inp.oninput=()=>{ const v=inp.value.replace(/\D/g,'').slice(0,2); if (v!==inp.value) inp.value=v; };
       inp.onchange=()=>{ const id=inp.dataset.evn; if (inp.value!=='') setEvPlots(id, parseInt(inp.value,10)); inp.value=String(evPlots(id)); renderSimpleSetup(); }; });
+    if ($('sEvFruit')){ const f=$('sEvFruit');
+      f.oninput=()=>{ const v=f.value.replace(/\D/g,'').slice(0,5); if (v!==f.value) f.value=v; };
+      f.onchange=()=>{ if (f.value!=='') setEvFruit(parseInt(f.value,10)); f.value=String(evFruit()); };
+      $('sEvCraft').onchange=e=>setEvCraft(e.target.checked); }
     box.querySelector('[data-goadv]').onclick=()=>setMode('custom'); }
   // keep the answers in step with the form
   $('sRv').value=String(rv); $('sRvDown').disabled=rv<=1; $('sRvUp').disabled=rv>=MAX_RV;
@@ -4929,8 +5115,27 @@ function renderSimpleSetup(){
   if ($('sEvBox')) $('sEvBox').hidden=!on;
   box.querySelectorAll('[data-evn]').forEach(inp=>{ if (document.activeElement!==inp) inp.value=String(evPlots(inp.dataset.evn)); });
   box.querySelectorAll('[data-evstep]').forEach(b=>{ const id=b.dataset.evstep, n=evPlots(id); b.disabled = +b.dataset.d<0 ? n<=0 : n>=evRoom(id); });
-  if ($('sEvCap')) $('sEvCap').textContent=`Room for up to ${EV_CROPS().map(c=>`${evCapOf(c)} ${evName(c)}`).join(' and ')} plots.`;
+  if ($('sEvFruit')){ const craft=!!state.evCraft, seeds=evSeedsDay();
+    if (document.activeElement!==$('sEvFruit')) $('sEvFruit').value=String(evFruit());
+    $('sEvSeeds').textContent=`${fmt(seeds)} seed${seeds===1?'':'s'} a day, at ${EV_SEED_COST} each. Joyful Daily's five tasks pay 200 each and the two season orders 300 or 400 each, about ${fmt(EV_FRUIT0)} a day.`;
+    $('sEvCraft').checked=craft; $('sEvPlots').hidden=craft;
+    // what the plots you pick take a day, growing all day
+    const want=EV_CROPS().reduce((t,c)=>t+evPlots(c.id)*evSeedsPerPlot(c),0);
+    if ($('sEvCap')) $('sEvCap').textContent=`Room for up to ${EV_CROPS().map(c=>`${evCapOf(c)} ${evName(c)}`).join(' and ')} plots. `+
+      (want>seeds+0.5 ? `These would take ${fmt(want)} seeds a day, more than your ${fmt(seeds)}, so the plan plants only what they keep growing.` : `These take ${fmt(want)} of your ${fmt(seeds)} seeds a day.`); }
 }
+// Seeds a season plot takes a day, growing all day in the climate it needs
+const evSeedsPerPlot = c => plotValue(c, {temp:c.temp, light:!!c.light}, opts()).rate*24;
+function setEvFruit(v){ v=Math.max(0, Math.min(EV_FRUIT_MAX, Math.round(+v||0))); if (v===evFruit() && state.evFruit!=null) return renderEvOpts(); state.evFruit=v;
+  markDirty(); renderEvOpts(); if (SIMPLE()){ renderSimpleSetup(); scheduleRun(); } }
+function setEvCraft(on){ state.evCraft=!!on; markDirty(); renderEvOpts(); if (SIMPLE()){ renderSimpleSetup(); scheduleRun(); } }
+// Advanced: the same two settings, beside the Starfrost crops switch
+function renderEvOpts(){ const box=$('evOpts'); if (!box) return;
+  const on=$('events').checked && !$('events').closest('label').hidden; box.hidden=!on; if (!on) return;
+  if (document.activeElement!==$('evFruitIn')) $('evFruitIn').value=String(evFruit());
+  $('evCraftIn').checked=!!state.evCraft;
+  const seeds=evSeedsDay(), rv=int('rv');
+  $('evOptsNote').textContent=`${fmt(seeds)} seeds a day at ${EV_SEED_COST} each.`+(state.evCraft ? (rv<EVENT_RV ? ` The Starfrost items open at RV ${EVENT_RV}.` : ` The plan makes the same number of each finished Starfrost item a day, as many as the seeds allow, besides your Food & goods.`) : ''); }
 // Hours as words for the headline: "7 days, 8 hours"
 function etaWords(h){ if (!isFinite(h)) return 'never'; const m=Math.max(1,Math.round(h*60)), d=Math.floor(m/1440), hh=Math.floor(m%1440/60), mm=m%60;
   const w=(n,u)=>n+' '+u+(n===1?'':'s');
@@ -4970,8 +5175,10 @@ function renderSimple(){
   else if (gm==='wood' || first==='wood') head=`${fmt(best.woodRate)} wood an hour`;
   else if (first==='sand') head=`${fmt(best.sandRate)} Mineral Sand an hour`;
   else { head=`${fmt(best.coinRate)} Home Coin an hour`; coinHead=true; }
+  const evS=evStats(L);
   const stats=[coinHead?`<span><b>${fmt(best.coinRate*24)}</b> <span>Home Coin a day</span></span>`:`<span><b class="coin">${fmt(best.coinRate)}</b> <span>Home Coin an hour</span></span>`,
     L.crewMin?`<span><b>${L.crewMin}</b> <span>of your ${L.cap||'?'} Aniimo slots used</span></span>`:'',
+    evS&&evS.joy>0?`<span><b>${fmt(evS.joy)}</b> <span>Joy Points a day</span></span>`:'',
     `<span><b class="done" id="spDone"></b> <span>steps done</span></span>`].join('');
   const stepHtml=(s,i)=>`<section class="sp-step" aria-labelledby="sp-${s.id}"><div class="sp-h"><span class="num">${i+1}</span><h3 id="sp-${s.id}">${s.title}</h3><span class="cnt" data-scnt="${s.id}"></span></div>
     ${s.intro?`<p class="sp-intro">${s.intro}</p>`:''}<div class="sp-rows${s.cols?' cols':''}">${s.items.map(row).join('')}</div></section>`;
@@ -4984,7 +5191,7 @@ function renderSimple(){
   const top=steps.filter(s=>s.id==='c'||s.id==='p'), rest=steps.filter(s=>s.id!=='c'&&s.id!=='p');
   box.innerHTML=`<section class="sp-hero" aria-labelledby="spHead"><h2 id="spHead">${esc(head)}</h2><div class="sp-stats">${stats}</div>${why?`<p class="sp-why">${esc(why)}</p>`:''}</section>
     <div class="sp-top"><div class="sp-col">${top.map((s,i)=>stepHtml(s,i)).join('')}</div>${map}</div>
-    ${rest.map((s,i)=>stepHtml(s,i+top.length)).join('')}`;
+    ${rest.map((s,i)=>stepHtml(s,i+top.length)).join('')}${evS?`<div class="sp-ev">${evCardHtml(L)}</div>`:''}`;
   syncPlanTicks();
   box.querySelectorAll('input[data-sdone]').forEach(cb=>cb.onchange=()=>setDone(cb.dataset.sdone, cb.checked));
 }
@@ -5060,6 +5267,9 @@ $('runBtn2').onclick=runFromSetup; $('runBtn3').onclick=runFromSetup;
 $('session').addEventListener('change',()=>{ save(); renderShop(); });
 document.addEventListener('change',e=>{ if(e.target.id==='crewLvl'){ state.crewLvl=parseInt(e.target.value); renderProducts(); run(); } });
 $('addProd').onclick=()=>{ (state.products||(state.products=[])).push({n:'Bread',amt:5,unit:'h'}); renderProducts(); markDirty(); };
+$('evFruitIn').addEventListener('change',e=>{ if (e.target.value!=='') setEvFruit(e.target.value); else renderEvOpts(); });
+$('evCraftIn').addEventListener('change',e=>setEvCraft(e.target.checked));
+$('events').addEventListener('change',renderEvOpts);
 // Crops with mutated forms (AniimoTools item list and the Mutated Plant Exchange agree). Trees have none (Wikily).
 // Quick and Premium versions: Wikily lists the same mutated items as the plain crop, AniimoTools says none, so the plain crop is used.
 const MUTATES=['wheat','potato','rice','soybean','cotton','rose','lavender','strawberry','sugarcane','ginseng','grapes','agave','cranberry','sorghum','moondew','pepper','mpumpkin','lantern'];
