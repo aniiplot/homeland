@@ -621,7 +621,7 @@ body:not(.setup-open) .scrim{display:none}
             <li><a href="https://aniimotools.dev/systems/homeland/stations/" target="_blank" rel="noopener">AniimoTools stations</a> · <a href="https://aniimoguide.com/homeland/recipes" target="_blank" rel="noopener">AniimoGuide recipes</a> · <a href="https://wikily.gg/aniimo/homeland-furniture" target="_blank" rel="noopener">Wikily</a> · <a href="https://aniimo.gg/homeland/object/woodland-level-1/" target="_blank" rel="noopener">Aniimo.gg</a> · <a href="https://ae-bii.github.io/aniimax/" target="_blank" rel="noopener">Aniimax</a> · <a href="https://www.aniimoverse.com/guides/homeland" target="_blank" rel="noopener">AniimoVerse</a> · <a href="https://metaforge.app/aniimo/database/shops/seed-shop" target="_blank" rel="noopener">MetaForge</a></li>
             <li>29 Oct 2026 update (RV 21–22, new recipes, Magical Wonder Night): <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide RV levels</a> and recipes (game build 1.1.3846247), checked against <a href="https://aniimotools.dev/systems/homeland/rv-levels/" target="_blank" rel="noopener">AniimoTools RV levels</a>, its station and <a href="https://aniimotools.dev/systems/homeland/home-season/" target="_blank" rel="noopener">Home Season</a> pages, and <a href="https://aniimo.th.gl/" target="_blank" rel="noopener">aniimo.th.gl</a>. Where they disagree, the game-file numbers are used, except for the ore plates RV 21 and 22 ask for: AniimoGuide lists 3,720 and 10,580, but <a href="https://metabot.gg/en/aniimo/items/microcrystalline-ore-plate" target="_blank" rel="noopener">metabot</a> and aniimo.th.gl list 460 and 1,320, in step with the wood, so the planner uses those.</li>
             <li>E-mode times, generator output and power draw: <a href="https://github.com/Shinumino/aniimo-homeland-planner" target="_blank" rel="noopener">Shinumino's Aniimo Homeland Planner</a> (MIT licence, Copyright (c) 2026 Shinumino), checked against <a href="https://wikily.gg/aniimo/homeland-crafting" target="_blank" rel="noopener">Wikily</a>.</li>
-            <li>10 Dec 2026 update (Season 2): the <a href="https://www.aniimo.com/newslist/detail/100386" target="_blank" rel="noopener">official notice</a> for what changed, and the in-game RV screen and item cards for the numbers: what RV 23–25 cost and ask for, the Faux-Wood Frame and Ceramoclast Component recipes, the new Agave prices and Agave Syrup recipe, and the Starfrost Ode crops and recipes. You can plan RV 22 towards RV 23; RV 23–25 can’t be picked as your level until it’s known which RV opens each new facility level.</li>
+            <li>10 Dec 2026 update (Season 2): the <a href="https://www.aniimo.com/newslist/detail/100386" target="_blank" rel="noopener">official notice</a>; RV 23–25 costs, what each level opens, facility counts, module costs and the 47 new recipes and crops from the game's data, via <a href="https://aniimoguide.com/homeland/rv-levels" target="_blank" rel="noopener">AniimoGuide</a> and checked against <a href="https://aniimo.th.gl/guides/how-to-upgrade-rv" target="_blank" rel="noopener">aniimo.th.gl</a>; the new Agave prices and Agave Syrup recipe from the in-game item cards, which are newer than both sites. Upgrade costs for the new facility levels and Crackle Generator Lv 6’s output aren’t published yet.</li>
           </ul>
         </div>
   </main>
@@ -718,7 +718,7 @@ body:not(.setup-open) .scrim{display:none}
           <span class="btnrow"><button type="button" id="addAll">+ One of each to mutate</button><i class="tip" tabindex="0" data-tip="Adds one plot of every Farmland crop that can mutate, plus the event crops when they're switched on. Quick and Premium versions give the same mutated items as the plain crop (or none, sources disagree), so the plain crop covers each one. Trees have no mutated forms.">?</i></span>
         </header>
         <div class="rows" id="reqRows"></div>
-        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Starfrost crops <i class="tip" tabindex="0" data-tip="Starfrost Ode crops (RV 10, until 20 Jan). Baby Ginger needs a Heat Furnace on Warm; Frostpine is a Woodland tree that needs a Sunlamp. Their seeds come from the season, so they count as free, and they're only planted where you ask for them.">?</i></label></div>
+        <div class="toggles"><label class="inline"><input type="checkbox" id="fill" checked>Fill leftover ground</label><label class="inline"><input type="checkbox" id="events">Starfrost crops <i class="tip" tabindex="0" data-tip="Starfrost Ode crops (RV 10, until 20 Jan). Baby Ginger needs a Heat Furnace on Warm; Frostpine is a Woodland tree that needs a Sunlamp. Each needs its Formula Note, and their seeds cost 4 Frostbell Fruit, not coin, so they count as free. They're only planted where you ask for them.">?</i></label></div>
         <details>
           <summary>Allowed on leftover ground <span id="fillCount" class="pill"></span></summary>
           <div class="in" id="fillChips"></div>
@@ -754,7 +754,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 10 Dec, 8:45am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 10 Dec, 9:00pm</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="updatebar" id="updateBar">
@@ -775,27 +775,27 @@ body:not(.setup-open) .scrim{display:none}
 // kind: 'proc' processing machine, 'gather' gathering building. lv: RV needed for each facility level (index = level).
 // place: [[RV, how many you can place], ...]. persona: the personality letter that gives +20%.
 const MACH = {
-  mill:    {name:'Carousel Mill',       job:'Wind',        kind:'proc',   lv:[0,2,5,9,13,16,18,21],   place:[[2,1],[9,2]]},
+  mill:    {name:'Carousel Mill',       job:'Wind',        kind:'proc',   lv:[0,2,5,9,13,16,18,21,23], place:[[2,1],[9,2]]},
   table:   {name:'Crafting Table',      job:'Artisanship', kind:'proc',   lv:[0,3,5,7,9,12,15,18,20,22], place:[[3,1],[10,2]]},
-  claw:    {name:'Claw Game Cooker',    job:'Fire',        kind:'proc',   lv:[0,4,5,7,9,12,16,19],    place:[[4,1],[11,2]]},
-  dryer:   {name:'Jukebox Dryer',       job:'Dark',        kind:'proc',   lv:[0,4,5,7,10,12,14,18,21], place:[[4,1],[11,2]]},
-  pot:     {name:'Simmering Pot',       job:'Fire',        kind:'proc',   lv:[0,5,7,9,12,15,18,21],   place:[[5,1],[12,2]]},
-  perfume: {name:'Phonolfactory Table', job:'Perfumery',   kind:'proc',   lv:[0,6,7,10,14,17,19,21],  place:[[6,1],[13,2]]},
-  keg:     {name:'Bouncy Brew Keg',     job:'Water',       kind:'proc',   lv:[0,6,9,13,17,19,22],     place:[[6,1],[13,2]]},
-  stove:   {name:'Blazing Stove',       job:'Fire',        kind:'proc',   lv:[0,8,10,13,16,18,22],    place:[[8,1],[15,2]]},
-  jar:     {name:'Pickling Jar',        job:'Dark',        kind:'proc',   lv:[0,8,10,13,16,19,21],    place:[[8,1],[15,2]]},
-  loom:    {name:'Joy Wheel Loom',      job:'Wind',        kind:'proc',   lv:[0,7,10,15,19,21],       place:[[7,1],[14,2]]},
-  kiln:    {name:'Chimney Kiln',        job:'Fire',        kind:'proc',   lv:[0,6,10,14,18,22],       place:[[6,1],[10,2],[14,3],[18,4]]},   // Lv 5 (10 Dec 2026): by RV 22, since RV 23 needs its Ceramoclast Components
-  bench:   {name:'Woodworking Bench',   job:'Artisanship', kind:'proc',   lv:[0,6,10,14,18,22],       place:[[6,1],[10,2],[14,3],[18,4]]},   // Lv 5 (10 Dec 2026): by RV 22, for RV 23's Faux-Wood Frames
+  claw:    {name:'Claw Game Cooker',    job:'Fire',        kind:'proc',   lv:[0,4,5,7,9,12,16,19,23], place:[[4,1],[11,2]]},
+  dryer:   {name:'Jukebox Dryer',       job:'Dark',        kind:'proc',   lv:[0,4,5,7,10,12,14,18,21,23], place:[[4,1],[11,2]]},
+  pot:     {name:'Simmering Pot',       job:'Fire',        kind:'proc',   lv:[0,5,7,9,12,15,18,21,23], place:[[5,1],[12,2]]},
+  perfume: {name:'Phonolfactory Table', job:'Perfumery',   kind:'proc',   lv:[0,6,7,10,14,17,19,22,24], place:[[6,1],[13,2]]},   // Lv 7 at RV 22, not 21 (game data, 10 Dec 2026)
+  keg:     {name:'Bouncy Brew Keg',     job:'Water',       kind:'proc',   lv:[0,6,9,13,17,19,22,25],  place:[[6,1],[13,2]]},
+  stove:   {name:'Blazing Stove',       job:'Fire',        kind:'proc',   lv:[0,8,10,13,16,18,22,24], place:[[8,1],[15,2]]},
+  jar:     {name:'Pickling Jar',        job:'Dark',        kind:'proc',   lv:[0,8,10,13,16,19,21,24], place:[[8,1],[15,2]]},
+  loom:    {name:'Joy Wheel Loom',      job:'Wind',        kind:'proc',   lv:[0,7,10,15,19,21,25],    place:[[7,1],[14,2]]},
+  kiln:    {name:'Chimney Kiln',        job:'Fire',        kind:'proc',   lv:[0,6,10,14,18,22],       place:[[6,1],[10,2],[14,3],[18,4],[21,5]]},   // Lv 5 at RV 22 and a 5th at RV 21 (game data, 10 Dec 2026)
+  bench:   {name:'Woodworking Bench',   job:'Artisanship', kind:'proc',   lv:[0,6,10,14,18,22],       place:[[6,1],[10,2],[14,3],[18,4],[21,5]]},   // Lv 5 at RV 22 and a 5th at RV 21 (game data, 10 Dec 2026)
   dance:   {name:'Dance Pad Polisher',  job:'Lightning',   kind:'gather', lv:[0,2,5,7],               place:[[2,1]]},
   pod:     {name:'Aniipod Maker',       job:'Lightning',   kind:'gather', lv:[0,3,6,9],               place:[[3,1]]},
   well:    {name:'Well',                job:'Water',       kind:'gather', lv:[0,4,8,11,13,17,21],     place:[[4,1],[8,2],[14,3],[19,4]]},
   mine:    {name:'Mine',                job:'Earth',       kind:'gather', lv:[0,3,6,9,12,15,18,21],   place:'mine'},
-  sand:    {name:'Tidewhisper Sandcastle', job:'Leisure',  kind:'gather', lv:[0,5,8,13,20,22],        place:[[5,1],[14,2]]},
-  dewy:    {name:'Dewy House',          job:'Leisure',     kind:'gather', lv:[0,6,11],                place:[[6,1],[17,2]]},
-  nimbus:  {name:'Nimbus Bed',          job:'Leisure',     kind:'gather', lv:[0,10,13,16],            place:[[10,1],[16,2]]},
+  sand:    {name:'Tidewhisper Sandcastle', job:'Leisure',  kind:'gather', lv:[0,5,8,13,20,22,23,24,25], place:[[5,1],[14,2],[24,3]]},
+  dewy:    {name:'Dewy House',          job:'Leisure',     kind:'gather', lv:[0,6,11,24],             place:[[6,1],[17,2]]},
+  nimbus:  {name:'Nimbus Bed',          job:'Leisure',     kind:'gather', lv:[0,10,13,16,24],         place:[[10,1],[16,2],[25,3]]},
   hammock: {name:'Starfall Hammock',    job:'Leisure',     kind:'gather', lv:[0,12,21],               place:[[12,1],[18,2]]},
-  windmill:{name:'Floral Windmill',     job:'Leisure',     kind:'gather', lv:[0,18],                  place:[[18,1]]},
+  windmill:{name:'Floral Windmill',     job:'Leisure',     kind:'gather', lv:[0,18],                  place:[[18,1],[23,2]]},
   gen:     {name:'Crackle Generator',   job:'Lightning',   kind:'power',  lv:[0,12,14,16,18,20],      place:[[12,1],[15,2],[18,3]]},
 };
 // n product, m machine, l facility level, j job level, w workload, q made per batch, p sell price each, i inputs,
@@ -1057,42 +1057,65 @@ PROC.push(
   // RV 23-25 materials (10 Dec 2026, in-game item cards): each is 4 of the tier below
   R2('bench',5,3,41,'Faux-Wood Frame',1,0,[['Densified Timber Component',4]]),
   R2('kiln',5,3,41,'Ceramoclast Component',1,0,[['Microcrystalline Ore Plate',4]]),
-  // Starfrost Ode (10 Dec 2026 to 20 Jan 2027), from in-game item cards. Recipe level from the workload: 203 and 338 are
-  // level 2, 243 level 3, and 162 and 324 fit level 1 or 3, taken as 3 like every newer row. Ingredients read from their
-  // icons: the bucket as Well Water, the white cubes as Rock Candy, the flour as Refined Flour, the white cloth as Cotton
-  // Fabric. Marked as needing a Formula Note, as Wonder Night's did, so they're only made when you ask for them.
+  // Starfrost Ode (10 Dec 2026 to 20 Jan 2027), from in-game item cards, checked against the game's data (AniimoGuide).
+  // Each needs its Formula Note, so they're only made when you ask for them.
   R2('stove',1,3,324,'Pine Needle Ginger Candy',1,3920,[['Frostpine Needles',8],['Baby Ginger',8],['Rock Candy',1]],{note:1,ev:'sf'}),
-  R2('keg',1,3,243,'Pine Needle Ginger Tea',1,3190,[['Frostpine Needles',8],['Baby Ginger',8],['Well Water',17]],{note:1,ev:'sf'}),
+  R2('keg',1,3,243,'Pine Needle Ginger Tea',1,3190,[['Frostpine Needles',8],['Baby Ginger',8],['Plain Fresh Water',17]],{note:1,ev:'sf'}),
   R2('table',1,3,243,'Pine Needle Wreath',1,2590,[['Frostpine Needles',8],['Baby Ginger',8],['Rose',8]],{note:1,ev:'sf'}),
   R2('table',1,3,243,'Pine Needle Gingerbread House',1,2990,[['Gingerbread Base',1],['Frostpine Needles',8]],{note:1,ev:'sf'}),
   R2('perfume',1,3,162,'Cedarwood Incense',1,2080,[['Frostpine Needles',8],['Aromathyst',12]],{note:1,ev:'sf'}),
-  R2('stove',1,3,162,'Gingerbread Base',1,1500,[['Baby Ginger',8],['Refined Flour',1]],{note:1,ev:'sf'}),
-  R2('mill',1,3,162,'Pine Needle Dye',1,2090,[['Frostpine Needles',8],['Well Water',17]],{note:1,ev:'sf'}),
-  R2('mill',1,3,162,'Ginger Dye',1,2210,[['Baby Ginger',8],['Well Water',17]],{note:1,ev:'sf'}),
+  R2('stove',1,3,162,'Gingerbread Base',1,1500,[['Baby Ginger',8],['Wheatmeal',1]],{note:1,ev:'sf'}),
+  R2('mill',1,3,162,'Pine Needle Dye',1,2090,[['Frostpine Needles',8],['Plain Fresh Water',17]],{note:1,ev:'sf'}),
+  R2('mill',1,3,162,'Ginger Dye',1,2210,[['Baby Ginger',8],['Plain Fresh Water',17]],{note:1,ev:'sf'}),
   R2('loom',1,2,338,'Gingerbread Man Stocking',1,5900,[['Pine Needle Dye',1],['Ginger Dye',1],['Cotton Fabric',1]],{note:1,ev:'sf'}),
   R2('claw',1,3,324,'Gingerbread Man',1,3800,[['Gingerbread Base',1],['Rock Candy',1]],{note:1,ev:'sf'}),
   R2('loom',1,2,203,'Pine Needle Coaster',1,3090,[['Pine Needle Dye',1],['Cotton Thread',1]],{note:1,ev:'sf'}),
   R2('loom',1,2,203,'Ginger Yellow Scarf',1,3550,[['Ginger Dye',1],['Woolen Yarn',1]],{note:1,ev:'sf'}),
 );
+PROC.push(
+  // RV 23-25 recipes (Season 2, 10 Dec 2026): the game's data via AniimoGuide's recipe table, and the in-game item cards
+  // for Starfruit Jam and the Shimmering Conch line
+  R2('sand',6,3,2700,'Sweet Cone',3,1266,[],{d:11},{fam:'Sugarfish',clim:'freeze'}),
+  R2('sand',7,3,2700,'Shimmering Conch Shards',2,1504,[],{},{fam:'Tempecho'}),
+  R2('sand',8,3,2700,'Shimmering Conch Shards',3,1504,[],{d:13},{fam:'Tempecho'}),
+  R2('dewy',3,3,2700,'Honey',4,752,[],{},{fam:'Puffby'}),
+  R2('nimbus',4,3,2700,'Petals',13,230,[],{d:12},{fam:'Iris'}),
+  R2('mill',8,3,81,'Ground Coffee',1,4940,[['Coffee Beans',1]]),
+  R2('mill',8,3,81,'Shimmering Conch Sand',1,4000,[['Shimmering Conch Shards',2]]),
+  R2('claw',8,3,405,'Cocoa Sorghum Cookies',1,16580,[['Cocoa Spread',1],['Sorghum Flour',1]]),
+  R2('claw',8,3,243,'Honey Coffee Bread',1,14810,[['Coffee Honey',1],['Refined Flour',1]],{note:1}),
+  R2('claw',8,3,162,'Starfruit Bread',1,7180,[['Dried Starfruit',1],['Refined Flour',1]]),
+  R2('dryer',9,3,81,'Coffee Beans',1,3950,[['Coffee Cherries',10]]),
+  R2('dryer',9,3,81,'Dried Starfruit',1,3950,[['Starfruit',6]]),
+  R2('pot',8,3,243,'Crystal Jelly',1,11550,[['Potato Starch',1],['Snowmelt Cold Spring',6]]),
+  R2('pot',8,3,405,'Mocha Sauce',1,18210,[['Ground Coffee',1],['Cocoa Spread',1]]),
+  R2('pot',8,3,243,'Starfruit Jam',1,10120,[['Starfruit',6],['Agave Syrup',1]]),
+  R2('perfume',8,3,162,'Honey Balm',1,5600,[['Aromathyst',8],['Honey',4]]),
+  R2('perfume',8,3,162,'Shimmering Conch Powder',1,6600,[['Shimmering Conch Sand',1],['Aromathyst',8]]),
+  R2('keg',7,3,243,'Honey Starfruit Juice',1,11770,[['Starfruit',6],['Honey',4],['Snowmelt Cold Spring',6]]),
+  R2('keg',7,3,162,'Iced Americano',1,9580,[['Ground Coffee',1],['Snowmelt Cold Spring',6]]),
+  R2('keg',7,3,486,'Mocha Cone',1,27730,[['Sweet Cone',2],['Mocha Sauce',1]]),
+  R2('stove',7,3,567,'Savory Crystal Jelly Salad',1,22230,[['Crystal Jelly',1],['Soy Sauce',1],['Rice Vinegar',1]]),
+  R2('stove',7,3,81,'Sorghum Flatbread',1,4380,[['Sorghum Flour',1]]),
+  R2('stove',7,3,243,'Sweet-and-Savory Mashed Potatoes',1,8750,[['Premium Potato',6],['Sea Salt',13],['Honey',4]]),
+  R2('jar',7,3,162,'Coffee Honey',1,9110,[['Coffee Beans',1],['Honey',4]]),
+  R2('jar',7,3,162,'Salt-Preserved Starfruit',1,5310,[['Starfruit',6],['Sea Salt',13]]),
+  R2('loom',6,3,243,'Shimmering Conch Cushion',1,12170,[['Shimmering Conch Sand',1],['Sisal Plush Mat',1]]),
+  R2('loom',6,3,324,'Shimmering Conch Shawl',1,14820,[['Shimmering Conch Shards',2],['Dyed Cotton Fabric',1]]),
+  R2('loom',6,3,324,'Premium Shimmering Conch Shawl',1,17150,[['Shimmering Conch Shards',2],['Dyed Cotton Fabric',1]],{c:9}),
+);
 // Joy Points each Starfrost item earns (in-game item cards)
 const JOY = {'Frostpine Needles':1,'Baby Ginger':1,'Pine Needle Ginger Candy':20,'Pine Needle Ginger Tea':20,'Pine Needle Wreath':20,
   'Pine Needle Gingerbread House':12,'Cedarwood Incense':10,'Gingerbread Base':8,'Pine Needle Dye':8,'Ginger Dye':8,'Gingerbread Man Stocking':4,
   'Gingerbread Man':2,'Pine Needle Coaster':2,'Ginger Yellow Scarf':2};
-// Seen in game on 10 Dec 2026 but not planned yet: their facility levels open at RV 23 or later, and which RV each needs
-// isn't known. Starfruit: Woodland Lv 7, 6 a harvest and 197 Wood Blocks, 40 min, needs a Sunlamp, 493 each. Starfruit Jam:
-// Simmering Pot Lv 8, 243 work, 6 Starfruit + 1 Agave Syrup, 10,120. Shimmering Conch Shards: Tidewhisper Sandcastle Lv 7,
-// 2700 work, 2 a batch, Tempecho family, 1,504. Shimmering Conch Sand: Carousel Mill Lv 8, 81 work, 2 Shards, 4,000.
-// Shimmering Conch Powder: Phonolfactory Table Lv 8, 162 work, 1 Sand + 8 Aromathyst, 6,600. Shimmering Conch Cushion: Joy
-// Wheel Loom Lv 6, 243 work, 1 Sand + 1 Sisal Plush Mat, 12,170. Shimmering Conch Shawl: Loom Lv 6, 324 work, 2 Shards +
-// 1 dyed fabric, 14,820 (Premium 17,150, with a module upgrade).
 // Food: energy per item (every Aniimo at Home eats 10 a minute; an unfed one works at 20% speed). Game data via
 // Shinumino's planner (MIT), checked against Wikily; items from the 29 Oct update from AniimoGuide (game files), the
 // event ones also on in-game item cards (Baby Ginger: its 10 Dec card). Crops not listed (Lemon, Chestnut, woods...) can't be eaten.
-const FOOD_E = {"Baby Ginger":1360,"Premium Berry Chocolate Coconut Pudding":142560,"Berry Chocolate Coconut Pudding":126360,"Cranberry Chocolate":90420,"Strawberry Candy":65050,"Walnut Cake":50910,"Premium Jello":47440,"Rose Shortbread":46200,"Soy Sauce Fried Rice":45650,"Cherry Blossom Rice Ball":45650,"Caramel Nut Chips":45570,"Grape Candy":45570,"Apple Candy":45360,"Tanghulu":45280,"Soy Sauce Tofu":45280,"Sugar-Roasted Chestnuts":45280,"Moondew Radish Slices":45280,"Jello":42690,"Rich Grape Compote":42690,"Strawberry Cream Puff":42200,"Maple Candy Roasted Potatoes":39600,"Umbral Hot Pot":38810,"Steamed Vermicelli Roll":33940,"Apple Tart":30800,"Lavender Cookies":30240,"Ginseng Chestnut Cake":29700,"Maple Candy Star":28460,"Flower Bread":28080,"Bread":26740,"Premium Bread":26740,"Roasted Soybeans":26230,"Roasted Waxing Moon Pepper":26040,"Coconut Milk":24110,"Rice Drink":23760,"Creamy Potato Soup":23470,"Premium Potato Soup":23470,"Dried Bean Curd":15400,"Tofu":13110,"Dried Ginseng":13020,"Ginseng Powder":12730,"Dried Grapes":12500,"Refined Flour":12200,"Cocoa Powder":12060,"Dried Cranberries":12060,"Coconut Oil":10980,"Shredded Coconut":10000,"Wheatmeal":9370,"Dried Strawberries":9060,"Milled Rice":7870,"Dried Lemon Slices":6560,"Potato Chips":6370,"Candied Lanternfruit":86250,"Cranberry Soft Cake":52060,"Shredded Coconut Cake":52060,"Orange Flower Rice Drink":52060,"Magic Pumpkin Cake":30190,"Sorghum Porridge":29810,"Sea Salt Roasted Pumpkin":25920,"Sorghum Flour":14900,"Magic Pumpkin":1350,"Memory Lanternfruit":1350,"Energy Bites":1000,"Ginseng":3620,"Sugarcane":1800,"Cranberry":1450,"Moondew Radish":1350,"Waxing Moon Pepper":1350,"Grapes":1210,"Strawberry":950,"Soybean":680,"Captain Spud":600,"Rice":360,"Potato":220,"Wheat":140};
+const FOOD_E = {"Baby Ginger":1360,"Savory Crystal Jelly Salad":131060,"Cocoa Sorghum Cookies":116930,"Gingerbread Man":69450,"Honey Coffee Bread":62360,"Pine Needle Ginger Candy":61200,"Sweet-and-Savory Mashed Potatoes":46810,"Starfruit Bread":36380,"Gingerbread Base":30600,"Sorghum Flatbread":18200,"Dried Starfruit":15590,"Premium Berry Chocolate Coconut Pudding":142560,"Berry Chocolate Coconut Pudding":126360,"Cranberry Chocolate":90420,"Strawberry Candy":65050,"Walnut Cake":50910,"Premium Jello":47440,"Rose Shortbread":46200,"Soy Sauce Fried Rice":45650,"Cherry Blossom Rice Ball":45650,"Caramel Nut Chips":45570,"Grape Candy":45570,"Apple Candy":45360,"Tanghulu":45280,"Soy Sauce Tofu":45280,"Sugar-Roasted Chestnuts":45280,"Moondew Radish Slices":45280,"Jello":42690,"Rich Grape Compote":42690,"Strawberry Cream Puff":42200,"Maple Candy Roasted Potatoes":39600,"Umbral Hot Pot":38810,"Steamed Vermicelli Roll":33940,"Apple Tart":30800,"Lavender Cookies":30240,"Ginseng Chestnut Cake":29700,"Maple Candy Star":28460,"Flower Bread":28080,"Bread":26740,"Premium Bread":26740,"Roasted Soybeans":26230,"Roasted Waxing Moon Pepper":26040,"Coconut Milk":24110,"Rice Drink":23760,"Creamy Potato Soup":23470,"Premium Potato Soup":23470,"Dried Bean Curd":15400,"Tofu":13110,"Dried Ginseng":13020,"Ginseng Powder":12730,"Dried Grapes":12500,"Refined Flour":12200,"Cocoa Powder":12060,"Dried Cranberries":12060,"Coconut Oil":10980,"Shredded Coconut":10000,"Wheatmeal":9370,"Dried Strawberries":9060,"Milled Rice":7870,"Dried Lemon Slices":6560,"Potato Chips":6370,"Candied Lanternfruit":86250,"Cranberry Soft Cake":52060,"Shredded Coconut Cake":52060,"Orange Flower Rice Drink":52060,"Magic Pumpkin Cake":30190,"Sorghum Porridge":29810,"Sea Salt Roasted Pumpkin":25920,"Sorghum Flour":14900,"Magic Pumpkin":1350,"Memory Lanternfruit":1350,"Energy Bites":1000,"Ginseng":3620,"Sugarcane":1800,"Cranberry":1450,"Moondew Radish":1350,"Waxing Moon Pepper":1350,"Grapes":1210,"Strawberry":950,"Soybean":680,"Captain Spud":600,"Rice":360,"Potato":220,"Wheat":140};
 const EAT_PER_H = 600;
 // The planner's best Home Coin an hour at each RV level: everything that level allows, Lv 3 workers, no item list,
 // E-mode and food on, no event crops (worked out with a 20-second limit per level).
-const BEST_RV = {1:400,2:1133,3:3198,4:5724,5:11972,6:14672,7:25701,8:39303,9:47225,10:54856,11:78398,12:112105,13:132556,14:156738,15:185894,16:233200,17:308045,18:375236,19:420912,20:430124,21:657848,22:709453};
+const BEST_RV = {1:400,2:1133,3:3198,4:5724,5:11972,6:14672,7:25701,8:39303,9:47225,10:54856,11:78398,12:112354,13:133032,14:157191,15:186681,16:234008,17:308045,18:376874,19:422117,20:431762,21:662940,22:709616,23:754234,24:881018,25:892647};
 // Habitability an RV upgrade asks for (from RV 10). Besides it, reaching RV N (up to 20) needs every plot, Mine and Well
 // RV N-1 allows; RV 21 asks for a title and a quest instead, and RV 22 for 40 Farmland at Lv 8 and 4 Wells (see rvChecks).
 const HAB_NEED = {10:13000, 11:13500, 12:14000, 13:14500, 14:15000, 15:15500, 16:16000, 17:17000, 18:18000, 19:19000, 20:20000, 21:22000, 22:24000, 23:26000, 24:28000, 25:30000};
@@ -1121,7 +1144,7 @@ const RATE = {
 const CROP_ITEM = {wheat:'Wheat',qwheat:'Wheat',potato:'Potato',qpotato:'Potato',rice:'Rice',qrice:'Rice',soybean:'Soybean',cotton:'Cotton',
   rose:'Rose',lavender:'Lavender',strawberry:'Strawberry',qstraw:'Strawberry',sugarcane:'Sugarcane',ginseng:'Ginseng',grapes:'Grapes',
   pwheat:'Premium Wheat',agave:'Agave',cranberry:'Cranberry',moondew:'Moondew Radish',pepper:'Waxing Moon Pepper',willow:'Willow Wood',
-  ppotato:'Premium Potato',sorghum:'Sorghum',qagave:'Agave',mpumpkin:'Magic Pumpkin',lantern:'Memory Lanternfruit',ginger:'Baby Ginger',frostpine:'Frostpine Needles',
+  ppotato:'Premium Potato',sorghum:'Sorghum',qagave:'Agave',mpumpkin:'Magic Pumpkin',lantern:'Memory Lanternfruit',ginger:'Baby Ginger',frostpine:'Frostpine Needles',starfruit:'Starfruit',coffee:'Coffee Cherries',qcocoa:'Cocoa',
   bamboo:'Bamboo',qbamboo:'Bamboo',lemon:'Lemon',qlemon:'Lemon',cherry:'Cherry Blossom',apple:'Apple',maple:'Maple Syrup',qmaple:'Maple Syrup',
   palm:'Palm Bark',chestnut:'Chestnut',walnut:'Walnut',rubber:'Natural Rubber',coconut:'Coconut',qcoconut:'Coconut',cocoa:'Cocoa',orange:'Orange Flower'};
 const CROP_ITEMS = new Set(Object.values(CROP_ITEM));
@@ -1145,10 +1168,13 @@ const LEISURE_LINE = {
   // New with the 29 Oct update: AniimoTools' Starfall Hammock and Tidewhisper Sandcastle pages
   Coinwisp:  [['Coinwisp',1],['Pouchwisp',3],['Pouchwisp Prismana',4]],
   Sugarfish: [['Sugarfish',1],['Sugarslime',3],['Sugartini',3]],
+  // Season 2 (10 Dec 2026): AniimoGuide's workers page, from the game's data
+  Tempecho:  [['Tempecho',1],['Tempelody',3],['Tempestra',4]],
 };
 // Best form of the line within the chosen worker level: {name, lvl, line}
 function leisurePick(r, ctx){
-  const line = LEISURE_LINE[r.fam]; if (!line) return null;
+  const line = LEISURE_LINE[r.fam];
+  if (!line) return {name:`a ${r.fam}-line Aniimo with Leisure ${r.j}`, lvl:r.j, line:r.fam};   // forms not published yet (Puffby, for Honey)
   const cap = ctx.workerLvl===4 ? 4 : 3;
   const ok = line.filter(([,l])=>l<=cap), lvl = Math.max(...ok.map(([,l])=>l));
   return {name: ok.filter(([,l])=>l===lvl).map(([n])=>n).join(' or '), lvl, line: line.map(([n])=>n).join(', ')};
@@ -1301,13 +1327,17 @@ const CROPS = [
   {id:'cocoa',     name:'Cocoa',                    kind:'wood', lvl:6, eco:0, yield:6,  price:310, seed:122, base:40,   temp:2,  light:false, wood:122},
   {id:'orange',    name:'Orange Flower',            kind:'wood', lvl:6, eco:0, yield:8,  price:230, seed:122, base:40,   temp:0,  light:true,  wood:122},
   {id:'qcoconut',  name:'Quick Formula: Coconut',   kind:'wood', lvl:6, eco:8, yield:8,  price:220, seed:75,  base:40,   temp:2,  light:false, wood:122},
+  // Woodland Lv 7 (RV 23, Season 2): game data via AniimoGuide, Starfruit also on its in-game card
+  {id:'starfruit', name:'Starfruit',                kind:'wood', lvl:7, eco:0, yield:6,  price:493, seed:197, base:40,   temp:0,  light:true,  wood:197},
+  {id:'coffee',    name:'Coffee Cherries',          kind:'wood', lvl:7, eco:0, yield:10, price:296, seed:197, base:40,   temp:0,  light:false, wood:197},
+  {id:'qcocoa',    name:'Quick Formula: Cocoa',     kind:'wood', lvl:7, eco:10,yield:9,  price:310, seed:122, base:40,   temp:2,  light:false, wood:197},
 ];
 
 // RV level needed for each facility level (index = facility level)
 const FARM_RV = [0,1,2,5,7,9,12,16,21];
-const WOOD_RV = [0,2,4,7,11,14,18];
+const WOOD_RV = [0,2,4,7,11,14,18,23];
 // Ecological Module: highest level open at each RV. Levels 7 and 8 use the later of the RV levels sources give.
-const ECO_RV = [[3,1],[7,2],[8,3],[11,4],[12,5],[14,6],[17,7],[18,8],[21,9]];
+const ECO_RV = [[3,1],[7,2],[8,3],[11,4],[12,5],[14,6],[17,7],[18,8],[21,9],[23,10]];
 // Climate unit placement limits by RV level
 const UNIT_LIMITS = { heat:[[7,1],[12,2],[17,3]], cool:[[7,1],[13,2],[17,3]], lamp:[[9,1],[13,2],[19,3]] };
 
@@ -1317,8 +1347,8 @@ function ecoAt(rv){ return stepAt(ECO_RV, rv); }
 function maxLevel(table, rv){ let l=0; for(let i=1;i<table.length;i++) if(rv>=table[i]) l=i; return l; }
 // Most plots you can place: what the next RV upgrade asks you to place (Farmland 2 per level, Woodland 1 per level),
 // up to 40 and 20 from RV 19; RV 22 adds 2 Farmland and 1 Woodland
-function farmCap(rv){ return rv>=22 ? 42 : Math.min(40, 2*(rv+1)); }
-function woodCap(rv){ return rv<2 ? 0 : rv>=22 ? 21 : Math.min(20, rv+1); }
+function farmCap(rv){ return rv>=24 ? 44 : rv>=22 ? 42 : Math.min(40, 2*(rv+1)); }
+function woodCap(rv){ return rv<2 ? 0 : rv>=24 ? 22 : rv>=22 ? 21 : Math.min(20, rv+1); }
 
 // Exact packings: for each number of Woodland (index), the most Farmland that also fits.
 // "small" = Heat Furnace or Sunlamp (1x1); "cool" = Cooling Unit (2x2). Unit sits at tile (0,0).
@@ -1330,15 +1360,17 @@ const FRONTIER = {"small":[{"farm":[[-5,-1],[-5,3],[-4,-5],[-4,-3],[-4,1],[-3,3]
 // Farmland/Woodland plot) is built and upgraded on its own.
 const FAC_COST = {"Farmland":[10,60,700,6200,23500,107000,480000,2180000],"Woodland":[90,400,8200,49000,199000,910000],"Mine":[320,4200,31000,143000,340000,910000,2550000],"Nimbus Bed":[18100,81000,320000],"Dewy House":[4200,269000],"Starfall Hammock":[54000,546000],"Tidewhisper Sandcastle":[1500,9800,81000,486800,2280000],"Floral Windmill":[453000],"Well":[1100,20000,98000,240000,720000,1820000],"Carousel Mill":[170,1800,16000,81000,320000,910000,2180000],"Crafting Table":[320,1800,8200,31000,143000,340000,910000,1450000,3040000],"Jukebox Dryer":[540,1800,8200,36000,143000,300000,910000,2180000],"Claw Game Cooker":[540,1800,8200,31000,143000,480000,960000],"Joy Wheel Loom":[8200,16300,85000,360000,1090000],"Phonolfactory Table":[4200,12300,27000,149000,400000,720000,2850000],"Bouncy Brew Keg":[4200,14000,61000,270000,720000,2850000],"Simmering Pot":[1200,12300,16000,72000,230000,910000,2180000],"Blazing Stove":[5900,16300,61000,240000,680000,2850000],"Woodworking Bench":[4200,16300,75000,340000],"Chimney Kiln":[4200,16300,75000,340000],"Pickling Jar":[5900,16300,61000,240000,720000,1640000],"Aniipod Maker":[400,4200,24000],"Dance Pad Polisher":[170,2900,12000],"Crackle Power Pole":[3600],"Crackle Generator":[21000,45000,120000,340000,720000],"Heat Furnace":[8200],"Cooling Unit":[8200],"Sunlamp":[15700],"Hatchinator":[320]};
 // RV modules: [RV that opens the level, cost] for each level (game data via Shinumino's planner, build 3668494; levels from
-// the 29 Oct update from AniimoGuide's RV pages, game build 1.1.3846247)
-const MODULE_COST = {"Crafting Module":[[5,690],[7,1900],[10,4000],[12,8700],[17,22000],[18,28000],[19,30000],[22,48000]],"Ecological Module":[[3,180],[7,1900],[8,2300],[11,5500],[12,8700],[14,12000],[17,22000],[18,28000],[21,46000]],"Incubation Reaction Module":[[9,3600]],"Kitchen Module":[[2,0],[4,310],[8,2300],[10,4000],[13,9800],[16,20000],[19,30000]],"Plant Research Module":[[6,960],[9,3600],[12,8700],[15,14000]],"Power Module":[[12,8700],[14,12000],[16,20000],[18,28000],[20,30000]],"Resource Detector":[[5,310],[8,2300],[11,5600],[12,8800],[13,10000],[15,14000],[17,22000],[19,30000],[20,31000],[22,48000]],"Rest Module":[[1,0],[3,180],[5,1400]],"Signal Transmitter":[[6,0],[11,5500],[16,20000]]};
+// the 29 Oct and 10 Dec updates from AniimoGuide's RV pages, from the game's data). Power Module Lv 6 (RV 23) opens
+// Crackle Generator Lv 6, whose output isn't published yet: the planner keeps generators at Lv 5.
+const MODULE_COST = {"Crafting Module":[[5,690],[7,1900],[10,4000],[12,8700],[17,22000],[18,28000],[19,30000],[22,48000],[25,56000]],"Ecological Module":[[3,180],[7,1900],[8,2300],[11,5500],[12,8700],[14,12000],[17,22000],[18,28000],[21,46000],[23,52000]],"Incubation Reaction Module":[[9,3600]],"Kitchen Module":[[2,0],[4,310],[8,2300],[10,4000],[13,9800],[16,20000],[19,30000]],"Plant Research Module":[[6,960],[9,3600],[12,8700],[15,14000]],"Power Module":[[12,8700],[14,12000],[16,20000],[18,28000],[20,30000],[23,52000]],"Resource Detector":[[5,310],[8,2300],[11,5600],[12,8800],[13,10000],[15,14000],[17,22000],[19,30000],[20,31000],[22,48000],[23,52000],[24,55000],[25,56000]],"Rest Module":[[1,0],[3,180],[5,1400]],"Signal Transmitter":[[6,0],[11,5500],[16,20000]]};
 // Production Zone land plots: plot N opens at RV N (aniimo.gg/homeland/plots, quoting the game)
 const LAND_COST = {"2":2000,"3":4000,"4":6000,"5":14000,"6":19000,"7":38000,"8":46000,"9":72000,"10":80000,"11":110000,"12":170000,"13":200000,"14":240000,"15":270000,"16":390000};
 // What it costs, once RV n+1 is reached, to build and upgrade everything it adds, if everything RV n allows is built
 function unlockCosts(n){
   const to=n+1, items=[];
-  const up=(t,a,b)=>{ let s=0; for (let l=a+1;l<=b;l++) s+=t[l-1]||0; return s; };
+  const up=(t,a,b)=>{ let s=0; for (let l=a+1;l<=b;l++) s+=t[l-1]||0; return s; }, unknown=[];
   const step=(label,name,c0,l0,c1,l1)=>{ const t=FAC_COST[name]; if (!t) return;
+    if (((l1>l0 && c0>0) || c1>c0) && l1>1 && t[l1-1]===undefined) unknown.push(`${name} Lv ${l1}`);
     const coin=c0*up(t,Math.max(1,l0),l1) + Math.max(0,c1-c0)*(t[0]+up(t,1,l1)); if (!(coin>0)) return;
     const what=[c1>c0?`${c1-c0} new`:'', l1>l0&&c0>0?`${c0>1?'all '+c0+' ':''}to Lv ${l1}`:(c1>c0&&l1>1?`at Lv ${l1}`:'')].filter(Boolean).join(', ');
     items.push({label, what, coin}); };
@@ -1350,7 +1382,7 @@ function unlockCosts(n){
   for (const [name,lv] of Object.entries(MODULE_COST)) lv.forEach(([rv,coin],i)=>{ if (rv===to && coin>0) items.push({label:name, what:`Lv ${i+1}`, coin}); });
   if (LAND_COST[to]) items.push({label:`Land plot ${to}`, what:'buy', coin:LAND_COST[to]});
   items.sort((a,b)=>b.coin-a.coin);
-  return {total:items.reduce((t,x)=>t+x.coin,0), items};
+  return {total:items.reduce((t,x)=>t+x.coin,0), items, unknown};
 }
 
 // Coin an hour a climate unit must add to be worth its worker (see plan)
@@ -1405,7 +1437,7 @@ function zonesFor(crop){
 // Jobs each crop needs besides watering (E Earth reclaims, G Grass sows, D Dark reaps; crops without D are collected by Grass)
 const JOBS = {wheat:'GD',potato:'EGD',qwheat:'GD',rice:'EGD',soybean:'EG',cotton:'EG',rose:'EG',qpotato:'EGD',lavender:'EGD',
   strawberry:'EG',sugarcane:'EGD',ginseng:'EGD',grapes:'EG',pwheat:'EGD',qrice:'EGD',agave:'EG',cranberry:'EG',qstraw:'EG',
-  moondew:'GD',pepper:'GD',ppotato:'EGD',sorghum:'EGD',qagave:'EG',mpumpkin:'EG',lantern:'EG',ginger:'EG',frostpine:'EG',willow:'EGD',bamboo:'EGD',lemon:'EG',cherry:'EGD',apple:'EGD',maple:'EGD',qbamboo:'EGD',
+  moondew:'GD',pepper:'GD',ppotato:'EGD',sorghum:'EGD',qagave:'EG',mpumpkin:'EG',lantern:'EG',ginger:'EGD',frostpine:'EG',starfruit:'EG',coffee:'EG',qcocoa:'EGD',willow:'EGD',bamboo:'EGD',lemon:'EG',cherry:'EGD',apple:'EGD',maple:'EGD',qbamboo:'EGD',
   palm:'EG',chestnut:'EG',walnut:'EG',qlemon:'EG',rubber:'EGD',coconut:'EG',qmaple:'EGD',cocoa:'EG',orange:'EG',qcoconut:'EG'};
 for (const c of CROPS) c.jobs = JOBS[c.id];
 
@@ -1429,16 +1461,14 @@ const RV_COST = {
 };
 const plMat=(n,x)=>n===1||!/(Block|Component|Brick|Plate|Frame)$/.test(x)?x:x+'s';
 const AN_CAP = [0,0,8,11,14,17,20,22,24,26,28,30,32,34,36,38,40,42,43,44,45,46,47,48,49,50];
-// Highest RV level the planner has costs for (RV 21 and 22 arrived with the 29 Oct 2026 update; RV 23-25 came on
-// 10 Dec 2026, but what they cost and open isn't published yet)
-const MAX_RV = 22;
-// What RV 23-25 ask for besides Habitability and the materials (10 Dec 2026, in-game RV screen): [label, have, need]. They
-// open 48, 49 and 50 Aniimo and take 15, 16 and 17 hours to build. You can't pick RV 23-25 as your level yet: which RV
-// opens each new facility level isn't known.
-const RV_ASK = {23:()=>[['Farmland plots', int('farmPlots'), 42], ['Woodland plots', int('woodPlots'), 21]],
-  24:()=>[['Woodland plots at Lv 7', int('woodLvl')>=7 ? int('woodPlots') : 0, 21], ['Floral Windmills', 0, 2]],
-  25:()=>[['Farmland plots', int('farmPlots'), 44], ['Woodland plots', int('woodPlots'), 22]]};
-const RV_NEXT_NOTE = `RV ${MAX_RV} is the highest level the planner has`;
+// Highest RV level (RV 21 and 22 arrived with the 29 Oct 2026 update, RV 23-25 with Season 2 on 10 Dec 2026)
+const MAX_RV = 25;
+// What RV 23-25 ask for besides Habitability and the materials (in-game RV screen, 10 Dec 2026): [label, have, need, how].
+// They open 48, 49 and 50 Aniimo and take 15, 16 and 17 hours to build. c: Floral Windmills the plan places.
+const RV_ASK = {23:c=>[['Farmland plots', int('farmPlots'), 42], ['Woodland plots', int('woodPlots'), 21]],
+  24:c=>[['Woodland plots at Lv 7', int('woodLvl')>=7 ? int('woodPlots') : 0, 21, int('woodLvl')>=7 ? '' : 'yours are Lv '+int('woodLvl')], ['Floral Windmills', c.windmills, 2, 'the plan places']],
+  25:c=>[['Farmland plots', int('farmPlots'), 44], ['Woodland plots', int('woodPlots'), 22]]};
+const RV_NEXT_NOTE = `RV ${MAX_RV} is the top level`;
 
 // Coin (Co-op sales minus seeds) and Wood Blocks per plot per hour
 const coinOf = (c,pv) => pv.rate*(c.yield*c.price - c.seed);
@@ -2037,7 +2067,7 @@ const SETTING = {scorch:'Scorching',warm:'Warm',cool:'Cool',freeze:'Freeze',lamp
 const WORKER = {scorch:'Fire',warm:'Fire',cool:'Ice',freeze:'Ice Lv 2',lamp:'Light'};
 const UNITNAME = {heat:'Heat Furnace',cool:'Cooling Unit',lamp:'Sunlamp'};
 // RV level that opens each module level (index = module level)
-const MODULE_RV = {kitchen:[0,2,4,8,10,13,16,19], crafting:[0,5,7,10,12,17,18,19,22], detector:[0,5,8,11,12,13,15,17,19,20,22]};
+const MODULE_RV = {kitchen:[0,2,4,8,10,13,16,19], crafting:[0,5,7,10,12,17,18,19,22,25], detector:[0,5,8,11,12,13,15,17,19,20,22,23,24,25]};
 const moduleAt = (k,rv) => { let l=0; MODULE_RV[k].forEach((r,i)=>{ if(i&&rv>=r) l=i; }); return l; };
 const ORE_TIER = {'Mineral Sand':1,'Coarse-Sifted Ore':8,'Sintered Ore Brick':64,'Refined Ore':512,'Microcrystalline Ore Plate':2048,'Ceramoclast Component':8192};
 const FRONTIER_CLEAN = {"small": [{"w": 0, "f": 24, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-4, 4], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2], [4, 4]], "wood": []}, {"w": 1, "f": 23, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-4, 4], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[4, 4]]}, {"w": 2, "f": 22, "farm": [[-4, -4], [-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, 4], [4, 4]]}, {"w": 3, "f": 21, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, 4]]}, {"w": 4, "f": 20, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, -2], [4, 0], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, -6], [4, 4]]}, {"w": 5, "f": 18, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [0, 4], [2, -4], [2, -2], [2, 0], [2, 2], [2, 4], [4, 2]], "wood": [[-6, -6], [-6, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 6, "f": 16, "farm": [[-4, -2], [-4, 0], [-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [2, -4], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, 4], [0, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 7, "f": 14, "farm": [[-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -4], [0, -2], [0, 2], [2, -4], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, -2], [-6, 4], [0, 4], [4, -6], [4, -2], [4, 4]]}, {"w": 8, "f": 12, "farm": [[-4, 2], [-2, -4], [-2, -2], [-2, 0], [-2, 2], [-2, 4], [0, -2], [0, 2], [2, -2], [2, 0], [2, 2], [4, 2]], "wood": [[-6, -6], [-6, -2], [-6, 4], [0, -6], [0, 4], [4, -6], [4, -2], [4, 4]]}], "cool": [{"w": 0, "f": 32, "farm": [[-5, -5], [-5, -3], [-5, -1], [-5, 1], [-5, 3], [-5, 5], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": []}, {"w": 1, "f": 31, "farm": [[-5, -5], [-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": [[-7, 5]]}, {"w": 2, "f": 30, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3], [5, 5]], "wood": [[-7, -7], [-7, 5]]}, {"w": 3, "f": 29, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -5], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [5, 5]]}, {"w": 4, "f": 28, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [1, 5], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [5, -7], [5, 5]]}, {"w": 5, "f": 26, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1], [5, 1], [5, 3]], "wood": [[-7, -7], [-7, 5], [1, 5], [5, -7], [5, 5]]}, {"w": 6, "f": 24, "farm": [[-5, -3], [-5, -1], [-5, 1], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [-1, 5], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, 5], [1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 7, "f": 22, "farm": [[-5, -3], [-5, -1], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-3, 5], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [3, 5], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, 1], [-7, 5], [-1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 8, "f": 20, "farm": [[-5, -3], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3], [5, -3], [5, -1]], "wood": [[-7, -7], [-7, -1], [-7, 5], [-3, 5], [1, 5], [5, -7], [5, 1], [5, 5]]}, {"w": 9, "f": 18, "farm": [[-5, -3], [-5, -1], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -5], [-1, -3], [-1, 3], [1, -5], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, 1], [-7, 5], [-3, 5], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 10, "f": 16, "farm": [[-5, -3], [-5, 3], [-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -1], [-7, 5], [-3, 5], [-1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 11, "f": 14, "farm": [[-3, -5], [-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -5], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -3], [-7, 1], [-7, 5], [-3, 5], [-1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}, {"w": 12, "f": 12, "farm": [[-3, -3], [-3, -1], [-3, 1], [-3, 3], [-1, -3], [-1, 3], [1, -3], [1, 3], [3, -3], [3, -1], [3, 1], [3, 3]], "wood": [[-7, -7], [-7, -3], [-7, 1], [-7, 5], [-3, -7], [-3, 5], [1, -7], [1, 5], [5, -7], [5, -3], [5, 1], [5, 5]]}]};
@@ -2099,15 +2129,17 @@ function buildSelects(){
   fillSelect('rv', range(1,MAX_RV));
   for (const [id,cap] of [['farmPlots',farmCap(rv)],['woodPlots',woodCap(rv)]]){ const was=$(id).value; fillSelect(id, range(0,cap));
     if (was!=='' && parseInt(was)>cap) $(id).value=String(cap); }
-  fillSelect('farmLvl', range(1,8), l=>'Lv '+l+(rv<FARM_RV[l]?' · RV '+FARM_RV[l]:''));
-  fillSelect('woodLvl', range(0,6), l=>l===0?'None':'Lv '+l+(rv<WOOD_RV[l]?' · RV '+WOOD_RV[l]:''));
-  fillSelect('eco', range(0,9), l=>l===0?'None':'Lv '+l);
+  // the highest of each comes from the data, so new levels show up with it
+  const placeMax = k => placeAt(k, MAX_RV);
+  fillSelect('farmLvl', range(1,FARM_RV.length-1), l=>'Lv '+l+(rv<FARM_RV[l]?' · RV '+FARM_RV[l]:''));
+  fillSelect('woodLvl', range(0,WOOD_RV.length-1), l=>l===0?'None':'Lv '+l+(rv<WOOD_RV[l]?' · RV '+WOOD_RV[l]:''));
+  fillSelect('eco', range(0,ECO_RV.length), l=>l===0?'None':'Lv '+l);
   for (const k of ['heat','cool','lamp']) fillSelect(k, range(0,3));
   fillSelect('power', range(0,5), l=>l===0?'None':'Lv '+l+' · '+fmt(GEN.w[l])+' W'+(rv<GEN.rv[l]?' · RV '+GEN.rv[l]:'')); fillSelect('gens', range(0,3));
-  fillSelect('mines', range(0,10)); fillSelect('kilns', range(0,4)); fillSelect('benches', range(0,4));
+  fillSelect('mines', range(0,placeMax('mine'))); fillSelect('kilns', range(0,placeMax('kiln'))); fillSelect('benches', range(0,placeMax('bench')));
   fillSelect('session', [1,2,4,6,8,12,24,48,72], h=>h+' h');
   
-  for (const [k,n] of [['kitchen',7],['crafting',8],['detector',10]]) fillSelect(k, range(0,n), l=>l?'Lv '+l+(rv<MODULE_RV[k][l]?' · RV '+MODULE_RV[k][l]:''):'None');
+  for (const k of ['kitchen','crafting','detector']) fillSelect(k, range(0,MODULE_RV[k].length-1), l=>l?'Lv '+l+(rv<MODULE_RV[k][l]?' · RV '+MODULE_RV[k][l]:''):'None');
 }
 const DEFAULTS = {session:'8', rv:'12'};
 function readForm(){ const o={}; for (const k of FORM_IDS){ const el=$(k); o[k]= el.type==='checkbox'?el.checked:el.value; } return o; }
@@ -2450,7 +2482,8 @@ function renderGoalInputs(){
 function rvChecks(next, best, chain, extras){
   const rv=next-1, P=best.power||{};
   const wells=((chain.machines.find(m=>m.key==='well')||{}).need||0)+extras.filter(e=>e.key==='well').length+(P.eExtras||[]).filter(e=>e.key==='well').reduce((t,e)=>t+e.count,0)+((best.autoMach||{}).well||0)+((P.eMachK||{}).well||0);
-  const rows = RV_ASK[next] ? RV_ASK[next]() : next===21 ? []
+  const windmills=extras.filter(e=>e.key==='windmill').length+((best.autoMach||{}).windmill||0);
+  const rows = RV_ASK[next] ? RV_ASK[next]({windmills}) : next===21 ? []
     : next===22 ? [['Farmland plots at Lv 8', int('farmLvl')>=8 ? int('farmPlots') : 0, 40, int('farmLvl')>=8 ? '' : 'yours are Lv '+int('farmLvl')], ['Wells', wells, 4, 'the plan places']]
     : [['Farmland plots', int('farmPlots'), farmCap(rv)], ['Woodland plots', int('woodPlots'), woodCap(rv)], ['Mines', int('mines'), placeAt('mine',rv)], ['Wells', wells, placeAt('well',rv), 'the plan places']];
   if (HAB_NEED[next]) rows.push(['Habitability', num('haveHab',0,1e9), HAB_NEED[next], 'you have']);
@@ -2534,11 +2567,11 @@ function renderTodo(){
 function unlockHtml(gs){ const u=gs.rv.unlock; if (!u || !u.total) return '';
   return `<details class="unlock"><summary>${fmt(u.total)} Home Coin to build and upgrade what RV ${gs.rv.next} unlocks</summary>
     <ul class="checks">${u.items.map(x=>`<li><span>${esc(x.label)} <small>${esc(x.what)}</small></span><span>${fmt(x.coin)}</span></li>`).join('')}</ul>
-    <p class="note">As if everything RV ${gs.rv.next-1} allows is already built and upgraded. Untick "Also save for…" under Goal to leave this out.</p></details>`; }
+    <p class="note">As if everything RV ${gs.rv.next-1} allows is already built and upgraded.${u.unknown&&u.unknown.length?` Not counted yet, as their upgrade costs aren't published: ${u.unknown.join(', ')}.`:''} Untick "Also save for…" under Goal to leave this out.</p></details>`; }
 // Ahead of the next RV: when Home Coin is covered before the materials are, the coin earned in between doesn't bring the
 // upgrade any closer, so goods the next RV's new recipes pay more for can be kept instead of sold
 function aheadHtml(gs, best, tCoin, total){
-  const spareH=total-(tCoin||0), next=gs.rv.next; if (!(spareH>1) || !isFinite(total) || next>MAX_RV) return '';   // RV 23's new recipes aren't known yet
+  const spareH=total-(tCoin||0), next=gs.rv.next; if (!(spareH>1) || !isFinite(total) || next>MAX_RV) return '';
   const budget=best.coinRate*spareH;
   const priceNow={}; for (const c of CROPS) priceNow[CROP_ITEM[c.id]||c.name]=c.price; for (const r of PROC) if (r.p>0) priceNow[r.n]=Math.max(priceNow[r.n]||0, r.p);
   const later={};   // item -> best value per unit in a recipe that opens at the next RV
@@ -3955,7 +3988,7 @@ function fieldSvg(zone, un, colorOf, style){
 }
 
 // ---------- Free extras: Wells and leisure spots ----------
-function famText(r, ctx){ const p=leisurePick(r, ctx); if (!p) return 'Needs '+r.fam;
+function famText(r, ctx){ const p=leisurePick(r, ctx); if (!p || !LEISURE_LINE[r.fam]) return 'Needs '+(p?p.name:r.fam);
   return `Best: <b>${p.name}</b> (Lv ${p.lvl})`; }
 const EXTRA_KEYS=['well','sand','dewy','nimbus','hammock','windmill'];
 function extraOptions(ctx, chain){
@@ -4666,10 +4699,10 @@ function renderEvent(){
     <p class="note">Ends in <b>${d}d ${h}h</b> (20 Jan, 23:59 UTC; 21 Jan in Asia-Pacific). Opens at RV 10 after the Home quest “Act Seven: Festivals of Astra”.</p>
     <h3>New crops</h3>
     <p>Frostpine and Baby Ginger, with the mutated Starfrost Tree and Candied Ginger. Collecting their Special Forms fills out your Home Index.</p>
-    <p class="note">Baby Ginger (98 each, 8 a harvest) grows on Farmland in a Heat Furnace’s range set to Warm. Frostpine is a Woodland tree that gives Frostpine Needles (82 each, 8 a harvest) and needs a Sunlamp. Both take 40 minutes, and each crop earns a Joy Point.</p>
+    <p class="note">Baby Ginger (98 each, 8 a harvest) grows on Farmland in a Heat Furnace’s range set to Warm. Frostpine is a Woodland tree that gives Frostpine Needles (82 each, 8 a harvest) and needs a Sunlamp. Both take 40 minutes, each crop earns a Joy Point, and their seeds cost 4 Frostbell Fruit each once you have their Formula Notes.</p>
     <h3>What they make</h3>
     <table class="evrec"><thead><tr><th>Item</th><th>Sells for</th><th>Joy</th></tr></thead><tbody>${PROC.filter(r=>r.u.ev==='sf').sort((a,b)=>(JOY[b.n]||0)-(JOY[a.n]||0) || b.p-a.p).map(r=>`<tr><td>${r.n}<small>${MACH[r.m].name}: ${r.i.map(([n,q])=>`${q} ${n}`).join(', ')}</small></td><td>${fmt(r.p)}</td><td>+${JOY[r.n]||0}</td></tr>`).join('')}</tbody></table>
-    <p class="note">The planner only makes these when you add them under Food &amp; goods you want in Advanced, as it did for Wonder Night’s.</p>
+    <p class="note">Each recipe needs its Formula Note, so the planner only makes these when you add them under Food &amp; goods you want in Advanced.</p>
     <h3>The season</h3>
     <ul class="evtips"><li><b>Starwish Vote:</b> vote on the Starfrost Tree’s style.</li>
       <li><b>Starfrost Trimming:</b> get the tree ready and decorate it with your Park neighbours.</li>
@@ -4878,7 +4911,7 @@ function renderSimpleSetup(){
       ${ev?`<div class="ss-q"><div class="ss-qh"><span class="num">${++q}</span><span>Grow event crops?</span><span class="note">${SEASON_NAME[SEASON_KEY].replace(/^Magical /,'')}, until ${ends}</span></div>
         <div class="seg ss-yn" role="group" aria-label="Grow event crops"><button type="button" data-ev="0">No</button><button type="button" data-ev="1">Yes</button></div>
         <div id="sEvBox" class="ss-q"><div class="ss-ev">${EV_CROPS().map(c=>`<div class="ss-evr"><label for="sEv-${c.id}">${evName(c)}</label><div class="ss-step"><button type="button" data-evstep="${c.id}" data-d="-1" aria-label="Fewer ${evName(c)} plots">−</button><input id="sEv-${c.id}" type="text" inputmode="numeric" maxlength="2" data-evn="${c.id}" aria-describedby="sEvCap"><button type="button" data-evstep="${c.id}" data-d="1" aria-label="More ${evName(c)} plots">+</button></div></div>`).join('')}</div>
-        <p class="note" style="margin:0" id="sEvNote">How many plots of each. ${EV_CROPS().map(c=>`${evName(c)}${c.kind==='wood'?' is a Woodland tree and':''} needs ${evNeeds(c)}`).join('; ')}. Their seeds come from the season, so they count as free. <span id="sEvCap"></span></p></div></div>`:''}
+        <p class="note" style="margin:0" id="sEvNote">How many plots of each. ${EV_CROPS().map(c=>`${evName(c)}${c.kind==='wood'?' is a Woodland tree and':''} needs ${evNeeds(c)}`).join('; ')}. Their seeds cost Frostbell Fruit, not coin, so they count as free. <span id="sEvCap"></span></p></div></div>`:''}
       <p class="ss-foot">Your plan updates as soon as you change these. Need your own crops or items, or to match what you've actually built? <button type="button" class="linkbtn" data-goadv>Switch to Advanced</button></p>`;
     const toRv=v=>{ v=Math.max(1,Math.min(MAX_RV,v)); if (v===int('rv')) return; $('rv').value=String(v); $('rv').dispatchEvent(new Event('change',{bubbles:true})); };
     $('sRv').onchange=e=>toRv(+e.target.value); $('sRvDown').onclick=()=>toRv(int('rv')-1); $('sRvUp').onclick=()=>toRv(int('rv')+1);
