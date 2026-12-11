@@ -320,12 +320,17 @@ tr.grp td{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spa
 .legend svg.sw{width:10px;height:10px;max-height:none;border-radius:0;flex:none;vertical-align:-1px;cursor:auto}
 .pill{display:inline-block;font-size:.68rem;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:4px;vertical-align:1px;white-space:nowrap}
 .pill.leaf{background:var(--leaf-soft);border-color:transparent;color:var(--ink)}
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;grid-auto-flow:row dense;container-type:inline-size}
 .ucard{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;display:grid;gap:6px;align-content:start;background:var(--panel)}
 .ucard .zones{display:flex;flex-wrap:wrap;gap:4px}
 .ucard .top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .ucard svg{width:100%;height:auto;max-width:300px;justify-self:center}
-.ucard.wide{grid-column:1/-1}
+/* Units together: a card two columns wide (three for 3+ units) where there's room, the cards after it filling in beside
+   it, and its drawing at the scale their own cards would use. A single card draws min(its width, 300px) across; this
+   one is --f times as wide (blockSvg), the single card's width worked out from this card's (padding 10 + border 1). */
+.ucard.wide > svg{max-width:none;width:min(100%, calc(var(--f,1) * min(100%, 300px)))}
+@container (min-width:512px){ .ucard.wide{grid-column:span 2} .ucard.wide > svg{width:min(100%, calc(var(--f,1) * min(50% - 17px, 300px)))} }
+@container (min-width:774px){ .ucard.wide.w3{grid-column:span 3} .ucard.wide.w3 > svg{width:min(100%, calc(var(--f,1) * min(33.333% - 22.667px, 300px)))} }
 .ucard.pgrid{grid-column:1/-1}
 .ucard.pgrid > svg{max-width:820px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
@@ -786,7 +791,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 8:10am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 8:58am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="progcard" id="prog" hidden role="status" aria-live="polite">
@@ -3837,9 +3842,9 @@ function renderLayout0(){
   for (const u of unitBlocks(real)){
     const t={}; for (const p of [...u.wood,...u.farm]){ t[p.crop.id]=t[p.crop.id]||{p,n:0}; t[p.crop.id].n++; }
     const k=u.us ? u.us.length : 1, first=cnt[u.zone.unit]+1; cnt[u.zone.unit]+=k; lastOf[u.zone.unit]=cards.length;
-    const G=k>1 ? geomOf(u, style) : null, gap=G ? coreGaps(G) : '';
+    const G=k>1 ? geomOf(u, style) : null, gap=G ? coreGaps(G) : '', side=k>1 ? Math.max(...u.us.map(m=>{ const b=fieldBox(m.zone, m, style); return b.maxX-b.minX; })) : 0;
     const title=k>1 ? `${UNITNAME[u.zone.unit]}s ${k>2 ? first+'–'+(first+k-1) : first+' and '+(first+1)}` : `${UNITNAME[u.zone.unit]} ${first}`;
-    cards.push(`<div class="ucard${k>1?' wide':''}"${k>1?' data-group="1"':''}><div class="top"><b><span class="dot" style="background:var(--unit-${u.zone.unit})"></span>${title}</b><span><span class="pill">${SETTING[u.zone.key]}</span>${jobChip(WORKER[u.zone.key].replace(' Lv 2',''), WORKER[u.zone.key].includes('Lv 2')?' Lv 2':'')}</span></div>${k>1 ? blockSvg(u, G, colorOf) : fieldSvg(u.zone,u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}${(u.guests||[]).length?`<span>${hostsText(u.guests)}${Object.keys(t).length?'':(u.guests.length>1?', which work faster inside '+(k>1?'these ranges':'this range'):', which works faster inside this range')}</span>`:''}${gap?`<span class="note">${gap}</span>`:''}</div></div>`);
+    cards.push(`<div class="ucard${k>1?' wide'+(k>2?' w3':''):''}"${k>1?' data-group="1"':''}><div class="top"><b><span class="dot" style="background:var(--unit-${u.zone.unit})"></span>${title}</b><span><span class="pill">${SETTING[u.zone.key]}</span>${jobChip(WORKER[u.zone.key].replace(' Lv 2',''), WORKER[u.zone.key].includes('Lv 2')?' Lv 2':'')}</span></div>${k>1 ? blockSvg(u, G, colorOf, side) : fieldSvg(u.zone,u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}${(u.guests||[]).length?`<span>${hostsText(u.guests)}${Object.keys(t).length?'':(u.guests.length>1?', which work faster inside '+(k>1?'these ranges':'this range'):', which works faster inside this range')}</span>`:''}${gap?`<span class="note">${gap}</span>`:''}</div></div>`);
   }
   const open=lastPlan.openPlots||[];
   if (open.length){
@@ -4246,15 +4251,18 @@ function unitPoints0(geo, w, f, style, host){
 }
 const ring = (p, s, c) => Math.max(Math.abs(p[0]+s/2-c), Math.abs(p[1]+s/2-c));
 const byNear = (pts, s, c) => pts.slice().sort((a,b)=>ring(a,s,c)-ring(b,s,c) || a[1]-b[1] || a[0]-b[0]);
+// The square a unit's own drawing covers, in tiles: its range, plots and hosted buildings
+function fieldBox(zone, un, style){
+  const g=UNIT[zone.geo], L=unitPoints(zone.geo, un.w, un.farm.length, style, un.host);
+  let minX=Math.min(g.lo,0), maxX=Math.max(g.hi,g.size);
+  for (const [x,y] of L.farm){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+2,y+2); }
+  for (const [x,y] of L.wood){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+4,y+4); }
+  for (const [x,y] of (L.guests||[])){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+5,y+5); }
+  return {L, minX:Math.floor(minX), maxX:Math.ceil(maxX)};
+}
 function fieldSvg(zone, un, colorOf, style){
   const g=UNIT[zone.geo], T=12, P=6, c=g.size/2;
-  let L=unitPoints(zone.geo, un.w, un.farm.length, style, un.host);
-  const farmPts=L.farm, woodPts=L.wood;
-  let minX=Math.min(g.lo,0), maxX=Math.max(g.hi,g.size);
-  for (const [x,y] of farmPts){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+2,y+2); }
-  for (const [x,y] of woodPts){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+4,y+4); }
-  for (const [x,y] of (L.guests||[])){ minX=Math.min(minX,x,y); maxX=Math.max(maxX,x+5,y+5); }
-  minX=Math.floor(minX); maxX=Math.ceil(maxX);
+  const {L, minX, maxX}=fieldBox(zone, un, style), farmPts=L.farm, woodPts=L.wood;
   const W=(maxX-minX)*T, X=v=>P+(v-minX)*T;
   const uc=`var(--unit-${zone.unit})`, ac=`var(--area-${zone.unit})`;
   let s=`<svg viewBox="0 0 ${W+2*P} ${W+2*P}" role="img" aria-label="Plot layout around ${zone.label}">`;
@@ -4286,14 +4294,16 @@ function hostsText(guests){ const by=new Map(); for (const g of guests) by.set(g
 function coreGaps(G){ const xs=G.cores.map(q=>q.x).sort((a,b)=>a-b), ys=new Set(G.cores.map(q=>q.y)), d=new Set(xs.slice(1).map((x,i)=>x-xs[i]));
   if (ys.size!==1 || d.size!==1) return ''; const v=[...d][0];
   return `Put them ${v} tiles apart${v%2 ? '' : ` (${v/2} plots)`}, centre to centre: their ranges meet but don't overlap.`; }
-// Units on one setting together, drawn as one block (as on the map): plots, hosted buildings, every range and unit
-function blockSvg(B, G, colorOf){
+// Units on one setting together, drawn as one block (as on the map): plots, hosted buildings, every range and unit.
+// side: the tiles across the biggest of their own drawings (fieldBox). --f, how many of those this one is wide, lets the
+// card draw it at the scale their own cards would (see .ucard.wide in the styles).
+function blockSvg(B, G, colorOf, side){
   const T=12, P=6, z=B.zone, pieces=[...G.cores, ...G.plots, ...(G.guests||[])].map(q=>({x:q.x,y:q.y,w:q.s,h:q.s}));
   let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
   for (const r of [...pieces, ...G.ranges]){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
   x0=Math.floor(x0); y0=Math.floor(y0); x1=Math.ceil(x1); y1=Math.ceil(y1);
   const W=(x1-x0)*T, H=(y1-y0)*T, X=v=>P+(v-x0)*T, Y=v=>P+(v-y0)*T, uc=`var(--unit-${z.unit})`, ac=`var(--area-${z.unit})`;
-  let s=`<svg viewBox="0 0 ${W+2*P} ${H+2*P}" role="img" aria-label="Plot layout around ${B.us.length} ${UNITNAME[z.unit]}s on ${SETTING[z.key]||'one setting'}" style="max-width:${Math.min(640, Math.round((W+2*P)*1.05))}px">`;
+  let s=`<svg viewBox="0 0 ${W+2*P} ${H+2*P}" role="img" aria-label="Plot layout around ${B.us.length} ${UNITNAME[z.unit]}s on ${SETTING[z.key]||'one setting'}" style="--f:${((W+2*P)/(side*T+2*P)).toFixed(3)}">`;
   const p0=G.plots[0]||(G.guests||[])[0], ph=p0 ? ((p0.x%1)+1)%1 : 0, pv=p0 ? ((p0.y%1)+1)%1 : 0;
   for (let i=0;i<=x1-x0;i++){ const v=x0+i+ph; if (v>x1+1e-9) break; s+=`<line x1="${X(v)}" y1="${P}" x2="${X(v)}" y2="${P+H}" stroke="var(--line)" stroke-width="0.5"/>`; }
   for (let i=0;i<=y1-y0;i++){ const v=y0+i+pv; if (v>y1+1e-9) break; s+=`<line x1="${P}" y1="${Y(v)}" x2="${P+W}" y2="${Y(v)}" stroke="var(--line)" stroke-width="0.5"/>`; }
