@@ -325,6 +325,7 @@ tr.grp td{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spa
 .ucard .zones{display:flex;flex-wrap:wrap;gap:4px}
 .ucard .top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .ucard svg{width:100%;height:auto;max-width:300px;justify-self:center}
+.ucard.wide{grid-column:1/-1}
 .ucard.pgrid{grid-column:1/-1}
 .ucard.pgrid > svg{max-width:820px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
@@ -762,7 +763,7 @@ body:not(.setup-open) .scrim{display:none}
           <button type="button" id="addProd">+ Add item</button>
         </header>
         <div class="rows" id="prodRows"></div>
-        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label></div>
+        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label><label class="inline"><input type="checkbox" id="preferNewIn">Prefer newer recipes <i class="tip" tabindex="0" data-tip="Orders mostly ask for what your newest recipes make. With this on, the products the plan picks lean toward each machine's newest recipes, even when an older one pays a little more (up to 30%). The time to your next RV stays the same; the coin shown is what the plan really makes.">?</i></label></div>
         <details class="adv">
           <summary>RV modules for special recipes <i class="tip" tabindex="0" data-tip="Premium, Advanced and Quick recipes unlock with these RV modules. Max for RV sets them to the highest your RV allows; lower them if you haven't upgraded yet.">?</i></summary>
           <div class="in"><div class="grid">
@@ -785,7 +786,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 6:46am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 8:10am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="progcard" id="prog" hidden role="status" aria-live="polite">
@@ -1560,7 +1561,7 @@ function plan(requests, fillers, o, lp){
     const rk=new Set();
     for (const [k,m] of Object.entries(val)) Object.entries(m).filter(([rid])=>!own(k).has(rid)).sort((x,y)=>y[1]-x[1]).slice(0,slots(k)+SHORTLIST.extra).forEach(([rid])=>rk.add(rid));
     // ...and the best few per machine kind by coin per machine-hour
-    const byK={}; for (const a of o.auto){ const h=Object.values(a.mh).reduce((t,x)=>t+x,0); for (const k of Object.keys(a.mh)) (byK[k]||(byK[k]=[])).push({a, v:a.profit/Math.max(h,1e-9)}); }
+    const byK={}; for (const a of o.auto){ const h=Object.values(a.mh).reduce((t,x)=>t+x,0); for (const k of Object.keys(a.mh)) (byK[k]||(byK[k]=[])).push({a, v:a.profit*(1+(a.nb||0))/Math.max(h,1e-9)}); }
     const keep=new Set(); for (const L of Object.values(byK)) L.sort((x,y)=>y.v-x.v).slice(0,SHORTLIST.top).forEach(x=>keep.add(x.a.n));
     for (const a of o.auto) if (a.steps.every(st=>rk.has(st.r.id) || own(st.r.m).has(st.r.id))) keep.add(a.n);
     o = {...o, shortlisted:true, auto:o.auto.filter(a=>keep.has(a.n))};
@@ -1626,7 +1627,9 @@ function plan(requests, fillers, o, lp){
   const foodItems = (o.feed && o.slots && lp.exact) ? [...new Set(crops.map(itemOf))].filter(it=>FOOD_E[it] && !demItems.includes(it) && !autoItems.includes(it)) : [];
   const allItems = [...demItems, ...autoItems, ...foodItems];
   let consumed = 0;
-  allItems.forEach((it,k)=>{ C['dem_'+k]={min:demand[it]||0}; V['u_'+k]={obj:-1, ['dem_'+k]:1};
+  // Only your items' crops can fall short (u_, penalised below). What the planner's picks or the food bowl use has to
+  // be grown: a shortfall there let a plan cut off by its time limit make products from crops it never grew.
+  allItems.forEach((it,k)=>{ C['dem_'+k]={min:demand[it]||0}; if (demand[it]>0) V['u_'+k]={obj:-1, ['dem_'+k]:1};
     const src = CROPS.find(c=>itemOf(c)===it); if (src) consumed += (demand[it]||0)*src.price; });
   // Coin from a variable, in whatever way the goal counts coin
   const addCoin = (v, c) => { v.obj=(v.obj||0)+((mode==='coin'||o.coinFirst) ? c : TIE*c); if (mode==='target' && NC) v.tCoin=(v.tCoin||0)-c; if (o.minCoin!==undefined) v.lexCoin=(v.lexCoin||0)+c; };
@@ -1725,7 +1728,7 @@ function plan(requests, fillers, o, lp){
     V['w_'+j]=v; model.ints['w_'+j]=1; poolVars.push({name:'w_'+j, j}); }
   if (SL){ V.slk={obj: mode==='coin' ? -1e7 : -1e4, slots:-1}; }       // only if your Home can't fit even the must-haves
   (o.auto||[]).forEach((a,ai)=>{ if (o.oneRecipe ? a.steps.some(st=>!C['mr_'+st.r.id]) : Object.keys(a.mh).some(k=>!C['mt_'+k])) return;
-    const v={}; addCoin(v, a.profit);
+    const v={}; addCoin(v, a.profit); if (a.nb) v.obj+=((mode==='coin'||o.coinFirst) ? 1 : TIE)*a.profit*a.nb;
     for (const [k,h] of Object.entries(a.mh)){ if (!o.oneRecipe) v['mt_'+k]=h; if (POOLED(k)){ const j=MACH[k].job; if (C['wb_'+j]) v['wb_'+j]=(v['wb_'+j]||0)-h; } }
     if (o.oneRecipe) for (const st of a.steps) v['mr_'+st.r.id]=(v['mr_'+st.r.id]||0)+st.busy;
     for (const [it,q] of Object.entries(a.crops)){ const di=allItems.indexOf(it); if (di>=0) v['dem_'+di]=-q; }
@@ -1826,8 +1829,10 @@ function plan(requests, fillers, o, lp){
   // values (a fixed huge penalty made the integer search crawl when demand can't be met)
   const minUnits = Math.min(...xvars.filter(x=>allItems.includes(itemOf(x.crop))).map(x=>x.crop.yield*x.pv.rate), Infinity);
   const perCrop = Math.max(0, ...(o.auto||[]).map(a=>a.profit/Math.max(1e-9, Math.min(...Object.values(a.crops)))));
-  const PEN = Math.max(isFinite(minUnits) && minUnits>0 ? 4*maxObj/minUnits + 1 : 1, 4*perCrop + 1);
-  allItems.forEach((it,k)=>{ V['u_'+k].obj = -PEN; });
+  // with newer recipes preferred, their products count for up to NEW_BONUS more, and a shortfall weighs that much more too
+  const nbMax = Math.max(0, ...(o.auto||[]).map(a=>a.nb||0));
+  const PEN = (1+nbMax)*Math.max(isFinite(minUnits) && minUnits>0 ? 4*maxObj/minUnits + 1 : 1, 4*perCrop + 1);
+  allItems.forEach((it,k)=>{ if (V['u_'+k]) V['u_'+k].obj = -PEN; });
   crops.forEach((c,ci)=>{ if (reqOf[c.id]){
     C['sreq_'+ci]={max:reqOf[c.id]}; C['link_'+ci]={max:0};
     V['s_'+ci]={obj:M, ['sreq_'+ci]:1, ['link_'+ci]:1}; } });
@@ -1864,7 +1869,7 @@ function plan(requests, fillers, o, lp){
   const seaMach = {}, seaShort = {};
   for (const sv of seaVars){ const n=val(sv.name); if (n){ seaMach[sv.key]=n; autoMach[sv.key]=(autoMach[sv.key]||0)+n; } if ((res[sv.slack]||0)>1e-6) seaShort[sv.key]=res[sv.slack]; }
   const extraCount = {}; for (const ev of extraVars) extraCount[ev.e.key]=val(ev.name);
-  const autoCoin = auto.reduce((t,a)=>t+a.perHour*a.profit,0);
+  const autoCoin = auto.reduce((t,a)=>t+a.perHour*a.profit,0), newCoin = auto.reduce((t,a)=>t+a.perHour*a.profit*(a.nb||0),0);
   const eExtras = eVars.filter(v=>v.extra).map(v=>({...v.extra, count:val(v.name)})).filter(x=>x.count>0);
   const extrasCoin = extraVars.reduce((t,ev)=>t+extraCount[ev.e.key]*ev.e.coinOut,0) + eExtras.reduce((t,e)=>t+e.count*e.coinOut,0);
   // power: generators used, watts drawn, E-mode machines (new ones per recipe or kind; your items' machines switched over)
@@ -1913,7 +1918,7 @@ function plan(requests, fillers, o, lp){
   const coinRate = out.reduce((s,p)=>s+p.plots*p.busy*p.coin, 0) - consumed + mineCoin + (o.extraCoin||0) + guestCoin + autoCoin + extrasCoin - foodCoin;
   const woodRate = out.reduce((s,p)=>s+p.plots*p.busy*p.wood, 0);
   return {feasible: res.feasible!==false, raw: res, counts, hosted, placed: out, coinRate, woodRate, sandRate, mines, mineCoin, made, shortfall, consumed, mode, objective: res.result, model,
-    auto, autoMach, autoMachR, autoCoin, autoUse, goodsUse, extraCount, extrasCoin, workers, poolBusy, power, food, foodCoin, foodNeed, foodShort, seaMach, seaShort, limited:!!res.limited, exact:!!lp.exact, shortlisted:!!(o.oneRecipe && o.shortlisted && (o.auto||[]).length)};
+    auto, autoMach, autoMachR, autoCoin, newCoin, autoUse, goodsUse, extraCount, extrasCoin, workers, poolBusy, power, food, foodCoin, foodNeed, foodShort, seaMach, seaShort, limited:!!res.limited, exact:!!lp.exact, shortlisted:!!(o.oneRecipe && o.shortlisted && (o.auto||[]).length)};
 }
 
 // Spread one zone's plots over its units so every unit's layout really fits, and as tidily as the room allows.
@@ -1923,6 +1928,7 @@ function plan(requests, fillers, o, lp){
 const HOST_COST = { small:[{slot:1,mix:2,wmax:1},{slot:1,mix:2,wmax:1}], cool:[{slot:1,mix:2,wmax:1},{slot:2,mix:3,wmax:2}] };
 const hostCost = (k, h) => HOST_COST[k].slice(0,h).reduce((t,c)=>({slot:t.slot+c.slot, mix:t.mix+c.mix, wmax:t.wmax+c.wmax}), {slot:0,mix:0,wmax:0});
 const hostFarm = (k, w, h=1) => { const c=hostCost(k,h); return w>UNIT[k].Wmax-c.wmax ? -1 : Math.min(UNIT[k].F0-c.slot-w, UNIT[k].F0+4-c.mix-2*w); };   // h hosted buildings
+let EVEN_SPLIT=0.02;
 function distribute(zone, n, farmList, woodList, o, hosts=0){
   const u = UNIT[zone.geo], capF = u.F0;
   const W = woodList.length, F = farmList.length;
@@ -1930,8 +1936,12 @@ function distribute(zone, n, farmList, woodList, o, hosts=0){
   const hOf = i => (i<hosts?1:0) + (i+n<hosts?1:0);   // a second guest goes in once every unit has one
   const capOf = (i,w) => hOf(i) ? Math.min(hostFarm(zone.geo,w,hOf(i)), capF) : Math.min(unitFarm(zone.geo,w),capF);
   const wmaxOf = i => u.Wmax-hostCost(zone.geo, hOf(i)).wmax;
-  // Each unit takes the next run of Woodland and of plots. Of every split that fits, the one whose units can each lay
-  // out their Woodland most tidily (see untidy), then with the fewest crops sharing a unit, then with the most room spare.
+  // Each unit takes the next run of Woodland and of plots. Of every split that fits, the one whose units hold about the
+  // same (an even share each: a unit that's nearly empty beside a full one is a lopsided build), whose units can each
+  // lay out their Woodland most tidily (see untidy), with the fewest crops sharing a unit, then the most room spare.
+  // Evenness counts as the square of how far a unit is from its share, so a big gap outweighs keeping crops apart and
+  // a small one doesn't.
+  const mF=F/n, mW=W/n, even=(w,f)=>EVEN_SPLIT*((f-mF)*(f-mF)+4*(w-mW)*(w-mW));
   const runs=L=>{ const p=[0]; for (let j=1;j<L.length;j++) p.push(p[j-1]+(L[j].crop!==L[j-1].crop?1:0)); return p; };
   const pW=runs(woodList), pF=runs(farmList), crops=(p,a,b)=>b>a ? 1+p[b-1]-p[a] : 0;
   const restW=new Array(n+1).fill(0), restF=new Array(n+1).fill(0);
@@ -1941,7 +1951,7 @@ function distribute(zone, n, farmList, woodList, o, hosts=0){
     for (let wu=0; wu<=W; wu++) for (let fu=0; fu<=F; fu++){ const c0=cost[wu*NF+fu]; if (c0===Infinity) continue;
       for (let w=0; w<=Math.min(wmaxOf(i), W-wu); w++){ if (W-wu-w>restW[i+1]) continue; const cap=capOf(i,w); if (cap<0) continue;
         for (let f=Math.max(0, F-fu-restF[i+1]); f<=Math.min(cap, F-fu); f++){
-          const v=c0+untidy(zone.geo,Math.min(2,h),w,f)+0.6*Math.max(0, crops(pW,wu,wu+w)+crops(pF,fu,fu+f)-1)-0.01*cap, x=(wu+w)*NF+fu+f;
+          const v=c0+even(w,f)+untidy(zone.geo,Math.min(2,h),w,f)+0.6*Math.max(0, crops(pW,wu,wu+w)+crops(pF,fu,fu+f)-1)-0.01*cap, x=(wu+w)*NF+fu+f;
           if (v<nx[x]-1e-9){ nx[x]=v; bw[x]=w; bf[x]=f; } } } }
     back.push({bw,bf}); cost=nx; }
   if (cost[W*NF+F]===Infinity) return null;
@@ -2250,7 +2260,7 @@ function cleanState(raw){
   st.evPlots={}; if (d.evPlots && typeof d.evPlots==='object') for (const c of CROPS.filter(c=>c.event)) if (d.evPlots[c.id]!=null) st.evPlots[c.id]=Math.round(nb(d.evPlots[c.id],0,42,4));
   // the season currency you spend on seeds a day, and whether to craft every season item
   if (d.evFruit!=null && d.evFruit!=='') st.evFruit=Math.round(nb(d.evFruit,0,99999,1700));
-  st.evCraft=!!d.evCraft; st.evSwitch=!!d.evSwitch;
+  st.evCraft=!!d.evCraft; st.evSwitch=!!d.evSwitch; st.unitsApart=d.unitsApart===true; st.preferNew=d.preferNew===true;
   if (typeof d.tab==='string') st.tab=d.tab;
   st.done={}; if (d.done&&typeof d.done==='object') for (const k of Object.keys(d.done).slice(0,300)) if (typeof k==='string' && k.length<200) st.done[k]=1;
   const pids=new Set(PROC.map(r=>r.id));
@@ -2574,7 +2584,7 @@ function solveFor0(reqs, fillers, o, gs){
   else if (m==='wood') second=planBest(reqs, fillers, {...o, goal:{mode:'coin'}, minWood:Math.max(0, first.woodRate*(1-1e-6)-1e-9)}, SOLVER);
   // with a minimum earning per Aniimo, a slot counts against the coin it brings in
   const units=r=>Object.values(r.counts||{}).reduce((t,n)=>t+n,0);
-  const net=r=>r.coinRate-(o.slotCost||0)*slotsUsed(r)-UNIT_COST*units(r);
+  const net=r=>r.coinRate+(r.newCoin||0)-(o.slotCost||0)*slotsUsed(r)-UNIT_COST*units(r);   // (with newer recipes preferred, their lean counts)
   // a second pass that leaves your items clearly shorter (cut off by its time limit, say) isn't better, whatever its coin
   const short=r=>Object.values(r.shortfall||{}).reduce((t,x)=>t+x,0)+Object.values(r.seaShort||{}).reduce((t,x)=>t+x,0);
   return second && second.feasible && short(second) <= short(first)*1.1 + 0.5 && net(second) > net(first) + 1e-6 ? second : first;
@@ -2977,7 +2987,46 @@ const CLIM_ZONE = {warm:'warm', cool:'cool', freeze:'freeze', light:'lamp'};
 
 // A cluster's local layout in tiles: its climate unit(s) with ranges, and its plots with what grows there.
 // A unit sits at (0,0).
-function geomOf(u, style){ return withFaces(geomOf0(u, style)); }   // Packed is tightest: worker fronts may be covered
+function geomOf(u, style){ return u.us ? groupGeom(u, style) : withFaces(geomOf0(u, style)); }   // Packed is tightest: worker fronts may be covered
+// Units on one setting go down together as one block (unless you ask for them apart): side by side in a row, each turned
+// so what it hosts faces out of the row (the end ones outward, the middle ones down), and moved in until it would meet
+// the ones already down. Nothing of one sits in another's range and their ranges never overlap, so two Cooling Units on
+// Cool never make Freeze between them (nor two Warm furnaces Scorching), and the plots stay on one grid.
+const unitsTogether = () => state.unitsApart!==true;
+function unitBlocks(real){
+  if (!unitsTogether()) return real;
+  const by=new Map(), order=[];
+  for (const u of real){ let B=by.get(u.zone.key); if (!B){ B={zone:u.zone, us:[], wood:[], farm:[], guests:[], w:0, host:0}; by.set(u.zone.key,B); order.push(B); }
+    B.us.push(u); B.wood.push(...u.wood); B.farm.push(...u.farm); B.guests.push(...(u.guests||[])); B.w+=u.w; B.host+=u.host||0; }
+  return order.map(B=>B.us.length>1 ? B : B.us[0]);
+}
+function groupGeom(B, style){
+  const us=B.us, n=us.length, step=style==='packed'?1:2, par=v=>((Math.round(v)%step)+step)%step;
+  const rects=G=>[...G.cores, ...G.plots, ...(G.guests||[])].map(q=>({x:q.x,y:q.y,w:q.s,h:q.s}));
+  const shift=(G,dx,dy)=>{ const m=o=>({...o,x:o.x+dx,y:o.y+dy}); return {cores:G.cores.map(m), ranges:G.ranges.map(m), plots:G.plots.map(m), guests:(G.guests||[]).map(m)}; };
+  const fronts=G=>G.cores.filter(q=>q.face).map(q=>coreFront(q));
+  const tag=(G,i)=>{ const m=o=>({...o, ui:i}); return {...G, cores:G.cores.map(m), ranges:G.ranges.map(m), plots:G.plots.map(m), guests:(G.guests||[]).map(m)}; };   // whose each piece is
+  let acc=null;
+  us.forEach((u,i)=>{ const G0=tag(geomOf(u, style), i), want=i===0 ? [-1,0] : i===n-1 ? [1,0] : [0,1];
+    let R=null, best=-Infinity;
+    for (let k=0;k<4;k++){ const T=rotGeom(G0,k), g=T.guests||[];
+      const gx=g.length ? g.reduce((t,q)=>t+q.x+2.5,0)/g.length-T.c[0] : 0, gy=g.length ? g.reduce((t,q)=>t+q.y+2.5,0)/g.length-T.c[1] : 0;
+      const sc=gx*want[0]+gy*want[1]-(k%2?0.01:0);
+      if (sc>best+1e-9){ best=sc; R=T; } }
+    if (!acc){ acc=R; return; }
+    const A=rects(acc), AF=fronts(acc), AR=acc.ranges, pa=acc.plots[0], pb=R.plots[0];
+    // level with the last one, plots on the same grid; then in from clear of everything, a plot's width at a time
+    let dy=acc.cores[acc.cores.length-1].y-R.cores[0].y; if (pa && pb && par(pb.y+dy-pa.y)) dy+=1;
+    let x1=-Infinity, x0=Infinity; for (const r of [...A,...AR]) x1=Math.max(x1, r.x+r.w); for (const r of [...rects(R),...R.ranges]) x0=Math.min(x0, r.x);
+    let dx=Math.ceil(x1-x0); if (pa && pb && par(pb.x+dx-pa.x)) dx+=1;
+    const clash=S=>{ const BS=rects(S), BF=fronts(S);
+      return BS.some(r=>A.some(q=>hit(r,q)) || AF.some(q=>hit(r,q)) || AR.some(q=>hit(r,q))) || A.some(r=>BF.some(q=>hit(r,q)) || S.ranges.some(q=>hit(r,q))) || S.ranges.some(r=>AR.some(q=>hit(r,q))); };
+    let S=shift(R,dx,dy); for (let t=shift(R,dx-step,dy); !clash(t); t=shift(R,dx-step,dy)){ dx-=step; S=t; }
+    acc={cores:[...acc.cores,...S.cores], ranges:[...acc.ranges,...S.ranges], plots:[...acc.plots,...S.plots], guests:[...acc.guests,...S.guests]}; });
+  let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
+  for (const r of [...rects(acc), ...acc.ranges]){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
+  return {...acc, c:[Math.round(x0+x1)/2, Math.round(y0+y1)/2]};
+}
 // The tile in front of a climate unit, where its worker stands
 const coreFront=(q,d=q.face,k=1)=>{ const s=q.s; return d==='up'?{x:q.x,y:q.y-k,w:s,h:1} : d==='down'?{x:q.x,y:q.y+s+k-1,w:s,h:1} : d==='left'?{x:q.x-k,y:q.y,w:1,h:s} : {x:q.x+s+k-1,y:q.y,w:1,h:s}; };
 // Face each unit toward the most open ground beside it (up to 3 tiles deep), so its worker has room to stand
@@ -3143,7 +3192,7 @@ function* planHomelandPacked(real, openPlots, land, edge, things, power){
   const cands=(sz)=>{ const out=[]; for (let x=0; x+sz<=N; x+=step) for (let y=0; y+sz<=N; y+=step) out.push([x,y,Math.hypot(x+sz/2-ax,y+sz/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); };
   // one climate group at a time, each unit as near its group as it fits, turned so its crops face the same crops
   const F=fieldAim(), order=groupOrder(real.map(u=>({u, G:geomOf(u,'packed')})), e=>e.G.cores.length*1000+e.G.plots.length);
-  for (const {u,G} of order){ yield;
+  for (let oi=0; oi<order.length; oi++){ const {u,G}=order[oi]; yield;
     const rots=[0,1,2,3].map(k=>rotGeom(G,k)), [cx,cy]=G.c, [AX,AY]=F.anchor(u,ax,ay), ccs=rots.map(R=>F.cropCentres(R.plots));
     let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
     for (const R of rots) for (const q of [...R.cores,...R.plots]){ const sz=q.s; mnx=Math.min(mnx,q.x); mny=Math.min(mny,q.y); mxx=Math.max(mxx,q.x+sz); mxy=Math.max(mxy,q.y+sz); }
@@ -3164,7 +3213,7 @@ function* planHomelandPacked(real, openPlots, land, edge, things, power){
       }
       if (best) break;
     }
-    if (!best){ unplaced++; continue; }
+    if (!best){ if (u.us) order.splice(oi+1, 0, ...u.us.map(m=>({u:m, G:geomOf(m,'packed')}))); else unplaced++; continue; }   // units together that won't fit as one go down one by one, next
     solid.push(...best.all); best.rr.forEach((r,i)=>{ r.zk=best.R.ranges[i].zk; r.unit=best.R.ranges[i].unit; }); ranges.push(...best.rr);
     const {ox,oy,R}=best;
     placed.push({u, cores:R.cores.map(q=>({...q,x:ox+q.x,y:oy+q.y})), ranges:R.ranges.map((q,i)=>({...q,...best.rr[i]})), plots:R.plots.map(q=>({...q,x:ox+q.x,y:oy+q.y})), guests:(R.guests||[]).map(q=>({...q,x:ox+q.x,y:oy+q.y}))});
@@ -3407,12 +3456,12 @@ function* planHomelandClean(real, openPlots, land, edge, things, power){
   // Units: one climate group at a time, each unit beside its group and its crops beside the same crops
   const placed=[]; let unplaced=0; const F=fieldAim();
   const order=groupOrder(real.map(u=>({u, G:geomOf(u,'clean')})), e=>e.G.cores.length*1000+e.G.plots.length);
-  for (const {u,G} of order){
+  for (let oi=0; oi<order.length; oi++){ const {u,G}=order[oi];
     const zk=u.zone.key, vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0, cc:F.cropCentres(R.plots), zk,
       parts:[...R.cores.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...R.plots.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...(R.guests||[]).map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk}))],
-      ranges:R.ranges.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,zk:q.zk,unit:q.unit}))}; });
+      ranges:R.ranges.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,zk:q.zk,unit:q.unit,ui:q.ui}))}; });
     const got=yield* place(vars, null, {at:F.anchor(u,ax,ay), pull:F.pull});
-    if (!got){ unplaced++; continue; }
+    if (!got){ if (u.us) order.splice(oi+1, 0, ...u.us.map(m=>({u:m, G:geomOf(m,'clean')}))); else unplaced++; continue; }   // units together that won't fit as one go down one by one, next
     const R=vars[got.vi].R;
     placed.push({u, cores:R.cores.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), ranges:got.rr, plots:R.plots.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), guests:(R.guests||[]).map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy}))});
     const last=placed[placed.length-1]; F.add(u, last.plots, last.cores);
@@ -3784,10 +3833,13 @@ function redrawTab(k){ const stale=k==='plan' ? lastPlan.simpleStale : lastPlan.
 function renderLayout0(){
   const {real, best, o, colorOf}=lastPlan, style=['packed','square'].includes(state.layoutStyle)?state.layoutStyle:'clean';
   const cards=[]; const cnt={heat:0,cool:0,lamp:0}, lastOf={};
-  for (const u of real){
+  // units on one setting together are one card (see unitBlocks)
+  for (const u of unitBlocks(real)){
     const t={}; for (const p of [...u.wood,...u.farm]){ t[p.crop.id]=t[p.crop.id]||{p,n:0}; t[p.crop.id].n++; }
-    cnt[u.zone.unit]++; lastOf[u.zone.unit]=cards.length;
-    cards.push(`<div class="ucard"><div class="top"><b><span class="dot" style="background:var(--unit-${u.zone.unit})"></span>${UNITNAME[u.zone.unit]} ${cnt[u.zone.unit]}</b><span><span class="pill">${SETTING[u.zone.key]}</span>${jobChip(WORKER[u.zone.key].replace(' Lv 2',''), WORKER[u.zone.key].includes('Lv 2')?' Lv 2':'')}</span></div>${fieldSvg(u.zone,u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}${(u.guests||[]).length?`<span>Hosts the ${(u.guests||[]).map(gu=>MACH[gu.key].name).join(' and the ')}${Object.keys(t).length?'':(u.guests.length>1?', which work faster inside this range':', which works faster inside this range')}</span>`:''}</div></div>`);
+    const k=u.us ? u.us.length : 1, first=cnt[u.zone.unit]+1; cnt[u.zone.unit]+=k; lastOf[u.zone.unit]=cards.length;
+    const G=k>1 ? geomOf(u, style) : null, gap=G ? coreGaps(G) : '';
+    const title=k>1 ? `${UNITNAME[u.zone.unit]}s ${k>2 ? first+'–'+(first+k-1) : first+' and '+(first+1)}` : `${UNITNAME[u.zone.unit]} ${first}`;
+    cards.push(`<div class="ucard${k>1?' wide':''}"${k>1?' data-group="1"':''}><div class="top"><b><span class="dot" style="background:var(--unit-${u.zone.unit})"></span>${title}</b><span><span class="pill">${SETTING[u.zone.key]}</span>${jobChip(WORKER[u.zone.key].replace(' Lv 2',''), WORKER[u.zone.key].includes('Lv 2')?' Lv 2':'')}</span></div>${k>1 ? blockSvg(u, G, colorOf) : fieldSvg(u.zone,u,colorOf,style)}<div class="legend">${Object.values(t).map(x=>`<span><span class="sw" style="background:var(${colorOf(x.p)})"></span>${x.n} ${x.p.crop.name}</span>`).join('')}${(u.guests||[]).length?`<span>${hostsText(u.guests)}${Object.keys(t).length?'':(u.guests.length>1?', which work faster inside '+(k>1?'these ranges':'this range'):', which works faster inside this range')}</span>`:''}${gap?`<span class="note">${gap}</span>`:''}</div></div>`);
   }
   const open=lastPlan.openPlots||[];
   if (open.length){
@@ -3799,14 +3851,15 @@ function renderLayout0(){
   // Clean vs Packed only differs for full units; part-filled units always use their tightest layout
   const same=u=>JSON.stringify(unitPoints(u.zone.geo,u.w,u.farm.length,'clean',u.host))===JSON.stringify(unitPoints(u.zone.geo,u.w,u.farm.length,'packed',u.host));
   const anyFull=view==='map' || real.some(u=>!same(u));
+  const multi=real.some((u,i)=>real.some((v,j)=>j>i && v.zone.key===u.zone.key));   // two or more units on one setting
   const seg=`<div class="seg" role="group" aria-label="Layout view"><button type="button" data-view="units" aria-pressed="${view==='units'}">Each unit</button><button type="button" data-view="map" aria-pressed="${view==='map'}">Homeland map</button><button type="button" data-view="power" aria-pressed="${view==='power'}">Power grid</button></div>
-    <div class="seg" role="group" aria-label="Layout style"${anyFull?'':' title="Clean grid and Packed come out the same for these units."'}><button type="button" data-style="clean" aria-pressed="${style==='clean'}"${anyFull?'':' disabled'}>Clean grid</button><button type="button" data-style="packed" aria-pressed="${style==='packed'}"${anyFull?'':' disabled'}>Packed</button><button type="button" data-style="square" aria-pressed="${style==='square'}"${view==='map'?'':' hidden'}>Square</button></div>${anyFull?'':'<span class="note">Clean grid and Packed come out the same here.</span>'}`;
+    <div class="seg" role="group" aria-label="Layout style"${anyFull?'':' title="Clean grid and Packed come out the same for these units."'}><button type="button" data-style="clean" aria-pressed="${style==='clean'}"${anyFull?'':' disabled'}>Clean grid</button><button type="button" data-style="packed" aria-pressed="${style==='packed'}"${anyFull?'':' disabled'}>Packed</button><button type="button" data-style="square" aria-pressed="${style==='square'}"${view==='map'?'':' hidden'}>Square</button></div>${multi?`<div class="seg" role="group" aria-label="Units on one setting" title="Units on the same setting as one block, their ranges side by side, or each on its own"><button type="button" data-together="1" aria-pressed="${unitsTogether()}">Together</button><button type="button" data-together="0" aria-pressed="${!unitsTogether()}">Apart</button></div>`:''}${anyFull?'':'<span class="note">Clean grid and Packed come out the same here.</span>'}`;
   if (view==='map'){ renderHomeMap(seg, style); return; }
   if (view==='power'){ renderPowerMap(seg.replace(/<div class="seg" role="group" aria-label="Layout style"[\s\S]*$/,'')); return; }
   // what the last unit of each kind adds (worked out after drawing, once per plan)
   const wk={}; for (const [k,i] of Object.entries(lastOf)) (wk[i]||(wk[i]=[])).push(k);
   for (const [i,ks] of Object.entries(wk)) cards[i]=cards[i].replace(/<\/div>$/, ks.map(k=>`<p class="note worth" data-worth="${k}">Working out what this one adds…</p>`).join('')+'</div>');
-  let lh = cards.length ? `<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Both fit exactly the same number of plots around every unit, so your coin and wood don't change. Clean grid lines every plot up on one 2-tile grid; Packed staggers them wherever they fit.">?</i></div>
+  let lh = cards.length ? `<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Both fit exactly the same number of plots around every unit, so your coin and wood don't change. Clean grid lines every plot up on one 2-tile grid; Packed staggers them wherever they fit. Together lays units on the same setting side by side as one block, their ranges touching but never overlapping, so no plot sits in two ranges (two Cool ranges over one plot would make it Freeze). Apart lays out each unit on its own.">?</i></div>
     <div class="fields">${cards.join('')}</div>` : '<p class="note">Nothing to lay out yet.</p>';
   const spare=[]; if(o.heat-cnt.heat>0) spare.push((o.heat-cnt.heat)+' Heat Furnace'); if(o.cool-cnt.cool>0) spare.push((o.cool-cnt.cool)+' Cooling Unit'); if(o.lamp-cnt.lamp>0) spare.push((o.lamp-cnt.lamp)+' Sunlamp');
   if (spare.length) lh+=`<p class="note">Not needed: ${spare.join(', ')}.</p>`;
@@ -3837,14 +3890,15 @@ function unitWorth(){
 function fillWorth(w){
   const NAME={heat:'Heat Furnace', cool:'Cooling Unit', lamp:'Sunlamp'};
   document.querySelectorAll('[data-worth]').forEach(el=>{ const k=el.dataset.worth, x=w[k]; if (!x){ el.remove(); return; }
+    const who=el.closest('[data-group]') ? 'one of them' : x.n>1 ? 'this '+NAME[k] : 'it';   // a card of units together: any one of them
     const parts=[(x.coin>=0?'−':'+')+fmt(Math.abs(x.coin))+' coin/h'];
     if (x.eta!==null && lastPlan.gs.rv) parts.push(Math.abs(x.eta)<1/60 ? 'same time to RV '+lastPlan.gs.rv.next : (x.eta>0?'+':'−')+etaText(Math.abs(x.eta))+' to RV '+lastPlan.gs.rv.next);
-    if (x.coin<0 && !(x.eta>1/60)){ el.innerHTML=`<b>Without ${x.n>1?'this '+NAME[k]:'it'}:</b> about the same in a quick re-plan (${parts.join(', ')}). Raise "Each Aniimo must earn at least" under Goal to drop units like this.`; el.title='The plan worked out again with one fewer '+NAME[k]+'. A small gain here is within the quick check\'s rounding, or the unit holds crops you picked.'; return; }
-    el.innerHTML=`<b>Without ${x.n>1?'this '+NAME[k]:'it'}:</b> ${parts.join(', ')}`+(x.n>1&&x.coin>=0?` <span title="Removing any one ${NAME[k]} gives this; the plan reshuffles the rest.">(any one of your ${x.n})</span>`:'');
+    if (x.coin<0 && !(x.eta>1/60)){ el.innerHTML=`<b>Without ${who}:</b> about the same in a quick re-plan (${parts.join(', ')}). Raise "Each Aniimo must earn at least" under Goal to drop units like this.`; el.title='The plan worked out again with one fewer '+NAME[k]+'. A small gain here is within the quick check\'s rounding, or the unit holds crops you picked.'; return; }
+    el.innerHTML=`<b>Without ${who}:</b> ${parts.join(', ')}`+(x.n>1&&x.coin>=0?` <span title="Removing any one ${NAME[k]} gives this; the plan reshuffles the rest.">(any one of your ${x.n})</span>`:'');
     el.title='The plan worked out again with one fewer '+NAME[k]+', its Aniimo free for other work.'; });
 }
 function wireLayoutSeg(){
-  $('pane-layout').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ if (b.dataset.style) state.layoutStyle=b.dataset.style; if (b.dataset.view) state.layoutView=b.dataset.view; save();
+  $('pane-layout').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ if (b.dataset.style) state.layoutStyle=b.dataset.style; if (b.dataset.view) state.layoutView=b.dataset.view; if (b.dataset.together) state.unitsApart=b.dataset.together==='0'; save();
     b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); redrawLayout(); });
 }
 // Owned land plots: your ticks, or the first ones your RV opens
@@ -3882,7 +3936,7 @@ function mapInputs(style, L=lastPlan){
     for (let i=0;i<P.gens;i++) take('gen');
     for (const t of B.list) take(t.key);
     power={...B, fallback}; }
-  return [real, open, style, land, edge, things, power];
+  return [unitBlocks(real), open, style, land, edge, things, power];
 }
 // Laid-out maps, kept by what they were laid out from, so a later pass (or going back to a plan) doesn't lay one out
 // again. Inside a background pass a map not laid out yet is started a slice at a time (mapStart) and the pass waits
@@ -3899,9 +3953,10 @@ function homeLayout(args){
   else { c=mapDone(planHomeland(...args), real); mapKeep(key, c); }
   if (c.err) throw c.err;
   // a map kept from an earlier pass points at that pass's units: point it at this one's, and leave the kept one as it was
-  const H=c.H; return {...H, placed:H.placed.map((p,i)=>({...p, u:real[c.idx[i]]||p.u})), missed:H.missed.slice()};
+  const H=c.H, all=unitsOf(real); return {...H, placed:H.placed.map((p,i)=>({...p, u:all[c.idx[i]]||p.u})), missed:H.missed.slice()};
 }
-const mapDone = (H, real) => ({H, idx:H.placed.map(p=>real.indexOf(p.u))});
+const unitsOf = real => [...real, ...real.flatMap(b=>b.us||[])];   // the units and blocks a map is laid out from, in a fixed order
+const mapDone = (H, real) => { const all=unitsOf(real); return {H, idx:H.placed.map(p=>all.indexOf(p.u))}; };
 function mapStart(key, args){
   if (MAPJ && MAPJ.key===key){ MAPJ.task=LPW.task; return; }   // already on it
   const J={key, real:args[0], gen:planHomelandG(...args), used:0, t:0, task:LPW.task, t0:performance.now()};
@@ -3927,7 +3982,7 @@ function homeMapData(style){
   const {colorOf}=lastPlan, args=mapInputs(style), [real, , , land, edge, , power]=args;
   const H=homeLayout(args);
   if (H.power) for (const t of H.power.missed) H.missed.push(t);
-  { const shown=new Set(H.placed.map(p=>p.u)); for (const u of real) if (!shown.has(u)) for (const gu of (u.guests||[])) H.missed.push({name:MACH[gu.key].name}); }
+  { const shown=new Set(H.placed.flatMap(p=>p.u.us||[p.u])); for (const u of real.flatMap(b=>b.us||[b])) if (!shown.has(u)) for (const gu of (u.guests||[])) H.missed.push({name:MACH[gu.key].name}); }
   const warn=[]; if (H.missed.length) warn.push(`No room for: ${[...new Set(H.missed.map(t=>t.name))].join(', ')}. Tick more land.`);
   for (const k of new Set(H.builds.filter(b=>b.inClimate===false).map(b=>b.name+'|'+b.clim))){ const [n,cl]=k.split('|');
     const zk=cl==='cool'?'cool':'warm', have=(lastPlan.best.counts||{})[zk]>0;
@@ -3942,7 +3997,7 @@ function homeMapData(style){
 function renderHomeMap(seg, style){
   const {H, land, warn, legend, SVG, colorOf}=homeMapData(style);
   const picker=`<div class="landpick" role="group" aria-label="Land plots you own">${land.map((v,i)=>`<button type="button" data-plot="${i}" aria-pressed="${v}" aria-label="Plot ${PLOT_NO[i]}">${PLOT_NO[i]}</button>`).join('')}</div>`;
-  $('pane-layout').innerHTML=`<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Packed: tightest, shortest walks. Clean grid: tidy blocks with a walkway between them. Square: one compact block, climate units on the corners with their plots round the outside, everything else pulled toward the edges, with a clear walkway in front of every machine. In every style, units on the same setting sit together, each crop stays in one patch, open ground is one field, and small machines tuck into the gaps between things.">?</i></div>
+  $('pane-layout').innerHTML=`<div class="layhead">${seg}<i class="tip" tabindex="0" data-tip="Packed: tightest, shortest walks. Clean grid: tidy blocks with a walkway between them. Square: one compact block, climate units on the corners with their plots round the outside, everything else pulled toward the edges, with a clear walkway in front of every machine. In every style, units on the same setting sit together (Together makes them one block, ranges touching but never overlapping), each crop stays in one patch, open ground is one field, and small machines tuck into the gaps between things.">?</i></div>
     <div class="mapwrap"><div class="mapside">
       <div><h3>Land you own</h3>${picker}</div>
       <div><h3>Buildings</h3><label class="inline" style="margin:4px 0 6px"><input type="checkbox" id="allMach"${state.allMach?' checked':''}>Place every one my RV allows <i class="tip" tabindex="0" data-tip="Adds every machine, Mine, Well and leisure spot your RV lets you place, even ones the plan doesn't use, so the map keeps room for them. Unused ones are drawn dashed and need no worker.">?</i></label>
@@ -3968,6 +4023,7 @@ const COMPACT = {"small":{"0,1":{"farm":[[0,-2]],"wood":[]},"0,2":{"farm":[[-2,-
 // they don't all fit this way (then the usual layout is used).
 // corner: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left
 function cornerGeom(u, corner){
+  if (u.us) return null;   // units of one setting together go in as their block
   const g=UNIT[u.zone.geo], lo=g.lo, hi=g.hi, core={x:0,y:0,w:g.size,h:g.size}, R={x:lo,y:lo,w:hi-lo,h:hi-lo};
   const top=corner<2, left=corner===0||corner===3, C=[left?lo-4:hi+4, top?lo-4:hi+4];
   const out=r=>Math.max(top ? lo-r.y : r.y+r.h-hi, left ? lo-r.x : r.x+r.w-hi);       // how far it reaches past the outer sides
@@ -4223,6 +4279,35 @@ function fieldSvg(zone, un, colorOf, style){
   return s+'</svg>';
 }
 
+// What a unit (or units together) host: "the Starfall Hammock", "2 Starfall Hammocks", "the X and the Y"
+function hostsText(guests){ const by=new Map(); for (const g of guests) by.set(g.key, (by.get(g.key)||0)+1);
+  return 'Hosts '+[...by].map(([k,n])=>n>1 ? n+' '+MACH[k].name+'s' : 'the '+MACH[k].name).join(' and '); }
+// How far apart units together stand, centre to centre, as you'd count it in the game
+function coreGaps(G){ const xs=G.cores.map(q=>q.x).sort((a,b)=>a-b), ys=new Set(G.cores.map(q=>q.y)), d=new Set(xs.slice(1).map((x,i)=>x-xs[i]));
+  if (ys.size!==1 || d.size!==1) return ''; const v=[...d][0];
+  return `Put them ${v} tiles apart${v%2 ? '' : ` (${v/2} plots)`}, centre to centre: their ranges meet but don't overlap.`; }
+// Units on one setting together, drawn as one block (as on the map): plots, hosted buildings, every range and unit
+function blockSvg(B, G, colorOf){
+  const T=12, P=6, z=B.zone, pieces=[...G.cores, ...G.plots, ...(G.guests||[])].map(q=>({x:q.x,y:q.y,w:q.s,h:q.s}));
+  let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
+  for (const r of [...pieces, ...G.ranges]){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); }
+  x0=Math.floor(x0); y0=Math.floor(y0); x1=Math.ceil(x1); y1=Math.ceil(y1);
+  const W=(x1-x0)*T, H=(y1-y0)*T, X=v=>P+(v-x0)*T, Y=v=>P+(v-y0)*T, uc=`var(--unit-${z.unit})`, ac=`var(--area-${z.unit})`;
+  let s=`<svg viewBox="0 0 ${W+2*P} ${H+2*P}" role="img" aria-label="Plot layout around ${B.us.length} ${UNITNAME[z.unit]}s on ${SETTING[z.key]||'one setting'}" style="max-width:${Math.min(640, Math.round((W+2*P)*1.05))}px">`;
+  const p0=G.plots[0]||(G.guests||[])[0], ph=p0 ? ((p0.x%1)+1)%1 : 0, pv=p0 ? ((p0.y%1)+1)%1 : 0;
+  for (let i=0;i<=x1-x0;i++){ const v=x0+i+ph; if (v>x1+1e-9) break; s+=`<line x1="${X(v)}" y1="${P}" x2="${X(v)}" y2="${P+H}" stroke="var(--line)" stroke-width="0.5"/>`; }
+  for (let i=0;i<=y1-y0;i++){ const v=y0+i+pv; if (v>y1+1e-9) break; s+=`<line x1="${P}" y1="${Y(v)}" x2="${P+W}" y2="${Y(v)}" stroke="var(--line)" stroke-width="0.5"/>`; }
+  const gr=q=>`x="${X(q.x)+1}" y="${Y(q.y)+1}" width="${q.s*T-2}" height="${q.s*T-2}" rx="3"`;
+  for (const q of G.guests||[]) s+=`<rect ${gr(q)} fill="var(--panel)"/>`;
+  for (const q of G.plots) s+=`<rect x="${X(q.x)+1}" y="${Y(q.y)+1}" width="${q.s*T-2}" height="${q.s*T-2}" rx="${q.s>2?3:2}" fill="var(${colorOf(q.p)})" fill-opacity="${PLOT_OP}"><title>${q.p.crop.name}</title></rect>`;
+  for (const r of G.ranges) s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${r.w*T}" height="${r.h*T}" fill="${ac}"/>`;
+  for (const q of G.guests||[]){ const M=MACH[q.g.key]; s+=`<rect ${gr(q)} fill="var(${jobVar(M.job)})" fill-opacity=".3" stroke="var(${jobVar(M.job)})" stroke-width="1.5"><title>${M.name}</title></rect>`; }
+  for (const r of G.ranges) s+=edgeOver(rectPath(X(r.x),Y(r.y),r.w*T,r.h*T), uc, '4 3', 1.2, z.label+' range');
+  for (const q of G.guests||[]){ const M=MACH[q.g.key]; s+=`<text x="${X(q.x)+q.s*T/2}" y="${Y(q.y)+q.s*T/2+4}" text-anchor="middle" font-size="10" ${LBL}>${SHORT[q.g.key]||M.name}</text>`; }
+  for (const q of G.cores) s+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.s*T}" height="${q.s*T}" fill="${uc}"/>`+coreMark(q,X,Y,T);
+  return s+'</svg>';
+}
+
 // ---------- Free extras: Wells and leisure spots ----------
 function famText(r, ctx){ const p=leisurePick(r, ctx); if (!p || !LEISURE_LINE[r.fam]) return 'Needs '+(p?p.name:r.fam);
   return `Best: <b>${p.name}</b> (Lv ${p.lvl})`; }
@@ -4258,6 +4343,16 @@ function cropPrice(it){ const c=allCrops().find(c=>(CROP_ITEM[c.id]||c.name)===i
 // selling them, so these count as inputs taken from the plan's own Mines and extras.
 const GOOD_ITEMS=new Set(PROC.filter(r=>r.m==='mine' || (MACH[r.m].kind==='gather' && r.clim)).map(r=>r.n));
 function goodPrice(it){ const r=PROC.find(x=>x.n===it); return r?r.p:0; }
+// "Prefer newer recipes": the game's orders mostly ask for what your newest recipes make, so with it on, products from
+// each machine's newest recipes count for more when the plan picks what to make: up to NEW_BONUS more than their coin,
+// for a recipe that opened at the same RV as the newest one that machine can make, down to nothing for one that opened
+// NEW_SPAN RVs or more before it. Only the choice leans: every number the plan shows is still the real coin.
+const NEW_BONUS=0.3, NEW_SPAN=6;
+const recipeRv = r => Math.max(MACH[r.m].lv[r.l]??99, r.u.k ? MODULE_RV.kitchen[r.u.k]??99 : 0, r.u.c ? MODULE_RV.crafting[r.u.c]??99 : 0, r.u.d ? MODULE_RV.detector[r.u.d]??99 : 0);
+function newBonus(auto, ctx){
+  const newest={}; for (const r of PROC) if (MACH[r.m].kind==='proc' && r.p>0 && !lockReason(r,ctx)) newest[r.m]=Math.max(newest[r.m]||0, recipeRv(r));
+  for (const a of auto){ const age=(newest[a.r.m]||recipeRv(a.r))-recipeRv(a.r); a.nb=NEW_BONUS*Math.max(0, Math.min(1, 1-age/NEW_SPAN)); }
+}
 function autoCandidates(ctx0){
   const out=[], ctx={...ctx0, leaf:GOOD_ITEMS};
   for (const n of PRODUCT_NAMES){
@@ -4564,6 +4659,7 @@ function prepare(){
   // Wells and leisure spots, and products the planner picks itself, compete for machines and Aniimo slots
   setExtras(o, $('extras').checked ? extraOptions(ctx, chain) : [], chain, ctx);
   o.auto = $('autoProd').checked ? autoCandidates(ctx) : [];
+  o.preferNew = state.preferNew===true; if (o.preferNew) newBonus(o.auto, ctx);
   const rv=int('rv'); o.machCap={}; o.spare={};
   // Season work (seaLoad: machine-hours an hour on a kind) fits in the spare time of that kind's machines, the plan's
   // own and your items' (seaCredit), or on machines built for it
@@ -5082,7 +5178,9 @@ function renderData(){
     <tbody><tr><td>Coin / h</td>${Object.entries(BEST_RV).map(([k,v])=>`<td class="n${+k===cur?' cur':''}">${fmtK(v)}</td>`).join('')}</tr></tbody></table></div>`;
   $('solverNote').hidden=LP.exact;
 }
-function refreshInputs(){ renderOrders(); renderRequests(); renderProducts(); renderFillChips(); renderGoalInputs(); renderEvOpts(); }
+function refreshInputs(){ renderOrders(); renderRequests(); renderProducts(); renderFillChips(); renderGoalInputs(); renderEvOpts(); $('preferNewIn').checked=state.preferNew===true; }
+// Prefer newer recipes (see newBonus): in Advanced it waits for Update plan, Simple plans again at once
+function setPreferNew(on){ state.preferNew=!!on; $('preferNewIn').checked=state.preferNew; markDirty(); if (SIMPLE()){ renderSimpleSetup(); scheduleRun(); } }
 
 // ---------- Tabs ----------
 const TABS=['plan','layout','over','plant','mach','crew','shop','orders','data'];
@@ -5093,7 +5191,7 @@ new ResizeObserver(setHdrH).observe(document.querySelector('.hdr'));
 // The checklist sits beside the map on wider screens, so only phones show it as a view of its own
 function selectTab(t){ if (t==='over' && !isPhone()) t='layout'; document.body.classList.toggle('view-over', t==='over'); document.body.classList.toggle('view-plan', t==='plan');
   for (const k of TABS){ const on=k===t; $('tab-'+k).setAttribute('aria-selected',on); $('tab-'+k).tabIndex=on?0:-1; $('pane-'+k).hidden=!on; } state.tab=t; save(); if (t==='layout' && lastPlan && lastPlan.layoutStale) redrawTab('layout');
-  if (t==='plan' && lastPlan && (lastPlan.simpleStale || PLAN_STYLE!==state.layoutStyle)) redrawTab('plan'); }   // the Plan's map follows the style picked on the Map
+  if (t==='plan' && lastPlan && (lastPlan.simpleStale || PLAN_STYLE!==planMapKey())) redrawTab('plan'); }   // the Plan's map follows the style picked on the Map
 for (const k of TABS) $('tab-'+k).onclick=()=>{ setSetup(false,false); selectTab(k); };
 document.querySelector('[role=tablist]').addEventListener('keydown',e=>{ const i=TABS.indexOf(state.tab);
   const T=TABS.filter(k=>$('tab-'+k).offsetParent!==null), j=Math.max(0,T.indexOf(state.tab));
@@ -5109,7 +5207,7 @@ matchMedia('(max-width:1180px)').addEventListener('change',()=>{ if (state.tab==
 // ---------- Share codes ----------
 // Setup codes: only what differs from a fresh page, squeezed (deflate) into a short code starting "2.".
 // Things that are yours alone (your Aniimo, ticked checklist, tabs, layout style, orders) stay out of the code.
-const SHARE_STATE=['requests','products','noFill','crewLvl','avoid','recipeFor','rank','land','mode','allMach'];
+const SHARE_STATE=['requests','products','noFill','crewLvl','avoid','recipeFor','rank','land','mode','allMach','preferNew'];
 const b64u={ enc:u8=>{ let s=''; for (const c of u8) s+=String.fromCharCode(c); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(s,c=>c.charCodeAt(0)); } };
 async function zip(str, inflate){ const cs=inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');
@@ -5125,7 +5223,7 @@ async function decodeSetup(code){ const t=code.replace(/\s+/g,'');
   if (d && d.v===7) return {form:{...PRISTINE, ...d.f}, state:{...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...keepMine(), ...d.s}};
   return {...d, state:{...d.state, ...keepMine()}}; }
 // what loading someone else's code leaves alone
-const keepMine=()=>({roster:state.roster, done:state.done, tab:state.tab, layoutView:state.layoutView, layoutStyle:state.layoutStyle, orders:state.orders, event:state.event, crewMode:state.crewMode});
+const keepMine=()=>({roster:state.roster, done:state.done, tab:state.tab, layoutView:state.layoutView, layoutStyle:state.layoutStyle, unitsApart:state.unitsApart, orders:state.orders, event:state.event, crewMode:state.crewMode});
 $('copyCode').onclick=async()=>{
   const code=await encodeSetup(); $('codeIn').value=code;
   const fallback=()=>{ $('codeIn').select(); $('copyMsg').textContent='Select the code below and copy it.'; };
@@ -5303,6 +5401,7 @@ function renderSimpleSetup(){
       ${top?'':`<fieldset class="ss-q"><legend class="ss-qh"><span class="num">${++q}</span>What you're after</legend>
         <label class="ss-goal"><input type="radio" name="sGoal" value="rv"><span><b>Reach RV ${rv+1} fastest</b><small>Grows and processes what the upgrade needs, with coin from the rest.</small></span></label>
         <label class="ss-goal"><input type="radio" name="sGoal" value="coin"><span><b>Make the most Home Coin</b><small>Every plot and building on what sells best.</small></span></label></fieldset>`}
+      <label class="ss-goal ss-newer"><input type="checkbox" id="sNewer"><span><b>Prefer newer recipes</b><small>Orders mostly ask for what your newest recipes make, so the machines lean toward those, even when an older one pays a little more.${top?'':` When you're going for RV ${rv+1}, it never costs you time.`}</small></span></label>
       ${ev?`<div class="ss-q"><div class="ss-qh"><span class="num">${++q}</span><span>Grow event crops?</span><span class="note">${SEASON_NAME[SEASON_KEY].replace(/^Magical /,'')}, until ${ends}</span></div>
         <div class="seg ss-yn" role="group" aria-label="Grow event crops"><button type="button" data-ev="0">No</button><button type="button" data-ev="1">Yes</button></div>
         <div id="sEvBox" class="ss-q">
@@ -5324,10 +5423,12 @@ function renderSimpleSetup(){
       f.oninput=()=>{ const v=f.value.replace(/\D/g,'').slice(0,5); if (v!==f.value) f.value=v; };
       f.onchange=()=>{ if (f.value!=='') setEvFruit(parseInt(f.value,10)); f.value=String(evFruit()); };
       $('sEvCraft').onchange=e=>setEvCraft(e.target.checked); $('sEvSwitch').onchange=e=>setEvSwitch(e.target.checked); }
+    $('sNewer').onchange=e=>setPreferNew(e.target.checked);
     box.querySelector('[data-goadv]').onclick=()=>setMode('custom'); }
   // keep the answers in step with the form
   $('sRv').value=String(rv); $('sRvDown').disabled=rv<=1; $('sRvUp').disabled=rv>=MAX_RV;
   box.querySelectorAll('input[name=sGoal]').forEach(r=>r.checked=r.value===$('goalMode').value);
+  $('sNewer').checked=state.preferNew===true;
   const on=$('events').checked;
   box.querySelectorAll('[data-ev]').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.ev==='1')===on)));
   if ($('sEvBox')) $('sEvBox').hidden=!on;
@@ -5366,6 +5467,7 @@ function etaWords(h){ if (!isFinite(h)) return 'never'; const m=Math.max(1,Math.
 const BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 14h6.5L9.5 22 20 9.5h-6.6z"/></svg>';
 // The plan as one page: what it gets you, then everything to do, in order
 let PLAN_STYLE=null;
+const planMapKey = () => state.layoutStyle+(unitsTogether()?'':'|apart');
 function syncPlanTicks(){ const box=$('simplePlan'), done=state.done||{}; if (!box) return;
   box.querySelectorAll('input[data-sdone]').forEach(cb=>{ const on=!!done[cb.dataset.sdone]; cb.checked=on; cb.closest('.sp-row').classList.toggle('done', on); });
   box.querySelectorAll('[data-scnt]').forEach(el=>{ const cb=el.closest('.sp-step').querySelectorAll('input[data-sdone]'); el.textContent=`${[...cb].filter(x=>x.checked).length} / ${cb.length}`; });
@@ -5418,7 +5520,7 @@ function renderSimple(){
     ${rest.map((s,i)=>stepHtml(s,i+top.length)).join('')}${evS?`<div class="sp-ev">${evCardHtml(L)}</div>`:''}`;
   syncPlanTicks();
   box.querySelectorAll('input[data-sdone]').forEach(cb=>cb.onchange=()=>setDone(cb.dataset.sdone, cb.checked));
-  L.simpleStale=false; PLAN_STYLE=state.layoutStyle;
+  L.simpleStale=false; PLAN_STYLE=planMapKey();
 }
 
 // ---------- Start ----------
@@ -5496,6 +5598,7 @@ $('addProd').onclick=()=>{ (state.products||(state.products=[])).push({n:'Bread'
 $('evFruitIn').addEventListener('change',e=>{ if (e.target.value!=='') setEvFruit(e.target.value); else renderEvOpts(); });
 $('evCraftIn').addEventListener('change',e=>setEvCraft(e.target.checked));
 $('evSwitchIn').addEventListener('change',e=>setEvSwitch(e.target.checked));
+$('preferNewIn').addEventListener('change',e=>setPreferNew(e.target.checked));
 $('events').addEventListener('change',renderEvOpts);
 // Crops with mutated forms (AniimoTools item list and the Mutated Plant Exchange agree). Trees have none (Wikily).
 // Quick and Premium versions: Wikily lists the same mutated items as the plain crop, AniimoTools says none, so the plain crop is used.
