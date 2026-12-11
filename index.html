@@ -768,7 +768,7 @@ body:not(.setup-open) .scrim{display:none}
           <button type="button" id="addProd">+ Add item</button>
         </header>
         <div class="rows" id="prodRows"></div>
-        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label><label class="inline"><input type="checkbox" id="preferNewIn">Prefer newer recipes <i class="tip" tabindex="0" data-tip="Orders mostly ask for what your newest recipes make. With this on, the products the plan picks lean toward each machine's newest recipes, even when an older one pays a little more (up to 30%). The time to your next RV stays the same; the coin shown is what the plan really makes.">?</i></label></div>
+        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label><label class="inline"><input type="checkbox" id="preferNewIn">Prefer newer recipes <i class="tip" tabindex="0" data-tip="Orders mostly ask for what your newest recipes make. With this on, the products the plan picks lean toward each machine's newest recipes, and the crops that feed them, even when an older one pays a little more (up to 30%) or gets you to your next RV a little sooner. The coin and times shown are what the plan really makes.">?</i></label></div>
         <details class="adv">
           <summary>RV modules for special recipes <i class="tip" tabindex="0" data-tip="Premium, Advanced and Quick recipes unlock with these RV modules. Max for RV sets them to the highest your RV allows; lower them if you haven't upgraded yet.">?</i></summary>
           <div class="in"><div class="grid">
@@ -791,7 +791,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 8:58am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 9:49am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="progcard" id="prog" hidden role="status" aria-live="polite">
@@ -1733,7 +1733,9 @@ function plan(requests, fillers, o, lp){
     V['w_'+j]=v; model.ints['w_'+j]=1; poolVars.push({name:'w_'+j, j}); }
   if (SL){ V.slk={obj: mode==='coin' ? -1e7 : -1e4, slots:-1}; }       // only if your Home can't fit even the must-haves
   (o.auto||[]).forEach((a,ai)=>{ if (o.oneRecipe ? a.steps.some(st=>!C['mr_'+st.r.id]) : Object.keys(a.mh).some(k=>!C['mt_'+k])) return;
-    const v={}; addCoin(v, a.profit); if (a.nb) v.obj+=((mode==='coin'||o.coinFirst) ? 1 : TIE)*a.profit*a.nb;
+    // newer recipes' lean (newBonus): with a target that costs coin, its speed r counts coin, so the lean trades a little
+    // time the way it trades a little coin when coin is the goal; for wood or sand it only weighs what's made with the rest
+    const v={}; addCoin(v, a.profit); if (a.nb) v.obj+=((mode==='coin'||o.coinFirst||(mode==='target' && NC)) ? 1 : TIE)*a.profit*a.nb;
     for (const [k,h] of Object.entries(a.mh)){ if (!o.oneRecipe) v['mt_'+k]=h; if (POOLED(k)){ const j=MACH[k].job; if (C['wb_'+j]) v['wb_'+j]=(v['wb_'+j]||0)-h; } }
     if (o.oneRecipe) for (const st of a.steps) v['mr_'+st.r.id]=(v['mr_'+st.r.id]||0)+st.busy;
     for (const [it,q] of Object.entries(a.crops)){ const di=allItems.indexOf(it); if (di>=0) v['dem_'+di]=-q; }
@@ -4356,7 +4358,8 @@ function goodPrice(it){ const r=PROC.find(x=>x.n===it); return r?r.p:0; }
 // "Prefer newer recipes": the game's orders mostly ask for what your newest recipes make, so with it on, products from
 // each machine's newest recipes count for more when the plan picks what to make: up to NEW_BONUS more than their coin,
 // for a recipe that opened at the same RV as the newest one that machine can make, down to nothing for one that opened
-// NEW_SPAN RVs or more before it. Only the choice leans: every number the plan shows is still the real coin.
+// NEW_SPAN RVs or more before it. Only the choice leans: every number the plan shows is still the real coin and time.
+// Going for an RV, the lean can cost a little time, as it can cost a little coin when coin is the goal (see plan).
 const NEW_BONUS=0.3, NEW_SPAN=6;
 const recipeRv = r => Math.max(MACH[r.m].lv[r.l]??99, r.u.k ? MODULE_RV.kitchen[r.u.k]??99 : 0, r.u.c ? MODULE_RV.crafting[r.u.c]??99 : 0, r.u.d ? MODULE_RV.detector[r.u.d]??99 : 0);
 function newBonus(auto, ctx){
@@ -5411,7 +5414,7 @@ function renderSimpleSetup(){
       ${top?'':`<fieldset class="ss-q"><legend class="ss-qh"><span class="num">${++q}</span>What you're after</legend>
         <label class="ss-goal"><input type="radio" name="sGoal" value="rv"><span><b>Reach RV ${rv+1} fastest</b><small>Grows and processes what the upgrade needs, with coin from the rest.</small></span></label>
         <label class="ss-goal"><input type="radio" name="sGoal" value="coin"><span><b>Make the most Home Coin</b><small>Every plot and building on what sells best.</small></span></label></fieldset>`}
-      <label class="ss-goal ss-newer"><input type="checkbox" id="sNewer"><span><b>Prefer newer recipes</b><small>Orders mostly ask for what your newest recipes make, so the machines lean toward those, even when an older one pays a little more.${top?'':` When you're going for RV ${rv+1}, it never costs you time.`}</small></span></label>
+      <label class="ss-goal ss-newer"><input type="checkbox" id="sNewer"><span><b>Prefer newer recipes</b><small>Orders mostly ask for what your newest recipes make, so the machines lean toward those, and the crops that feed them, even when an older one pays a little more${top?'':` or gets you to RV ${rv+1} a little sooner`}.</small></span></label>
       ${ev?`<div class="ss-q"><div class="ss-qh"><span class="num">${++q}</span><span>Grow event crops?</span><span class="note">${SEASON_NAME[SEASON_KEY].replace(/^Magical /,'')}, until ${ends}</span></div>
         <div class="seg ss-yn" role="group" aria-label="Grow event crops"><button type="button" data-ev="0">No</button><button type="button" data-ev="1">Yes</button></div>
         <div id="sEvBox" class="ss-q">
