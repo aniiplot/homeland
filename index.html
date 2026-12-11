@@ -46,7 +46,6 @@ body.view-plan .side{display:none!important}
 .sp-ev{max-width:560px}
 .evcard .note{margin:8px 0 0}
 .simpleplan{display:grid;gap:28px;max-width:1180px}
-.sp-working{margin:0}
 .sp-hero{display:grid;gap:10px}
 .sp-hero h2{font-family:var(--font-display);font-weight:800;font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .sp-stats{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:baseline}
@@ -274,6 +273,17 @@ details > .in{display:grid;gap:10px;margin-top:10px}
 #runBtn{font-size:1rem;padding:10px 22px;border-radius:10px;background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
 body.has-changes{padding-bottom:96px}
 @media (prefers-reduced-motion:reduce){.updatebar,.updatebar.dirty{transition:none}}
+/* Progress: while a plan (or a new map) is worked out, a card at the foot of the page says how far it's got. It never
+   takes a click: everything under it keeps working. */
+.progcard{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:23;width:min(360px,calc(100% - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;
+  transform:translate(-50%,10px);opacity:0;transition:transform .2s ease,opacity .2s ease}
+.progcard.on{transform:translate(-50%,0);opacity:1}
+.progcard .pc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.86rem;font-weight:700;margin-bottom:8px}
+.progcard .pc-pct{font-variant-numeric:tabular-nums;color:var(--muted)}
+.progcard .pc-track{display:block;height:6px;border-radius:3px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.progcard .pc-fill{display:block;height:100%;border-radius:3px;background:var(--leaf);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease-out}
+body.planning .updatebar.dirty{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.progcard,.progcard .pc-fill{transition:none}}
 /* Results */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
 .stale{font-size:.84rem;background:var(--leaf-soft);border:1px solid var(--leaf);color:var(--ink);border-radius:8px;padding:7px 12px}
@@ -572,7 +582,14 @@ body:not(.setup-open) .scrim{display:none}
   body.view-over .main>.panel{display:none}
   .drawer{left:0;width:100vw;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
   .dbar{padding-bottom:12px}
-  .updatebar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .updatebar,.progcard{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+}
+/* with the setup drawer open: beside it where there's room, else a thin bar along the top, clear of its buttons */
+@media (min-width:1000px){ body.setup-open .progcard{left:calc(272px + 50vw)} }
+@media (max-width:999px){
+  body.setup-open .progcard,body.setup-open .progcard.on{top:0;bottom:auto;left:0;width:100%;transform:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  body.setup-open .progcard .pc-row{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.setup-open .progcard .pc-track{height:3px;border-radius:0;box-shadow:none;background:transparent}
 }
 </style>
 <script>window.SKINS={"aurora": ["dark", "Aurora"], "midnight": ["dark", "Midnight"], "lagoon": ["dark", "Lagoon"], "ember": ["dark", "Ember"], "paper": ["light", "Paper"], "daylight": ["light", "Daylight"]};(function(){ var k='aurora'; try{ k=localStorage.getItem('hfp-skin')||'aurora'; }catch(e){} if(!SKINS[k]) k='aurora';
@@ -603,7 +620,7 @@ body:not(.setup-open) .scrim{display:none}
   <main class="main" aria-labelledby="h-plan">
     <h2 id="h-plan" class="sr">Your plan</h2>
     <div class="stale" id="stale" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>You changed the setup. These results are from before.</span><button type="button" class="primary" id="runBtn2">Update plan</button></div>
-    <div class="panel" role="tabpanel" id="pane-plan" aria-labelledby="tab-plan" hidden><section class="simpleplan" id="simplePlan" aria-label="Your plan"></section></div>
+    <div class="panel" role="tabpanel" id="pane-plan" aria-labelledby="tab-plan" hidden><section class="simpleplan" id="simplePlan" aria-label="Your plan"><p class="note">Working out your plan…</p></section></div>
         <div class="panel" role="tabpanel" id="pane-plant" aria-labelledby="tab-plant" hidden></div>
         <div class="panel" role="tabpanel" id="pane-layout" aria-labelledby="tab-layout" hidden></div>
         <div class="panel" role="tabpanel" id="pane-mach" aria-labelledby="tab-mach" hidden></div>
@@ -768,8 +785,12 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 12:45am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 6:46am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
+</div>
+<div class="progcard" id="prog" hidden role="status" aria-live="polite">
+  <div class="pc-row"><span id="progLabel">Working out your plan</span><span class="pc-pct" id="progPct" aria-hidden="true">0%</span></div>
+  <span class="pc-track" id="progBar" role="progressbar" aria-labelledby="progLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pc-fill" id="progFill"></span></span>
 </div>
 <div class="updatebar" id="updateBar">
         <span class="state" id="updState" aria-live="polite">Plan is up to date</span>
@@ -2000,11 +2021,12 @@ function solveHighs(model){
   return res;
 }
 // ----- Solving in the background -----
-// A plan takes a few solves of up to a few seconds each. Run on the page, they freeze it, so Simple mode's changes plan
-// in a worker instead: the plan is worked out in passes, and each pass stops at the first solve it hasn't got yet
-// (throwing LP_PENDING), sends that to the worker and carries on when the answer comes back. Every solve is kept, so a
-// later pass, or going back to an earlier answer, doesn't solve it again. A newer change drops the pass and the solve
-// in progress. Without workers it all runs on the page as before.
+// A plan takes a few solves of up to a few seconds each, and its map up to a second of layout. Run on the page in one
+// go, they freeze it, so every plan is worked out in passes instead: each pass stops at the first solve (or map) it
+// hasn't got yet (throwing LP_PENDING), sends the solve to a worker (the map is laid out on the page a slice at a time)
+// and carries on when the answer comes back. Every solve and map is kept, so a later pass, or going back to an earlier
+// answer, doesn't work it out again. A newer change drops the pass and the solve in progress. Without a worker each
+// solve runs on the page in a task of its own.
 const LP_PENDING = {pending:true};
 const LPC = new Map();                               // solved models: key → answer, oldest first
 let LP_ASYNC=false, LP_CLOCK=0;                      // in a pass: solves wait for the worker; their time counts on this clock
@@ -2016,9 +2038,18 @@ const lpKey = (text,tl,gap) => { let h1=0xdeadbeef, h2=0x41c6ce57;
 function lpKeep(key, r){ LPC.delete(key); LPC.set(key, r); if (LPC.size>240) LPC.delete(LPC.keys().next().value); }
 function lpRun(text, tl, gap){
   const key=lpKey(text,tl,gap), hit=LPC.get(key);
-  if (hit){ LPC.delete(key); if (hit.st!=='err') LPC.set(key, hit); if (LP_ASYNC) LP_CLOCK+=hit.ms; return hit; }   // a failed solve is passed on once
-  if (LP_ASYNC){ lpwSend({key, text, tl, gap}); throw LP_PENDING; }
+  if (hit){ LPC.delete(key); if (hit.st!=='err') LPC.set(key, hit); if (LP_ASYNC){ LP_CLOCK+=hit.ms; PROG.hits++; } return hit; }   // a failed solve is passed on once
+  if (LP_ASYNC){ lpWait({key, text, tl, gap}); throw LP_PENDING; }
   const r=highsRun(LP.highs, text, tl, gap); if (r.st!=='err') lpKeep(key, r); return r;
+}
+// A solve a pass waits for: in the worker, or with no worker on the page, in a task of its own so the progress bar
+// moves between solves
+function lpWait(job){
+  if (PROG.pend!==job.key){ PROG.pend=job.key; PROG.waited=true; }
+  if (LPW.state!=='failed'){ lpwSend(job); if (LPW.w) return; }
+  if (LPW.local===job.key) return;
+  LPW.local=job.key;
+  setTimeout(()=>{ if (LPW.local!==job.key) return; const r=highsRun(LP.highs, job.text, job.tl, job.gap); LPW.local=null; lpKeep(job.key, r); if (LPW.task) lpPass(LPW.task); }, 16);
 }
 const LPW = {state:'off', w:null, mod:null, job:null, task:null};
 const LPW_SRC = `${highsRun.toString()}
@@ -2052,31 +2083,91 @@ function lpwSpawn(){
     clearTimeout(LPW.timer); LPW.timer=setTimeout(()=>{ if (LPW.w===w && !w.ok) lpwFail(); }, 20000);
   } catch(e){ lpwFail(); }
 }
-// The worker didn't start or stopped working: finish what's waiting on the page, and keep solving there
+// The worker didn't start or stopped working: carry on with what's waiting, solving on the page from now on
 function lpwFail(){ LPW.state='failed'; clearTimeout(LPW.timer); if (LPW.w) LPW.w.terminate(); LPW.w=null; LPW.job=null;
-  const t=LPW.task; if (t) setTimeout(()=>lpSync(t), 0); }
-function lpSync(t){ if (LPW.task!==t) return; LPW.task=null; const out=t.fn(); if (t.done) t.done(out); }
+  const t=LPW.task; if (t) setTimeout(()=>lpPass(t), 0); }
 function lpwSend(job){
   if (LPW.job && LPW.job.key===job.key) return;      // already on it
   if (LPW.job || !LPW.w) lpwSpawn();                 // busy with a solve nothing needs any more: drop it
   if (!LPW.w) return;
   LPW.job={key:job.key}; LPW.w.postMessage(job);
 }
-// Work something out in passes in the background. A new plan replaces whatever is waiting; the unit comparison waits its turn.
+// Work something out in passes in the background. A new plan replaces whatever is waiting; redrawing a tab (its map)
+// waits for a plan on its way, which draws it anyway, and replaces the unit comparison, which waits its turn.
+const TASK_RANK={plan:3, view:2, worth:1};
 function lpTask(kind, fn, done){
-  if (LPW.state==='failed' || LPW.state==='off'){ const out=fn(); if (done) done(out); return; }
-  if (kind!=='plan' && LPW.task && LPW.task.kind==='plan') return;
-  const t={kind, fn, done}; LPW.task=t; lpPass(t);
+  const cur=LPW.task; if (cur && TASK_RANK[cur.kind]>TASK_RANK[kind]) return null;
+  if (MAPJ && MAPJ.task===cur) MAPJ=null;            // its map, if it was laying one out
+  const t={kind, fn, done}; LPW.task=t; progStart(t); lpPass(t); return t;
 }
 function lpPass(t){
   if (LPW.task!==t) return;
-  LP_ASYNC=true; LP_CLOCK=0; let out;
+  LP_ASYNC=true; LP_CLOCK=0; PROG.hits=0; let out;
   try { out=t.fn(); }
-  catch(e){ if (e===LP_PENDING) return;              // carries on when the worker answers (or on the page, if it failed)
-    if (LPW.task===t) LPW.task=null; throw e; }
+  catch(e){ if (e===LP_PENDING){ progTick(); return; }   // carries on when the worker (or the map) answers
+    if (LPW.task===t){ LPW.task=null; progEnd(t, true); } throw e; }
   finally { LP_ASYNC=false; }
   if (LPW.task===t) LPW.task=null;
+  progEnd(t);
   if (t.done) t.done(out);
+}
+// ----- Progress -----
+// How far a plan has got, shown as a bar: the solves it has had (out of as many as the same setup took last time)
+// and the time spent against what that took, then the map. Each part creeps on past its estimate rather than stops.
+const PROG={t:null, kind:'', t0:0, hits:0, pend:null, waited:false, shown:0, est:null, sig:'', vis:false, pct:-1};
+let PROG_H={}; try{ PROG_H=JSON.parse(localStorage.getItem('hfp-prog')||'{}')||{}; }catch(e){}
+const mapStyle = () => ['packed','square'].includes(state.layoutStyle) ? state.layoutStyle : 'clean';
+const layoutViewOf = () => ['units','power'].includes(state.layoutView) ? state.layoutView : 'map';
+// the map is only laid out for a tab on show that draws it (the Plan, or the Map view of Layout)
+const mapShown = () => !$('pane-plan').hidden || (!$('pane-layout').hidden && layoutViewOf()==='map');
+function progSig(kind){ return kind==='view' ? `v|${mapStyle()}|${int('rv')}`
+  : `${SIMPLE()?'s':'a'}|${int('rv')}|${$('goalMode').value}|${$('events').checked?1:0}${state.evCraft?1:0}${state.evSwitch?1:0}|${mapShown()?mapStyle():'-'}`; }
+function progEst(kind, sig){
+  const rv=int('rv'), craft=$('events').checked && state.evCraft, h=PROG_H[sig]||{};
+  const guess={solves:$('goalMode').value==='ranked'?4:2, solveMs:Math.round((250+Math.max(0,rv-8)*130)*(craft?1.6:1)), mapMs:{clean:250, packed:650, square:200}[mapStyle()]};
+  return {solves:h.solves||guess.solves, solveMs:kind==='view' ? 0 : (h.solveMs||guess.solveMs), mapMs:mapShown() ? (h.mapMs||guess.mapMs) : 0};
+}
+function progStart(t){
+  if (t.kind==='worth') return;
+  const boot=PROG.t && PROG.t.boot;
+  PROG.t=t; PROG.kind=t.kind; PROG.hits=0; PROG.pend=null; PROG.waited=false; PROG.mapMs=0; PROG.mapWall=0; PROG.sig=progSig(t.kind); PROG.est=progEst(t.kind, PROG.sig);
+  if (boot) PROG.est.solveMs+=performance.now()-PROG.t0;   // the page has been loading the solver since the bar came up
+  else { PROG.t0=performance.now(); PROG.shown=0; PROG.pct=-1; }
+  clearTimeout(PROG.hideT); clearTimeout(PROG.showT);
+  if (PROG.vis) progShow(); else PROG.showT=setTimeout(progShow, t.boot ? 0 : 250);   // quick ones finish before it shows
+  clearInterval(PROG.iv); PROG.iv=setInterval(progTick, 120); progTick();
+}
+function progFrac(){
+  const P=PROG, e=P.est, J=MAPJ && MAPJ.task===P.t ? MAPJ : null, ease=(x,T)=>1-Math.exp(-1.8*x/T);
+  const sMs=P.kind==='view' ? 0 : Math.max(150, e.solveMs), mMs=e.mapMs>0 || J ? Math.max(80, e.mapMs||250) : 0, tot=sMs+mMs+60;
+  if (J) return (sMs + Math.min(0.97, ease(J.used, mMs))*mMs)/tot;
+  if (!sMs) return 0;
+  const f=Math.max(ease(performance.now()-P.t0, sMs), Math.min(0.95, P.hits/Math.max(1, e.solves)));
+  return Math.min(0.97, f)*sMs/tot;
+}
+function progTick(){
+  if (!PROG.t) return;
+  PROG.shown=Math.max(PROG.shown, Math.min(0.99, progFrac()));
+  progDraw(PROG.shown, MAPJ && MAPJ.task===PROG.t || PROG.kind==='view' ? 'Drawing the map' : 'Working out your plan');
+}
+function progDraw(f, label){
+  const pct=Math.round(f*100); if (pct===PROG.pct && label===PROG.label) return; PROG.pct=pct;
+  if (label!==PROG.label){ PROG.label=label; $('progLabel').textContent=label; }
+  $('progFill').style.transform=`scaleX(${f})`; $('progPct').textContent=pct+'%'; $('progBar').setAttribute('aria-valuenow', pct);
+}
+function progShow(){ if (!PROG.t) return; PROG.vis=true; $('prog').hidden=false; document.body.classList.add('planning'); requestAnimationFrame(()=>{ if (PROG.t) $('prog').classList.add('on'); }); }
+function progEnd(t, cancel){
+  if (!t || PROG.t!==t) return;
+  // what it took, for the next estimate (only the parts it actually had to work out)
+  if (!cancel && !t.boot){ const h=PROG_H[PROG.sig]||{}, el=performance.now()-PROG.t0;
+    if (PROG.waited) Object.assign(h, {solves:Math.max(1,PROG.hits), solveMs:Math.round(el-(PROG.mapWall||0))});
+    if (PROG.mapMs) h.mapMs=Math.round(PROG.mapMs);
+    if (h.solveMs || h.mapMs){ delete PROG_H[PROG.sig]; PROG_H[PROG.sig]=h; const ks=Object.keys(PROG_H); for (const k of ks.slice(0, Math.max(0, ks.length-40))) delete PROG_H[k];
+      try{ localStorage.setItem('hfp-prog', JSON.stringify(PROG_H)); }catch(e){} } }
+  PROG.t=null; clearInterval(PROG.iv); clearTimeout(PROG.showT);
+  if (!PROG.vis) return;
+  progDraw(1, PROG.label); PROG.hideT=setTimeout(()=>{ $('prog').classList.remove('on'); document.body.classList.remove('planning');
+    PROG.hideT=setTimeout(()=>{ if (!PROG.t){ $('prog').hidden=true; PROG.vis=false; } }, 220); }, 260);
 }
 const fracOf = x => Math.abs((x||0)-Math.round(x||0));
 // Fallback: javascript-lp-solver with a time limit. A cut-short search can return part plots, so then dive:
@@ -2118,7 +2209,7 @@ function startSolver(){
 
 const $ = id => document.getElementById(id);
 const NEED = c => c.light ? 'Sunlamp' : ({'2':'Scorching','1':'Warm','-1':'Cool','-2':'Freeze','0':''})[String(c.temp)];
-const fmt = n => Math.round(n).toLocaleString('en-US');
+const NUMF = new Intl.NumberFormat('en-US'), fmt = n => NUMF.format(Math.round(n));
 const fmtN = n => n>=10 ? fmt(n) : (Math.round(n*10)/10).toLocaleString('en-US');
 const COLORS = ['--c0','--c1','--c2','--c3','--c4','--c5','--c6','--c7'];
 const SETTING = {scorch:'Scorching',warm:'Warm',cool:'Cool',freeze:'Freeze',lamp:'On'};
@@ -2951,16 +3042,25 @@ function fieldAim(){
     // already down, or null when none of them is
     cropCentres(plots){ const c={}; for (const q of plots) sum(c, q.p.crop.id, q.x+q.s/2, q.y+q.s/2); return c; },
     pull(cc, ox, oy){ let t=0, n=0; for (const id in cc){ const C=crop[id]; if (!C) continue; const L=cc[id]; t+=L.n*Math.hypot(L.x/L.n+ox-C.x/C.n, L.y/L.n+oy-C.y/C.n); n+=L.n; } return n ? t/n : null; } }; }
-function planHomeland(real, openPlots, style, land, edge, things=[], power=null){
-  if (style==='square') return planHomelandSquare(real, openPlots, land, edge, things, power);
-  return withPower(pw=>(style==='packed'?planHomelandPacked:planHomelandClean)(real, openPlots, land, edge, things, pw), power);
+// The map is worked out in small steps (the planners below are generators, and pause at each yield): straight through
+// when something needs it at once, or a few steps at a time between frames so the page keeps responding (mapSlice).
+const mapRun = g => { let r; while (!(r=g.next()).done); return r.value; };
+function planHomeland(...a){ return mapRun(planHomelandG(...a)); }
+function* planHomelandG(real, openPlots, style, land, edge, things=[], power=null){
+  if (style==='square') return yield* planHomelandSquare(real, openPlots, land, edge, things, power);
+  return yield* withPower(pw=>(style==='packed'?planHomelandPacked:planHomelandClean)(real, openPlots, land, edge, things, pw), power);
 }
 // The power grid goes down after the climate units when it fits there. When it doesn't (it's the biggest block once
 // there are a few generators), the map is planned again with the grid placed first and the units round it. A try
 // stops as soon as the grid misses (must), so only the plan that's kept runs in full; with no room for the grid at
 // all, its pieces are placed one by one (none).
-function withPower(plan, power){ if (!power) return plan(null);
-  return plan({...power, must:true}) || plan({...power, first:true, must:true}) || plan({...power, none:true}); }
+function* withPower(plan, power){ if (!power) return yield* plan(null);
+  return (yield* plan({...power, must:true})) || (yield* plan({...power, first:true, must:true})) || (yield* plan({...power, none:true})); }
+// Time limits inside the map count only the time it spends working, not the pauses between its steps
+let MAP_ACTIVE=null;
+const mapNow = () => MAP_ACTIVE ? MAP_ACTIVE.used + (performance.now() - MAP_ACTIVE.t) : performance.now();
+// inside a long loop: pause here if this slice has had its time (only when laid out a slice at a time)
+const mapDue = () => MAP_ACTIVE!==null && performance.now()-MAP_ACTIVE.t > 10;
 // A quarter-tile table of blocked ground (off your land, or under any of rects): clear(r) says in one look whether r
 // sits wholly on free land of yours
 function freeTable(N, own, rects){ const Q=4, M=N*Q, S=new Int32Array((M+1)*(M+1)), bad=new Uint8Array(M*M);
@@ -2975,7 +3075,7 @@ function freeTable(N, own, rects){ const Q=4, M=N*Q, S=new Int32Array((M+1)*(M+1
 // piece the next can tuck against, and its front stays clear. pieces count as contact; walls only block (walkways in
 // front of things). own(x,y): the tiles you may build on. Returns the placed ones (with their face) and the rest.
 const SMALL=t=>t.w*t.h<=9;
-function tuckInto(N, own, pieces, walls, items, mid, area){
+function* tuckInto(N, own, pieces, walls, items, mid, area){
   const A0=area||{x:0,y:0,w:N,h:N};
   const Q=4, M=N*Q, P=new Uint8Array(M*M), B=new Uint8Array(M*M), L=new Uint8Array(M*M);
   for (let y=0;y<M;y++) for (let x=0;x<M;x++) if (!own(Math.floor(x/Q),Math.floor(y/Q))) L[y*M+x]=B[y*M+x]=1;
@@ -2986,7 +3086,7 @@ function tuckInto(N, own, pieces, walls, items, mid, area){
   const sum=(S,r)=>{ const [x0,y0,x1,y1]=span(r); return x1>x0&&y1>y0 ? S[y1*(M+1)+x1]-S[y0*(M+1)+x1]-S[y1*(M+1)+x0]+S[y0*(M+1)+x0] : 0; };
   const inMap=r=>r.x>=0 && r.y>=0 && r.x+r.w<=N && r.y+r.h<=N;
   const out=[], left=[];
-  for (const t of items.slice().sort((a,b)=>b.w*b.h-a.w*a.h || a.key.localeCompare(b.key))){
+  for (const t of items.slice().sort((a,b)=>b.w*b.h-a.w*a.h || a.key.localeCompare(b.key))){ yield;
     // ground you can walk to: a 1-tile square stepped a quarter tile at a time, from free spots along the edge of your
     // free land (so a quarter-tile gap between two plots is no way through)
     const SB=sat(B), SL=sat(L), SP=sat(P), K=M-Q+1, R=new Uint8Array(K*K), q=new Int32Array(K*K); let qh=0, qt=0;
@@ -2994,14 +3094,18 @@ function tuckInto(N, own, pieces, walls, items, mid, area){
     for (let y=0;y<K;y++) for (let x=0;x<K;x++){ if (!winFree(x,y)) continue;
       const x0=x-1, y0=y-1, x1=x+Q+1, y1=y+Q+1, edge=x0<0||y0<0||x1>M||y1>M || SL[y1*(M+1)+x1]-SL[y0*(M+1)+x1]-SL[y1*(M+1)+x0]+SL[y0*(M+1)+x0]>0;
       if (edge){ R[y*K+x]=1; q[qt++]=y*K+x; } }
-    while (qh<qt){ const i=q[qh++], x=i%K, y=(i-x)/K;
-      for (const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) if (nx>=0 && ny>=0 && nx<K && ny<K && !R[ny*K+nx] && winFree(nx,ny)){ R[ny*K+nx]=1; q[qt++]=ny*K+nx; } }
+    while (qh<qt){ const i=q[qh++], x=i%K, y=(i-x)/K;   // left, right, up, down
+      if (x>0 && !R[i-1] && winFree(x-1,y)){ R[i-1]=1; q[qt++]=i-1; }
+      if (x<K-1 && !R[i+1] && winFree(x+1,y)){ R[i+1]=1; q[qt++]=i+1; }
+      if (y>0 && !R[i-K] && winFree(x,y-1)){ R[i-K]=1; q[qt++]=i-K; }
+      if (y<K-1 && !R[i+K] && winFree(x,y+1)){ R[i+K]=1; q[qt++]=i+K; } }
     const SR=new Int32Array((K+1)*(K+1)); for (let y=0;y<K;y++){ let row=0; for (let x=0;x<K;x++){ row+=R[y*K+x]; SR[(y+1)*(K+1)+x+1]=SR[y*(K+1)+x+1]+row; } }
+    if (mapDue()) yield;
     // a front strip you can reach: free all along, and somewhere in it a reachable tile to stand on
     const reachable=f=>{ const x0=Math.round(f.x*Q), y0=Math.round(f.y*Q), x1=Math.round((f.x+f.w)*Q)-Q+1, y1=Math.round((f.y+f.h)*Q)-Q+1;
       return x0>=0 && y0>=0 && x1<=K && y1<=K && x1>x0 && y1>y0 && SR[y1*(K+1)+x1]-SR[y0*(K+1)+x1]-SR[y1*(K+1)+x0]+SR[y0*(K+1)+x0]>0; };
     let best=null;
-    for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (let x=A0.x;x+w<=A0.x+A0.w;x+=0.5) for (let y=A0.y;y+h<=A0.y+A0.h;y+=0.5){
+    for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (let x=A0.x;x+w<=A0.x+A0.w;x+=0.5){ if (mapDue()) yield; for (let y=A0.y;y+h<=A0.y+A0.h;y+=0.5){
       const r={x,y,w,h}; if (sum(SB,r)) continue;
       const g=0.25, ring={up:{x,y:y-g,w,h:g}, down:{x,y:y+h,w,h:g}, left:{x:x-g,y,w:g,h}, right:{x:x+w,y,w:g,h}};
       const ct={}; for (const d in ring) ct[d]=inMap(ring[d]) ? sum(SP,ring[d])/(Math.round(ring[d].w*Q)*Math.round(ring[d].h*Q)) : 0;
@@ -3011,11 +3115,11 @@ function tuckInto(N, own, pieces, walls, items, mid, area){
         let c=0, len=0; for (const k in ring) if (k!==d){ const l=k==='up'||k==='down'?w:h; c+=ct[k]*l; len+=l; }
         c/=len; if (c<0.5) continue;
         const sc=Math.hypot(x+w/2-mid[0], y+h/2-mid[1])-12*c;
-        if (!best || sc<best.sc) best={sc, x, y, w, h, face:d, fr:f}; } }
+        if (!best || sc<best.sc) best={sc, x, y, w, h, face:d, fr:f}; } } }
     if (!best){ left.push(t); continue; }
     out.push({t, x:best.x, y:best.y, w:best.w, h:best.h, face:best.face, fr:best.fr}); paint(P,best); paint(B,best); paint(B,best.fr); }
   return {placed:out, left}; }
-function planHomelandPacked(real, openPlots, land, edge, things, power){
+function* planHomelandPacked(real, openPlots, land, edge, things, power){
   const N=4*edge, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   // A rect sits fully on owned land
   const onLand=r=>{ for (let x=Math.floor(r.x); x<Math.ceil(r.x+r.w); x++) for (let y=Math.floor(r.y); y<Math.ceil(r.y+r.h); y++) if (!own(x,y)) return false; return true; };
@@ -3028,25 +3132,25 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   // The power grid: the turn and spot nearest the middle where every piece is on free land of yours (its powered area
   // may cover anything). A quarter-tile table of blocked ground keeps each check quick.
   let pw=null;
-  const putPower=()=>{ const clear=freeTable(N, own, solid);
+  const putPower=function*(){ yield; const clear=freeTable(N, own, solid);
     const turns=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, parts:blockParts(B)}; }), opts=[];
     turns.forEach(({B},k)=>{ for (let ox=0; ox+B.W<=N; ox++) for (let oy=0; oy+B.H<=N; oy++) opts.push([Math.hypot(ox+B.W/2-ax, oy+B.H/2-ay)+(k%2?0.01:0), k, ox, oy]); });
     opts.sort((a,b)=>a[0]-b[0]);
-    for (const [,k,ox,oy] of opts) if (turns[k].parts.every(r=>clear({...r, x:r.x+ox, y:r.y+oy}))){ pw=moveBlock(turns[k].B, ox, oy); break; }
+    for (const [,k,ox,oy] of opts){ if (mapDue()) yield; if (turns[k].parts.every(r=>clear({...r, x:r.x+ox, y:r.y+oy}))){ pw=moveBlock(turns[k].B, ox, oy); break; } }
     if (pw) solid.push(...blockParts(pw)); };
-  if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
+  if (power && power.first && !power.none){ yield* putPower(); if (!pw && power.must) return null; }
   // Candidate spots, nearest the middle first
   const cands=(sz)=>{ const out=[]; for (let x=0; x+sz<=N; x+=step) for (let y=0; y+sz<=N; y+=step) out.push([x,y,Math.hypot(x+sz/2-ax,y+sz/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); };
   // one climate group at a time, each unit as near its group as it fits, turned so its crops face the same crops
   const F=fieldAim(), order=groupOrder(real.map(u=>({u, G:geomOf(u,'packed')})), e=>e.G.cores.length*1000+e.G.plots.length);
-  for (const {u,G} of order){
+  for (const {u,G} of order){ yield;
     const rots=[0,1,2,3].map(k=>rotGeom(G,k)), [cx,cy]=G.c, [AX,AY]=F.anchor(u,ax,ay), ccs=rots.map(R=>F.cropCentres(R.plots));
     let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
     for (const R of rots) for (const q of [...R.cores,...R.plots]){ const sz=q.s; mnx=Math.min(mnx,q.x); mny=Math.min(mny,q.y); mxx=Math.max(mxx,q.x+sz); mxy=Math.max(mxy,q.y+sz); }
     const offs=[]; for (let ox=Math.ceil(-mnx/step)*step-step*4; ox+mnx<N; ox+=step) for (let oy=Math.ceil(-mny/step)*step-step*4; oy+mny<N; oy+=step) offs.push([ox,oy,Math.hypot(ox+cx-AX,oy+cy-AY)]);
     offs.sort((a,b)=>a[2]-b[2]);
     let best=null;
-    for (const [ox,oy] of offs){
+    for (const [ox,oy] of offs){ if (mapDue()) yield;
       for (const [ri,R] of rots.entries()){
         const zk=u.zone.key, cores=R.cores.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s,zk})), parts=R.plots.map(q=>({x:ox+q.x,y:oy+q.y,w:q.s,h:q.s,zk}));
         const rr=R.ranges.map(q=>({x:ox+q.x,y:oy+q.y,w:q.w,h:q.h}));
@@ -3066,21 +3170,22 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
     placed.push({u, cores:R.cores.map(q=>({...q,x:ox+q.x,y:oy+q.y})), ranges:R.ranges.map((q,i)=>({...q,...best.rr[i]})), plots:R.plots.map(q=>({...q,x:ox+q.x,y:oy+q.y})), guests:(R.guests||[]).map(q=>({...q,x:ox+q.x,y:oy+q.y}))});
     const last=placed[placed.length-1]; F.add(u, last.plots, last.cores);
   }
-  if (power && !power.first && !power.none) putPower();
+  if (power && !power.first && !power.none) yield* putPower();
   if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
   // Open-ground plots: one field of their own outside every range, nearest the middle (Woodland rows, then each Farmland
   // crop together); when no field shape fits, plot by plot, Woodland first, nearest the middle
   const open=[]; let openLeft=0, openBox=null;
+  yield;
   { const V=openBlocks(openPlots); if (V.length){ const clear=freeTable(N, own, [...solid, ...ranges]), opts=[];
       V.forEach((v,vi)=>{ for (let ox=0; ox+v.W<=N; ox++) for (let oy=0; oy+v.H<=N; oy++) opts.push([Math.hypot(ox+v.W/2-ax, oy+v.H/2-ay)+vi*0.5, vi, ox, oy]); });
       opts.sort((a,b)=>a[0]-b[0]);
-      for (const [,vi,ox,oy] of opts) if (V[vi].parts.every(q=>clear({x:q.x+ox, y:q.y+oy, w:q.w, h:q.h}))){
+      for (const [,vi,ox,oy] of opts){ if (mapDue()) yield; if (V[vi].parts.every(q=>clear({x:q.x+ox, y:q.y+oy, w:q.w, h:q.h}))){
         for (const q of V[vi].parts){ const r={x:q.x+ox, y:q.y+oy, w:q.s, h:q.s}; solid.push(r); open.push({x:r.x, y:r.y, s:q.s, p:q.p}); }
-        openBox={x:ox, y:oy, w:V[vi].W, h:V[vi].H}; break; } } }
+        openBox={x:ox, y:oy, w:V[vi].W, h:V[vi].H}; break; } } } }
   const list=[]; if (!openBox) for (const p of openPlots) for (let i=0;i<p.plots;i++) list.push(p);
   list.sort((a,b)=>(b.crop.kind==='wood')-(a.crop.kind==='wood'));
   const ptr={}, oc={};
-  for (const p of list){
+  for (const p of list){ if (mapDue()) yield;
     const sz=p.crop.kind==='wood'?4:2, L=oc[sz]||(oc[sz]=cands(sz)); let i=ptr[sz]||0, got=null;
     for (; i<L.length; i++){ const r={x:L[i][0],y:L[i][1],w:sz,h:sz};
       if (onLand(r) && !solid.some(q=>hit(r,q)) && !ranges.some(q=>hit(r,q))){ got=r; break; } }
@@ -3093,13 +3198,13 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
   const builds=[], missed=[];
   const bstep=0.5;
   const bc={};
-  const putThing=t=>{
+  const putThing=function*(t){ yield;
     const key=t.w+'x'+t.h, L=bc[key]||(bc[key]=(()=>{ const out=[]; for (let x=0; x+t.w<=N; x+=bstep) for (let y=0; y+t.h<=N; y+=bstep) out.push([x,y,Math.hypot(x+t.w/2-ax,y+t.h/2-ay)]); return out.sort((a,b)=>a[2]-b[2]); })());
     const want=t.clim?CLIM_ZONE[t.clim]:null, okRanges=want?ranges.filter(r=>r.zk===want):[];
     let got=null;
     // needs a climate: the free spot most inside one matching range (nearest the middle on ties); others: nearest free spot
     let bestOv=0;
-    for (const [x,y] of L){ const r={x,y,w:t.w,h:t.h};
+    for (const [x,y] of L){ if (mapDue()) yield; const r={x,y,w:t.w,h:t.h};
       if (!onLand(r) || solid.some(q=>hit(r,q))) continue;
       const inR=ranges.filter(q=>hit(r,q));
       if (want){ if (!okRanges.length) { if (inR.length) continue; got=r; break; }
@@ -3108,21 +3213,21 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
       got=r; break; }
     let inClimate = want ? (got ? okRanges.length>0 : false) : null;
     if (!got && want && want!=='lamp'){                       // heat/cold only speeds it up: fall back to open ground
-      for (const [x,y] of L){ const r={x,y,w:t.w,h:t.h};
+      for (const [x,y] of L){ if (mapDue()) yield; const r={x,y,w:t.w,h:t.h};
         if (onLand(r) && !solid.some(q=>hit(r,q)) && !ranges.some(q=>hit(r,q))){ got=r; break; } }
       inClimate=false;
     }
     if (!got){ missed.push(t); return; }
     solid.push(got); builds.push({...t, x:got.x, y:got.y, inClimate, _r:got}); };
   const byNeed=things.slice().sort((a,b)=>(!!b.clim-!!a.clim) || b.w*b.h-a.w*a.h);
-  byNeed.filter(t=>t.clim || !SMALL(t)).forEach(putThing);
+  for (const t of byNeed.filter(t=>t.clim || !SMALL(t))) yield* putThing(t);
   // small machines tuck into the nooks between things first, with a clear front; any left go nearest the middle
   { const sq=q=>({x:q.x,y:q.y,w:q.s,h:q.s});
     const pieces=[...placed.flatMap(u=>[...u.cores,...u.plots,...(u.guests||[])].map(sq)), ...open.map(sq), ...(pw?blockParts(pw):[]), ...builds.map(b=>b._r)];
     const walls=[...placed.flatMap(u=>u.cores.filter(q=>q.face).map(q=>coreFront(q))), ...(pw?[blockLine(pw)]:[])];
-    const T=tuckInto(N, own, pieces, walls, byNeed.filter(t=>!t.clim && SMALL(t)), [ax,ay]);
+    const T=yield* tuckInto(N, own, pieces, walls, byNeed.filter(t=>!t.clim && SMALL(t)), [ax,ay]);
     for (const m of T.placed){ builds.push({...m.t, x:m.x, y:m.y, w:m.w, h:m.h, inClimate:null, face:m.face, tucked:true}); solid.push({x:m.x,y:m.y,w:m.w,h:m.h}, m.fr); }
-    T.left.forEach(putThing); }
+    for (const t of T.left) yield* putThing(t); }
   // Tidy-up: take each building out, farthest first, and put it back nearer the middle, either way round. If the
   // spot it wants is blocked by one other machine, try nudging that one to its own nearest free spot; keep the swap
   // when the two together end up closer. Repeats while anything improves. Uses a quarter-tile grid of who is where.
@@ -3148,16 +3253,16 @@ function planHomelandPacked(real, openPlots, land, edge, things, power){
       const r={x,y,w,h}; if (free(r,skip)){ best={r,d}; break; } }
     return best; };
   const setR=(b,r)=>{ owner.delete(b._r); b._r=r; b.x=r.x; b.y=r.y; b.w=r.w; b.h=r.h; owner.set(r,b); };
-  const t0=Date.now();                                  // a time limit keeps very large plans quick
-  for (let pass=0; pass<(window.HFP_TIDY??6) && Date.now()-t0<600; pass++){ let moved=false;
-    for (const A of builds.filter(b=>b.inClimate===null && b._r).sort((p,q)=>dist(q._r)-dist(p._r))){
-      if (Date.now()-t0>600) break;
+  const t0=mapNow();                                    // a time limit keeps very large plans quick
+  for (let pass=0; pass<(window.HFP_TIDY??6) && mapNow()-t0<600; pass++){ let moved=false;
+    for (const A of builds.filter(b=>b.inClimate===null && b._r).sort((p,q)=>dist(q._r)-dist(p._r))){ yield;
+      if (mapNow()-t0>600) break;
       const dA=dist(A._r); take(A._r);
       let done=null, gain=0;
       const one=nearestFree(A, dA-0.25); if (one){ gain=dA-one.d; done=()=>{ put(one.r); setR(A,one.r); }; }
       // one blocker: nudge it out of the way if that's a net gain
       let tries=0;
-      for (const [w,h] of turns(A)) for (const [x,y,d] of spots(w,h)){
+      for (const [w,h] of turns(A)) for (const [x,y,d] of spots(w,h)){ if (mapDue()) yield;
         if (d>=dA-0.25 || tries>150 || (one && d>=one.d)) break;
         const r={x,y,w,h}; if (!landOK(r)) continue;
         const bl=[...who(r,true)]; if (bl.length!==1 || !owner.has(rectOf[bl[0]])) continue;
@@ -3257,7 +3362,7 @@ function openSvg(openPlots, colorOf){
 // ---------- Clean homeland map ----------
 // Tidy rather than tightest: each unit, each crop's open plots and each kind of building is one block; blocks keep a
 // 1-tile walkway between them and line up with each other's edges, still gathered near the middle so walks stay short.
-function planHomelandClean(real, openPlots, land, edge, things, power){
+function* planHomelandClean(real, openPlots, land, edge, things, power){
   const N=4*edge, GAP=1, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   const onLand=r=>{ for (let x=Math.floor(r.x); x<Math.ceil(r.x+r.w); x++) for (let y=Math.floor(r.y); y<Math.ceil(r.y+r.h); y++) if (!own(x,y)) return false; return true; };
   let ax=0, ay=0, k=0; for (let i=0;i<16;i++) if (land[i]){ ax+=(i%4+.5)*edge; ay+=(Math.floor(i/4)+.5)*edge; k++; }
@@ -3267,10 +3372,10 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
   const bboxOf=rs=>{ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const r of rs){ x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.h); } return {x:x0,y:y0,w:x1-x0,h:y1-y0}; };
   // Try a block's variants at every spot; best = near the middle (or the aim: a unit's own climate group, and the same
   // crops already down) and lined up with blocks already placed
-  const place=(variants, rangeRule, aim)=>{
+  const place=function*(variants, rangeRule, aim){ yield;
     const opts=[], [tx,ty]=aim ? aim.at : [ax,ay];
-    variants.forEach((V,vi)=>{ const bb=bboxOf([...V.parts, ...(V.ranges||[])]);
-      for (let ox=-bb.x; ox+bb.x+bb.w<=N; ox++) for (let oy=-bb.y; oy+bb.y+bb.h<=N; oy++){
+    for (let vi=0; vi<variants.length; vi++){ const V=variants[vi], bb=bboxOf([...V.parts, ...(V.ranges||[])]);
+      for (let ox=-bb.x; ox+bb.x+bb.w<=N; ox++){ if (mapDue()) yield; for (let oy=-bb.y; oy+bb.y+bb.h<=N; oy++){
         const b={x:bb.x+ox, y:bb.y+oy, w:bb.w, h:bb.h};
         let d=Math.hypot(b.x+b.w/2-tx, b.y+b.h/2-ty);
         if (aim && V.cc){ const pl=aim.pull(V.cc, ox, oy); if (pl!==null) d=(d+pl)/2; }
@@ -3280,9 +3385,9 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
         const snug=!boxes.length || boxes.some(q=>((q.x+q.w+GAP===b.x||b.x+b.w+GAP===q.x) && ovY(q) && (q.y===b.y||q.y+q.h===b.y+b.h||q.y+q.h/2===b.y+b.h/2))
                                                || ((q.y+q.h+GAP===b.y||b.y+b.h+GAP===q.y) && ovX(q) && (q.x===b.x||q.x+q.w===b.x+b.w||q.x+q.w/2===b.x+b.w/2)));
         const cy=b.y+b.h/2, cx=b.x+b.w/2, away = V.face==='up'?ay>cy : V.face==='down'?ay<cy : V.face==='left'?ax>cx : V.face==='right'?ax<cx : false;
-        opts.push([d+(snug?0:12)+(lined?0:4)+(V.pen||0)+(away?6:0), vi, ox, oy, b]); } });
-    opts.sort((a,b)=>a[0]-b[0]);
-    for (const [,vi,ox,oy,b] of opts){
+        opts.push([d+(snug?0:12)+(lined?0:4)+(V.pen||0)+(away?6:0), vi, ox, oy, b]); } } }
+    yield; opts.sort((a,b)=>a[0]-b[0]);
+    for (const [,vi,ox,oy,b] of opts){ if (mapDue()) yield;
       const V=variants[vi], parts=V.parts.map(r=>({...r,x:r.x+ox,y:r.y+oy})), rr=(V.ranges||[]).map(r=>({...r,x:r.x+ox,y:r.y+oy}));
       if (!parts.every(onLand) || !rr.every(onLand)) continue;            // plots and ranges on your land
       const pb=bboxOf(parts), pad={x:pb.x-GAP,y:pb.y-GAP,w:pb.w+2*GAP,h:pb.h+2*GAP};
@@ -3296,9 +3401,9 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
   };
   // The power grid: one block like a unit's, any way round (the line across first), a walkway all round it
   let pw=null;
-  const putPower=()=>{ const V=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, pen:k%2?1:0, parts:blockParts(B)}; }), got=place(V, ()=>true);
+  const putPower=function*(){ const V=[0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, pen:k%2?1:0, parts:blockParts(B)}; }), got=yield* place(V, ()=>true);
     if (got) pw=moveBlock(V[got.vi].B, got.ox, got.oy); };
-  if (power && power.first && !power.none){ putPower(); if (!pw && power.must) return null; }
+  if (power && power.first && !power.none){ yield* putPower(); if (!pw && power.must) return null; }
   // Units: one climate group at a time, each unit beside its group and its crops beside the same crops
   const placed=[]; let unplaced=0; const F=fieldAim();
   const order=groupOrder(real.map(u=>({u, G:geomOf(u,'clean')})), e=>e.G.cores.length*1000+e.G.plots.length);
@@ -3306,18 +3411,18 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
     const zk=u.zone.key, vars=[0,1,2,3].map(k=>{ const R=rotGeom(G,k); return {R, pen:k%2?1:0, cc:F.cropCentres(R.plots), zk,
       parts:[...R.cores.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...R.plots.map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk})), ...(R.guests||[]).map(q=>({x:q.x,y:q.y,w:q.s,h:q.s,zk}))],
       ranges:R.ranges.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h,zk:q.zk,unit:q.unit}))}; });
-    const got=place(vars, null, {at:F.anchor(u,ax,ay), pull:F.pull});
+    const got=yield* place(vars, null, {at:F.anchor(u,ax,ay), pull:F.pull});
     if (!got){ unplaced++; continue; }
     const R=vars[got.vi].R;
     placed.push({u, cores:R.cores.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), ranges:got.rr, plots:R.plots.map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy})), guests:(R.guests||[]).map(q=>({...q,x:q.x+got.ox,y:q.y+got.oy}))});
     const last=placed[placed.length-1]; F.add(u, last.plots, last.cores);
     for (const q of last.cores) if (q.face) solid.push(coreFront(q));   // keep the worker's tile clear
   }
-  if (power && !power.first && !power.none) putPower();
+  if (power && !power.first && !power.none) yield* putPower();
   if (power && !pw){ if (power.must) return null; things=things.concat(power.fallback); }
   // Open-ground plots: one field of their own beside the units if it fits, else one tidy block per crop (Woodland first)
   const open=[]; let openLeft=0, openBox=null;
-  { const got=place(openBlocks(openPlots).map(V=>({parts:V.parts.map(q=>({...q}))})));
+  { const got=yield* place(openBlocks(openPlots).map(V=>({parts:V.parts.map(q=>({...q}))})));
     if (got){ for (const r of got.parts) open.push({x:r.x, y:r.y, s:r.s, p:r.p}); openBox=bboxOf(got.parts); solid.push(openBox); } }
   const groups=openBox ? [] : openPlots.slice().sort((a,b)=>(b.crop.kind==='wood')-(a.crop.kind==='wood') || b.plots-a.plots);
   const blockOf=(n,s,cols)=>{ const parts=[]; for (let i=0;i<n;i++) parts.push({x:(i%cols)*s, y:Math.floor(i/cols)*s, w:s, h:s}); return parts; };
@@ -3326,7 +3431,7 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
     while (left>0){
       let n=left, got=null;
       while (n>0 && !got){ const c=Math.ceil(Math.sqrt(n)), shapes=[c, Math.max(1,Math.ceil(n/c))];
-        got=place([...new Set(shapes)].map(cols=>({parts:blockOf(n,s,cols)})));
+        got=yield* place([...new Set(shapes)].map(cols=>({parts:blockOf(n,s,cols)})));
         if (!got) n=Math.floor(n/2); }
       if (!got){ openLeft+=left; break; }
       for (const r of got.parts) open.push({x:r.x, y:r.y, s, p});
@@ -3349,13 +3454,13 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
     x=0; for (const m of B){ parts.push({x, y:hA+1, w:m.w, h:m.h, t:m.t, face:'up'}); x+=m.w+0.5; }
     const V={parts}; return [V, transpose(V)]; };
   const rowLen=list=>list.reduce((t,m)=>t+Math.max(m.w,m.h)+0.5,0)-0.5;
-  const placeGroup=list=>{
+  const placeGroup=function*(list){
     let left=list.slice();
     while (left.length){
       let n=left.length, got=null;
       while (n>0 && !got){ const sub=left.slice(0,n), aisle=sub.length>3 && rowLen(sub)>16;
         if (aisle && rowLen(sub)>48){ n=Math.ceil(n/2); continue; }               // keep each row to about 24 tiles
-        got=place(aisle ? aisleVariants(sub) : rowVariants(sub), ()=>true); if (!got) n=Math.floor(n/2); }
+        got=yield* place(aisle ? aisleVariants(sub) : rowVariants(sub), ()=>true); if (!got) n=Math.floor(n/2); }
       if (!got){ missed.push(left[0]); left=left.slice(1); continue; }   // that one doesn't fit: try the rest
       const used=new Set();
       for (const r of got.parts){ builds.push({...r.t, w:r.w, h:r.h, x:r.x, y:r.y, inClimate:null, face:r.face}); used.add(r.t); }
@@ -3367,30 +3472,30 @@ function planHomelandClean(real, openPlots, land, edge, things, power){
     const want=CLIM_ZONE[one.clim], okR=ranges.filter(r=>r.zk===want);
     const one1=ps=>ps.every(q=>{ const inR=ranges.filter(r=>hit(q,r)); return inR.length===1 && okR.includes(inR[0]); });
     // mostly inside a matching range with a walkway, else the free spot most inside one
-    let got = okR.length ? place([{parts:[{x:0,y:0,w:one.w,h:one.h}]}], ps=>one1(ps) && ps.every(q=>okR.some(R=>ovArea(q,R)>=0.75*q.w*q.h))) : null;
+    let got = okR.length ? (yield* place([{parts:[{x:0,y:0,w:one.w,h:one.h}]}], ps=>one1(ps) && ps.every(q=>okR.some(R=>ovArea(q,R)>=0.75*q.w*q.h)))) : null;
     if (!got && okR.length){ let best=null;                // no room with a walkway: the free spot most inside a matching range
-      for (const R of okR) for (let x=Math.floor(R.x-one.w+1); x<R.x+R.w; x+=0.5) for (let y=Math.floor(R.y-one.h+1); y<R.y+R.h; y+=0.5){
+      for (const R of okR) for (let x=Math.floor(R.x-one.w+1); x<R.x+R.w; x+=0.5){ if (mapDue()) yield; for (let y=Math.floor(R.y-one.h+1); y<R.y+R.h; y+=0.5){
         const r={x,y,w:one.w,h:one.h}; if (!onLand(r) || solid.some(q=>hit(r,q))) continue;
         const inR=ranges.filter(q=>hit(r,q)); if (inR.length!==1 || inR[0]!==R) continue;
-        const ov=ovArea(r,R); if (!best || ov>best.ov+1e-9) best={r,ov}; }
+        const ov=ovArea(r,R); if (!best || ov>best.ov+1e-9) best={r,ov}; } }
       if (best){ solid.push(best.r); got={parts:[best.r]}; } }
     let inClimate = !!got;
-    if (!got && want!=='lamp') got=place([{parts:[{x:0,y:0,w:one.w,h:one.h}]}]);
+    if (!got && want!=='lamp') got=yield* place([{parts:[{x:0,y:0,w:one.w,h:one.h}]}]);
     if (!got){ missed.push(one); continue; }
     builds.push({...one, x:got.parts[0].x, y:got.parts[0].y, inClimate});
   }
   const plain=things.filter(t=>!t.clim);
   const big=plain.filter(t=>!SMALL(t)); let small=plain.filter(SMALL).sort((a,b)=>a.key.localeCompare(b.key));
-  if (big.length) placeGroup(big);
+  if (big.length) yield* placeGroup(big);
   // small machines tuck into the nooks between units, plots, the power grid and the big machines; the rest make rows
   if (small.length){ const frontOf=b=>({up:{x:b.x,y:b.y-1,w:b.w,h:1}, down:{x:b.x,y:b.y+b.h,w:b.w,h:1}, left:{x:b.x-1,y:b.y,w:1,h:b.h}, right:{x:b.x+b.w,y:b.y,w:1,h:b.h}})[b.face];
     const sq=q=>({x:q.x,y:q.y,w:q.s,h:q.s});
     const pieces=[...placed.flatMap(u=>[...u.cores,...u.plots,...(u.guests||[])].map(sq)), ...open.map(sq), ...(pw?blockParts(pw):[]), ...builds];
     const walls=[...placed.flatMap(u=>u.cores.filter(q=>q.face).map(q=>coreFront(q))), ...builds.filter(b=>b.face).map(frontOf), ...(pw?[blockLine(pw)]:[])];
-    const T=tuckInto(N, own, pieces, walls, small, [ax,ay]);
+    const T=yield* tuckInto(N, own, pieces, walls, small, [ax,ay]);
     for (const m of T.placed){ builds.push({...m.t, x:m.x, y:m.y, w:m.w, h:m.h, inClimate:null, face:m.face, tucked:true}); solid.push({x:m.x,y:m.y,w:m.w,h:m.h}, m.fr); }
     small=T.left; }
-  if (small.length) placeGroup(small);
+  if (small.length) yield* placeGroup(small);
   if (pw) builds.push(...blockBuilds(pw));
   return addFacing({placed, open, openBox, unplaced, openLeft, N, builds, missed, ax, ay, power:pw});
 }
@@ -3443,7 +3548,7 @@ const LBL='font-weight="700" fill="var(--ink)" stroke="var(--panel)" stroke-widt
 // free spot closest to the block's border (clockwise from the top-left on ties), so edges fill first, then the next
 // band in, and the middle fills last. Machines may sit in free space inside a range. The smallest block that holds
 // everything wins. Falls back to Clean grid when even that won't fit your land.
-function planHomelandSquare(real, openPlots, land, edge, things, power){
+function* planHomelandSquare(real, openPlots, land, edge, things, power){
   const N=4*edge, own=(x,y)=>{ const px=Math.floor(x/edge), py=Math.floor(y/edge); return px>=0&&py>=0&&px<4&&py<4&&land[py*4+px]; };
   const S=new Int32Array((N+1)*(N+1)); for (let y=0;y<N;y++) for (let x=0;x<N;x++) S[(y+1)*(N+1)+x+1]=(own(x,y)?1:0)+S[y*(N+1)+x+1]+S[(y+1)*(N+1)+x]-S[y*(N+1)+x];
   const onLand=r=>{ const x0=Math.floor(r.x+1e-9), y0=Math.floor(r.y+1e-9), x1=Math.ceil(r.x+r.w-1e-9), y1=Math.ceil(r.y+r.h-1e-9);
@@ -3474,7 +3579,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
   const pTurns=power ? [0,1,2,3].map(k=>{ const B=turnBlock(power,k); return {B, parts:blockParts(B)}; }) : [];
   const sens=p=>p.crop.temp!==0 || p.crop.light;        // open-ground crops that must stay out of every range
 
-  const attempt=(W,H,strict)=>{
+  const attempt=function*(W,H,strict){ yield;
     const cw=i=>fits[i]?fits[i].f.w:0, ch=i=>fits[i]?fits[i].f.h:0;
     if (cw(0)+cw(1)>W || cw(3)+cw(2)>W || ch(0)+ch(3)>H || ch(1)+ch(2)>H) return null;
     // the block's spot on your land, nearest the middle of it
@@ -3553,13 +3658,13 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
     const better=(a,b)=>!b || a[2]<b[2]-1e-9 || (Math.abs(a[2]-b[2])<1e-9 && a[3]<b[3]);
     // other units: the best turn's first good spot. Once units of its setting are down, any spot within a tile of the
     // border depth it can reach will do, and the one nearest its group (and the same crops) wins.
-    for (const e of rest){ let best=null; const g=FA.anchor(e.u, null, null);
+    for (const e of rest){ yield; let best=null; const g=FA.anchor(e.u, null, null);
       if (g[0]===null){
-        for (const r of e.rots){ const o=r.bb; for (const s of spots(o.w,o.h)){ if (best && !better(s,best.s)) break;
+        for (const r of e.rots){ const o=r.bb; for (const s of spots(o.w,o.h)){ if (mapDue()) yield; if (best && !better(s,best.s)) break;
             const ox=s[0]-o.x, oy=s[1]-o.y; if (unitOK(e.u,r.R,ox,oy)){ best={s,R:r.R,ox,oy}; break; } } } }
       else { const cand=[];
         for (const r of e.rots){ const o=r.bb, cc=FA.cropCentres(r.R.plots); let lim=Infinity;
-          for (const s of spots(o.w,o.h)){ if (s[2]>lim+1e-9) break;
+          for (const s of spots(o.w,o.h)){ if (mapDue()) yield; if (s[2]>lim+1e-9) break;
             const ox=s[0]-o.x, oy=s[1]-o.y; if (!unitOK(e.u,r.R,ox,oy)) continue;
             if (lim===Infinity) lim=s[2]+1;
             const pl=FA.pull(cc,ox,oy), d=Math.hypot(s[0]+o.w/2-g[0], s[1]+o.h/2-g[1]);
@@ -3576,8 +3681,8 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
       if (!best) return null;
       pw=moveBlock(best.B, best.s[0], best.s[1]); for (const r of blockParts(pw)) fill(r); builds.push(...blockBuilds(pw)); }
     // buildings that need a climate: a free spot touching one matching range (most inside it)
-    for (const t of climB){ const want=CLIM_ZONE[t.clim], okR=ranges.filter(r=>r.zk===want); let got=null, bo=0;
-      for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (const [x,y] of spots(w,h)){ const r={x,y,w,h};
+    for (const t of climB){ yield; const want=CLIM_ZONE[t.clim], okR=ranges.filter(r=>r.zk===want); let got=null, bo=0;
+      for (const [w,h] of t.w===t.h?[[t.w,t.h]]:[[t.w,t.h],[t.h,t.w]]) for (const [x,y] of spots(w,h)){ if (mapDue()) yield; const r={x,y,w,h};
         if (occ(r)) continue; const inR=ranges.filter(q=>hit(r,q)); if (inR.length!==1 || !okR.includes(inR[0])) continue;
         const ov=ovArea(r,inR[0]); if (ov>bo+1e-9 && pickFace(r)){ bo=ov; got=r; } }
       let inClimate=!!got;
@@ -3622,10 +3727,10 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
         if (!got) break;
         putPlots(got.parts, got.sp[0], got.sp[1]); left-=n; }
       for (let i=0;i<left;i++) (s===4?looseW:looseF).push(p); }
-    for (const t of plainB.filter(t=>!SMALL(t))) if (!edgeOne(t)) return null;
+    for (const t of plainB.filter(t=>!SMALL(t))){ yield; if (!edgeOne(t)) return null; }
     // small machines tuck into the nooks between units, the power grid and the big machines (they stay put there);
     // any that find none go along the edges like the rest
-    { const T=tuckInto(N, (x,y)=>x>=X0 && x<X1 && y>=Y0 && y<Y1, all, [...fronts, ...(pw?[blockLine(pw)]:[])], plainB.filter(SMALL), [X0+W/2, Y0+H/2], {x:X0, y:Y0, w:W, h:H});
+    { const T=yield* tuckInto(N, (x,y)=>x>=X0 && x<X1 && y>=Y0 && y<Y1, all, [...fronts, ...(pw?[blockLine(pw)]:[])], plainB.filter(SMALL), [X0+W/2, Y0+H/2], {x:X0, y:Y0, w:W, h:H});
       for (const m of T.placed){ const r={x:m.x, y:m.y, w:m.w, h:m.h}; fill(r); reserve(m.fr); builds.push({...m.t, ...r, inClimate:null, face:m.face, tucked:true}); }
       for (const t of T.left) if (!edgeOne(t)) return null; }
     // open ground left over: plot by plot along the edges
@@ -3640,7 +3745,7 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
       const g=0.25, ring=[{x:r.x-g,y:r.y,w:g,h:r.h},{x:r.x+r.w,y:r.y,w:g,h:r.h},{x:r.x,y:r.y-g,w:r.w,h:g},{x:r.x,y:r.y+r.h,w:r.w,h:g}];
       return ring.some(q=>occ(q)); };
     for (let round=0; round<3; round++){ let moved=false;
-      for (const b of builds.filter(b=>b.inClimate===null && b.body).sort((a,c)=>depth(c.body)-depth(a.body))){
+      for (const b of builds.filter(b=>b.inClimate===null && b.body).sort((a,c)=>depth(c.body)-depth(a.body))){ yield;
         const d0=depth(b.body); if (d0<1) continue;
         unfill(b.body); release(b.fr); let best=null;
         for (const [w,h] of b.w===b.h?[[b.w,b.h]]:[[b.w,b.h],[b.h,b.w]]) for (const s of spots(w,h)){ if (s[2]>d0-1+E || (best && s[2]>best.s[2]+E)) break;
@@ -3656,19 +3761,27 @@ function planHomelandSquare(real, openPlots, land, edge, things, power){
   const minS=Math.max(8, Math.ceil(Math.sqrt(total)));
   const sizes=[]; for (let W=minS; W<=N; W++) for (let H=minS; H<=N; H++) if (Math.max(W,H)/Math.min(W,H)<=1.6) sizes.push([W,H, W*H*(1+0.6*Math.abs(W-H)/Math.max(W,H))]);
   sizes.sort((a,b)=>a[2]-b[2]);
-  const t0=Date.now();
+  const t0=mapNow();
   // straight rows first, letting the block grow up to half again; only then pack it as tight as it goes
   const minA=sizes.length ? sizes[0][0]*sizes[0][1] : 0;
-  for (const [W,H] of sizes){ if (W*H>minA*1.5 || Date.now()-t0>1800) break; const R=attempt(W,H,true); if (R) return R; }
-  for (const [W,H] of sizes){ if (Date.now()-t0>3500) break; const R=attempt(W,H,false); if (R) return R; }
-  const H=withPower(pw=>planHomelandClean(real, openPlots, land, edge, things, pw), power); H.squareFallback=true; return H;
+  for (const [W,H] of sizes){ if (W*H>minA*1.5 || mapNow()-t0>1800) break; const R=yield* attempt(W,H,true); if (R) return R; }
+  for (const [W,H] of sizes){ if (mapNow()-t0>3500) break; const R=yield* attempt(W,H,false); if (R) return R; }
+  const H=yield* withPower(pw=>planHomelandClean(real, openPlots, land, edge, things, pw), power); H.squareFallback=true; return H;
 }
 
 // ---------- Layout tab ----------
 function renderLayout(){
   if (!lastPlan || !lastPlan.real) return;
-  if ($('pane-layout').hidden){ lastPlan.layoutStale=true; return; }   // drawn when you open the tab
-  lastPlan.layoutStale=false;
+  lastPlan.layoutStale=true; if ($('pane-layout').hidden) return;   // drawn when you open the tab (stale until it's drawn)
+  renderLayout0(); lastPlan.layoutStale=false;
+}
+// Changing the view, style, land or buildings draws the tab again in the background (a new map takes a moment);
+// the one on show stays until then
+const redrawLayout = () => lpTask('view', renderLayout);
+// A tab that's out of date when you open it is drawn the same way, and says so meanwhile rather than show an older plan
+function redrawTab(k){ const stale=k==='plan' ? lastPlan.simpleStale : lastPlan.layoutStale, t=lpTask('view', k==='plan' ? renderSimple : renderLayout);
+  if (stale && (!t || LPW.task===t)) (k==='plan' ? $('simplePlan') : $('pane-layout')).innerHTML=`<p class="note">${k==='plan'?'Drawing your plan':'Drawing the map'}…</p>`; }
+function renderLayout0(){
   const {real, best, o, colorOf}=lastPlan, style=['packed','square'].includes(state.layoutStyle)?state.layoutStyle:'clean';
   const cards=[]; const cnt={heat:0,cool:0,lamp:0}, lastOf={};
   for (const u of real){
@@ -3731,7 +3844,8 @@ function fillWorth(w){
     el.title='The plan worked out again with one fewer '+NAME[k]+', its Aniimo free for other work.'; });
 }
 function wireLayoutSeg(){
-  $('pane-layout').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ if (b.dataset.style) state.layoutStyle=b.dataset.style; if (b.dataset.view) state.layoutView=b.dataset.view; save(); renderLayout(); });
+  $('pane-layout').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ if (b.dataset.style) state.layoutStyle=b.dataset.style; if (b.dataset.view) state.layoutView=b.dataset.view; save();
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); redrawLayout(); });
 }
 // Owned land plots: your ticks, or the first ones your RV opens
 // In-game plot number at each square of the 4x4 grid, top-left first (plot N opens at RV N)
@@ -3739,9 +3853,10 @@ const SHORT={gen:'Gen',mill:'Mill',table:'Table',claw:'Claw',dryer:'Dryer',pot:'
 const PLOT_NO=[13,14,15,16, 12,7,8,9, 11,4,3,6, 10,2,1,5];
 function landOwned(){ if (Array.isArray(state.land) && state.land.length===16) return state.land.slice();
   const rv=Math.max(1, int('rv')); return PLOT_NO.map(n=>n<=rv); }
-function homeMapData(style){
-  const {real, best, colorOf, extras, chain}=lastPlan, land=landOwned(), edge=15;
-  const open=lastPlan.openPlots||[];
+// What the map is laid out from: the plan's units, open-ground plots and buildings, your land and the style
+function mapInputs(style, L=lastPlan){
+  const {real, best, extras, chain}=L, land=landOwned(), edge=15;
+  const open=L.openPlots||[];
   // Every building the plan uses
   const things=[], add=(key,n,clim)=>{ const M=MACH[key], sz=MACH_SIZE[key]; if (!sz) return; for (let i=0;i<n;i++) things.push({key, name:M.name, short:SHORT[key]||M.name.split(' ')[0], job:M.job, w:sz[0], h:sz[1], clim}); };
   for (const m of chain.machines){ const cl=m.steps.map(st=>st.r.clim).find(Boolean); add(m.key, Math.min(m.need, m.can), cl); }   // only what you can place
@@ -3751,7 +3866,7 @@ function homeMapData(style){
   if (best.power){ add('gen', best.power.gens); for (const [k,n] of Object.entries(best.power.eMachK||{})) add(k, n); for (const e of best.power.eExtras||[]) add(e.key, e.count); }
   { const hostedN={}; for (const u of real) for (const gu of (u.guests||[])) hostedN[gu.key]=(hostedN[gu.key]||0)+1;
     for (const [k,n] of Object.entries(hostedN)){ let left=n; for (let i=things.length-1;i>=0 && left;i--) if (things[i].key===k && things[i].clim){ things.splice(i,1); left--; } } }
-  const gs=lastPlan.gs; if (gs && gs.rv){ if (gs.rv.woodChain.length) add('bench', int('benches')); if (gs.rv.oreChain.length) add('kiln', int('kilns')); }
+  const gs=L.gs; if (gs && gs.rv){ if (gs.rv.woodChain.length) add('bench', int('benches')); if (gs.rv.oreChain.length) add('kiln', int('kilns')); }
   // Optionally fill up to every building your RV allows, so the map has room for them all; the extra ones sit idle
   if (state.allMach){ const rv=int('rv'), have={};
     for (const t of things) have[t.key]=(have[t.key]||0)+1;
@@ -3761,13 +3876,56 @@ function homeMapData(style){
   // The power grid goes down as one block, laid out as on the Power grid tab: its generators and E-mode machines come
   // out of the loose buildings (kept aside in case the block won't fit, when they're placed one by one as before)
   let power=null; const P=best.power;
-  if (P && P.gens){ const B=lastPlan._pb||(lastPlan._pb=powerBlock(P, int('rv'))), fallback=[];
+  if (P && P.gens){ const B=L._pb||(L._pb=powerBlock(P, int('rv'))), fallback=[];
     const take=key=>{ let i=things.findIndex(t=>t.key===key && !t.idle && !t.clim); if (i<0) i=things.findIndex(t=>t.key===key && !t.idle); if (i<0) i=things.findIndex(t=>t.key===key);
       if (i>=0) fallback.push(things.splice(i,1)[0]); };
     for (let i=0;i<P.gens;i++) take('gen');
     for (const t of B.list) take(t.key);
     power={...B, fallback}; }
-  const H=planHomeland(real, open, style, land, edge, things, power);
+  return [real, open, style, land, edge, things, power];
+}
+// Laid-out maps, kept by what they were laid out from, so a later pass (or going back to a plan) doesn't lay one out
+// again. Inside a background pass a map not laid out yet is started a slice at a time (mapStart) and the pass waits
+// for it like a solve; anywhere else it's laid out at once.
+const MAPC=new Map();
+let MAPJ=null;                                       // the map being laid out a slice at a time
+function mapKeep(key, v){ MAPC.delete(key); MAPC.set(key, v); if (MAPC.size>8) MAPC.delete(MAPC.keys().next().value); }
+const mapKeyOf = args => lpKey(JSON.stringify(args, (k,v)=>k==='crop' && v && typeof v==='object' ? v.id : v), 0, 0);
+function homeLayout(args){
+  const key=mapKeyOf(args), real=args[0];
+  let c=MAPC.get(key);
+  if (c) mapKeep(key, c);
+  else if (LP_ASYNC){ mapStart(key, args); throw LP_PENDING; }
+  else { c=mapDone(planHomeland(...args), real); mapKeep(key, c); }
+  if (c.err) throw c.err;
+  // a map kept from an earlier pass points at that pass's units: point it at this one's, and leave the kept one as it was
+  const H=c.H; return {...H, placed:H.placed.map((p,i)=>({...p, u:real[c.idx[i]]||p.u})), missed:H.missed.slice()};
+}
+const mapDone = (H, real) => ({H, idx:H.placed.map(p=>real.indexOf(p.u))});
+function mapStart(key, args){
+  if (MAPJ && MAPJ.key===key){ MAPJ.task=LPW.task; return; }   // already on it
+  const J={key, real:args[0], gen:planHomelandG(...args), used:0, t:0, task:LPW.task, t0:performance.now()};
+  MAPJ=J; mapLater(J);
+}
+// A slice at a time: about 12 ms of layout, then the page gets a turn (a message rather than a timer, which browsers
+// slow down when they come in a row)
+const MAPCH = typeof MessageChannel==='function' ? new MessageChannel() : null, MAPQ=[];
+if (MAPCH) MAPCH.port1.onmessage=()=>{ const J=MAPQ.shift(); if (J) mapSlice(J); };
+function mapLater(J){ if (MAPCH){ MAPQ.push(J); MAPCH.port2.postMessage(0); } else setTimeout(()=>mapSlice(J), 0); }
+function mapSlice(J){
+  if (MAPJ!==J) return;                              // dropped for a newer one
+  const t0=performance.now(); J.t=t0; MAP_ACTIVE=J; let r=null, err=null;
+  try { do r=J.gen.next(); while (!r.done && performance.now()-t0<12); }
+  catch(e){ err=e; }
+  finally { MAP_ACTIVE=null; J.used+=performance.now()-t0; }
+  if (!err && !r.done){ mapLater(J); progTick(); return; }
+  MAPJ=null; mapKeep(J.key, err ? {err} : mapDone(r.value, J.real));
+  if (PROG.t && PROG.t===J.task){ PROG.mapMs+=J.used; PROG.mapWall+=performance.now()-J.t0; }
+  if (LPW.task && LPW.task===J.task) lpPass(LPW.task);
+}
+function homeMapData(style){
+  const {colorOf}=lastPlan, args=mapInputs(style), [real, , , land, edge, , power]=args;
+  const H=homeLayout(args);
   if (H.power) for (const t of H.power.missed) H.missed.push(t);
   { const shown=new Set(H.placed.map(p=>p.u)); for (const u of real) if (!shown.has(u)) for (const gu of (u.guests||[])) H.missed.push({name:MACH[gu.key].name}); }
   const warn=[]; if (H.missed.length) warn.push(`No room for: ${[...new Set(H.missed.map(t=>t.name))].join(', ')}. Tick more land.`);
@@ -3794,8 +3952,9 @@ function renderHomeMap(seg, style){
       <div class="legend">${Object.values(legend).map(p=>`<span><span class="sw" style="background:var(${colorOf(p)})"></span>${p.crop.name}</span>`).join('')}${H.power?`<span><span class="sw" style="background:var(--j-lightning)"></span>Crackle Generator${H.power.poles.length?', Power Pole':''}</span><span>${PWR_SW}Powered area</span>`:''}</div>
       ${H.builds.length?`<p class="note">▲ marks each machine's front, where its worker stands. Turn it to match in build mode.${H.builds.some(b=>b.faceBlocked)?' Fronts that touch something still work; the worker just stands inside it.':''}${H.power?` The power grid is laid out as on the Power grid tab: the machines in it with no ▲ go on E-mode, so they need no worker and can touch.`:''}</p>`:''}</div></div>`;
   wireLayoutSeg();
-  $('allMach').onchange=e=>{ state.allMach=e.target.checked; save(); renderLayout(); };
-  $('pane-layout').querySelectorAll('.landpick button').forEach(b=>b.onclick=()=>{ const l=landOwned(); l[+b.dataset.plot]=!l[+b.dataset.plot]; state.land=l; save(); renderLayout(); });
+  $('allMach').onchange=e=>{ state.allMach=e.target.checked; save(); redrawLayout(); };
+  $('pane-layout').querySelectorAll('.landpick button').forEach(b=>b.onclick=()=>{ const l=landOwned(); l[+b.dataset.plot]=!l[+b.dataset.plot]; state.land=l; save();
+    b.setAttribute('aria-pressed', String(l[+b.dataset.plot])); redrawLayout(); });
 }
 
 // ---------- Field diagram ----------
@@ -4435,8 +4594,9 @@ function prepare(){
   } else o.slots=null;
   return {o, warnings, reqs, fillers, reqFarm, reqWood, ctx, chain, chainMines, gs};
 }
+// One pass of a plan (replan() runs it in the background); called straight, it plans on the page at once
 function run(){
-  if (!LP_ASYNC && LPW.task && LPW.task.kind==='plan') LPW.task=null;   // planning straight away replaces one waiting in the background
+  if (!LP_ASYNC && LPW.task && LPW.task.kind==='plan'){ const t=LPW.task; LPW.task=null; progEnd(t, true); }   // planning straight away replaces one waiting in the background
   save();
   if (LP.state==='loading'){ LP.pending=true; return; }
   if (!LP.exact && !window.solver){ $('summary').innerHTML='<p class="err">The planner couldn\'t load its solver. Check your connection and reload the page.</p>'; return; }
@@ -4451,6 +4611,8 @@ function run(){
     for (let i=0;i<extras.length;i++){ const e=extras[i]; if (!e.r.clim) continue; if ((hostedN[e.key]||0)>0){ hostedN[e.key]--; continue; }
       const f=e.coin>0 ? e.coinOut/e.coin : 0; extras[i]={...e, coin:e.coinOut, perHour:e.perHour*f, outside:true, outF:f}; } }
   const extrasCut=o.extraOpts.reduce((t,e)=>t+e.free,0)-extras.length-((best.power&&best.power.eExtras)||[]).reduce((t,e)=>t+e.count,0);
+  // the map, when a tab on show draws it, is laid out before anything changes, so the plan shows up all at once
+  if (LP_ASYNC && mapShown()) homeLayout(mapInputs(mapStyle(), {best, chain, gs, extras, real:lay.real, openPlots:lay.openLeft}));
   lastPlan={best,o,chain,gs,ctx,extras,evSet:evCraftSet(ctx, o)};
   { const evItems=new Set(EV_CROPS().map(c=>CROP_ITEM[c.id])), seedsH=evSeedsUsed(best)/24, outOfSeeds=o.evSeedH!==undefined && seedsH>=o.evSeedH-1e-6;
     // (a sliver short isn't worth a whole plot more: say how much of the need it is)
@@ -4684,9 +4846,9 @@ function run(){
   const av=(state.avoid||[]).map(id=>PROC.find(r=>r.id===id)).filter(Boolean);
   if (av.length) mh=`<p class="note">Not using: ${av.map(r=>`<button type="button" class="chipbtn" data-unavoid="${r.id}" title="Use again">${r.n} · ${MACH[r.m].name} Lv ${r.l} ✕</button>`).join(' ')}</p>`+mh;
   $('pane-mach').innerHTML=mh; wireGenNote();
-  $('pane-mach').querySelectorAll('select[data-item]').forEach(el=>el.onchange=()=>{ const rf=state.recipeFor||(state.recipeFor={}); if (el.value) rf[el.dataset.item]=el.value; else delete rf[el.dataset.item]; renderProducts(); run(); });
-  $('pane-mach').querySelectorAll('button[data-avoid]').forEach(b=>b.onclick=()=>{ const a=new Set(state.avoid||[]); a.add(b.dataset.avoid); state.avoid=[...a]; renderProducts(); run(); });
-  $('pane-mach').querySelectorAll('button[data-unavoid]').forEach(b=>b.onclick=()=>{ state.avoid=(state.avoid||[]).filter(x=>x!==b.dataset.unavoid); renderProducts(); run(); });
+  $('pane-mach').querySelectorAll('select[data-item]').forEach(el=>el.onchange=()=>{ const rf=state.recipeFor||(state.recipeFor={}); if (el.value) rf[el.dataset.item]=el.value; else delete rf[el.dataset.item]; renderProducts(); replan(); });
+  $('pane-mach').querySelectorAll('button[data-avoid]').forEach(b=>b.onclick=()=>{ const a=new Set(state.avoid||[]); a.add(b.dataset.avoid); state.avoid=[...a]; renderProducts(); replan(); });
+  $('pane-mach').querySelectorAll('button[data-unavoid]').forEach(b=>b.onclick=()=>{ state.avoid=(state.avoid||[]).filter(x=>x!==b.dataset.unavoid); renderProducts(); replan(); });
 
   // ----- Aniimo tab -----
   // Machines that don't run all the time share one pool of workers per job; everything else keeps its own worker
@@ -4930,8 +5092,8 @@ const setHdrH=()=>document.documentElement.style.setProperty('--hdr-h', document
 new ResizeObserver(setHdrH).observe(document.querySelector('.hdr'));
 // The checklist sits beside the map on wider screens, so only phones show it as a view of its own
 function selectTab(t){ if (t==='over' && !isPhone()) t='layout'; document.body.classList.toggle('view-over', t==='over'); document.body.classList.toggle('view-plan', t==='plan');
-  for (const k of TABS){ const on=k===t; $('tab-'+k).setAttribute('aria-selected',on); $('tab-'+k).tabIndex=on?0:-1; $('pane-'+k).hidden=!on; } state.tab=t; save(); if (t==='layout' && lastPlan && lastPlan.layoutStale) renderLayout();
-  if (t==='plan' && lastPlan && PLAN_STYLE!==state.layoutStyle) renderSimple(); }   // the Plan's map follows the style picked on the Map
+  for (const k of TABS){ const on=k===t; $('tab-'+k).setAttribute('aria-selected',on); $('tab-'+k).tabIndex=on?0:-1; $('pane-'+k).hidden=!on; } state.tab=t; save(); if (t==='layout' && lastPlan && lastPlan.layoutStale) redrawTab('layout');
+  if (t==='plan' && lastPlan && (lastPlan.simpleStale || PLAN_STYLE!==state.layoutStyle)) redrawTab('plan'); }   // the Plan's map follows the style picked on the Map
 for (const k of TABS) $('tab-'+k).onclick=()=>{ setSetup(false,false); selectTab(k); };
 document.querySelector('[role=tablist]').addEventListener('keydown',e=>{ const i=TABS.indexOf(state.tab);
   const T=TABS.filter(k=>$('tab-'+k).offsetParent!==null), j=Math.max(0,T.indexOf(state.tab));
@@ -4972,7 +5134,7 @@ $('copyCode').onclick=async()=>{
 // A saved setup (from a code or a file): checked and rebuilt from known values before use
 function loadSetup(d){ if(!d||typeof d!=='object'||!d.form||!d.state||typeof d.form!=='object') throw 0;
   state=cleanState(d.state);
-  $('rv').value=String(Math.max(1,Math.min(MAX_RV,parseInt(d.form.rv)||12))); buildSelects(); writeForm(PRISTINE); writeForm(d.form); migrateForm(d.form); applyMode(); refreshInputs(); run(); }
+  $('rv').value=String(Math.max(1,Math.min(MAX_RV,parseInt(d.form.rv)||12))); buildSelects(); writeForm(PRISTINE); writeForm(d.form); migrateForm(d.form); applyMode(); refreshInputs(); replan(); }
 $('loadCode').onclick=async()=>{
   try{ loadSetup(await decodeSetup($('codeIn').value)); $('loadMsg').textContent='Loaded.'; }
   catch(e){ $('loadMsg').textContent="That code didn't work. Copy the whole code and try again."; }
@@ -4986,14 +5148,14 @@ $('loadFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if (!f) r
   if (f.size>2e6){ $('copyMsg').textContent='That file is too big to be a setup.'; return; }
   f.text().then(t=>{ try{ loadSetup(JSON.parse(t)); $('copyMsg').textContent='Loaded '+f.name.replace(/[<>&"']/g,'')+'.'; } catch(err){ $('copyMsg').textContent="That file isn't a setup from this planner."; } })
    .finally(()=>{ e.target.value=''; }); };
-$('resetAll').onclick=()=>{ if (!confirm('Start over with a fresh setup? Your Aniimo list and orders stay.')) return; const mine={roster:state.roster, orders:state.orders, event:state.event}; state={...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...mine}; writeForm(PRISTINE); $('rv').value='12'; maxAll(); for (const [k,v] of Object.entries(DEFAULTS)) if(k!=='rv') $(k).value=v; refreshInputs(); run(); selectTab('over'); $('loadMsg').textContent='Back to the example.'; };
+$('resetAll').onclick=()=>{ if (!confirm('Start over with a fresh setup? Your Aniimo list and orders stay.')) return; const mine={roster:state.roster, orders:state.orders, event:state.event}; state={...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...mine}; writeForm(PRISTINE); $('rv').value='12'; maxAll(); for (const [k,v] of Object.entries(DEFAULTS)) if(k!=='rv') $(k).value=v; refreshInputs(); replan(); selectTab('over'); $('loadMsg').textContent='Back to the example.'; };
 
 // ---------- Simple mode ----------
 let RUN_T=0;
-// Simple re-plans as soon as an answer changes
-function scheduleRun(){ clearTimeout(RUN_T); const sp=$('simplePlan');
-  if (sp && SIMPLE() && !sp.querySelector('.sp-working')) sp.insertAdjacentHTML('afterbegin','<p class="note sp-working" role="status">Working out your plan…</p>');
-  RUN_T=setTimeout(()=>lpTask('plan', run), 60); }
+// Every plan is worked out in the background: the page keeps working meanwhile, and a bar shows how far it's got
+function replan(){ clearTimeout(RUN_T); RUN_T=0; lpTask('plan', run); }
+// Simple re-plans as soon as an answer changes, after a moment, so a few clicks in a row plan once
+function scheduleRun(){ clearTimeout(RUN_T); RUN_T=setTimeout(replan, 60); }
 const EV_CROPS = () => CROPS.filter(c=>c.event===SEASON_KEY);
 const evLive = () => { const now=Date.now(); return now>=EVENT.start && now<=EVENT.end; };
 // The climate unit a season crop grows in (null when it needs none), and how to say it
@@ -5211,6 +5373,7 @@ function syncPlanTicks(){ const box=$('simplePlan'), done=state.done||{}; if (!b
 function renderSimple(){
   const box=$('simplePlan'); if (!box) return;
   const L=lastPlan; if (!L || !L.best){ box.innerHTML='<p class="note">Working out your plan…</p>'; return; }
+  L.simpleStale=true; if ($('pane-plan').hidden) return;   // drawn when you open the tab (stale until it's drawn)
   const {best, gs}=L, done=state.done||(state.done={});
   const steps=planSteps(L);
   const sw=c=>`<span class="sp-sw" aria-hidden="true" style="background:var(${c})"></span>`;
@@ -5244,17 +5407,18 @@ function renderSimple(){
   const stepHtml=(s,i)=>`<section class="sp-step" aria-labelledby="sp-${s.id}"><div class="sp-h"><span class="num">${i+1}</span><h3 id="sp-${s.id}">${s.title}</h3><span class="cnt" data-scnt="${s.id}"></span></div>
     ${s.intro?`<p class="sp-intro">${s.intro}</p>`:''}<div class="sp-rows${s.cols?' cols':''}">${s.items.map(row).join('')}</div></section>`;
   // the map, beside the first steps
-  let map=''; PLAN_STYLE=state.layoutStyle;
+  let map='';
   try{ const style=['packed','square'].includes(state.layoutStyle)?state.layoutStyle:'clean', M=homeMapData(style);
     if (M.land.some(Boolean)) map=`<figure class="sp-map"><h3>Where it all goes</h3><div class="mapmain">${M.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}${M.SVG}</div>
       <div class="legend">${Object.values(M.legend).map(p=>`<span><span class="sw" style="background:var(${M.colorOf(p)})"></span>${p.crop.name.replace(/ \(event\)$/,'')}</span>`).join('')}${M.H.power?`<span><span class="sw" style="background:var(--j-lightning)"></span>Crackle Generator${M.H.power.poles.length?', Power Pole':''}</span><span>${PWR_SW}Powered area</span>`:''}</div>
-      <figcaption class="note">The small triangle on each building marks its front, where its Aniimo stands.${M.H.power?' Machines in the power grid with no triangle go on E-mode: they need no Aniimo.':''} Tap the map to zoom in.</figcaption></figure>`; }catch(e){ map=''; }
+      <figcaption class="note">The small triangle on each building marks its front, where its Aniimo stands.${M.H.power?' Machines in the power grid with no triangle go on E-mode: they need no Aniimo.':''} Tap the map to zoom in.</figcaption></figure>`; }catch(e){ if (e===LP_PENDING) throw e; map=''; }
   const top=steps.filter(s=>s.id==='c'||s.id==='p'), rest=steps.filter(s=>s.id!=='c'&&s.id!=='p');
   box.innerHTML=`<section class="sp-hero" aria-labelledby="spHead"><h2 id="spHead">${esc(head)}</h2><div class="sp-stats">${stats}</div>${why?`<p class="sp-why">${esc(why)}</p>`:''}</section>
     <div class="sp-top"><div class="sp-col">${top.map((s,i)=>stepHtml(s,i)).join('')}</div>${map}</div>
     ${rest.map((s,i)=>stepHtml(s,i+top.length)).join('')}${evS?`<div class="sp-ev">${evCardHtml(L)}</div>`:''}`;
   syncPlanTicks();
   box.querySelectorAll('input[data-sdone]').forEach(cb=>cb.onchange=()=>setDone(cb.dataset.sdone, cb.checked));
+  L.simpleStale=false; PLAN_STYLE=state.layoutStyle;
 }
 
 // ---------- Start ----------
@@ -5298,7 +5462,7 @@ function updateMbar(){ $('rvDown').disabled=int('rv')<=1; $('rvUp').disabled=int
   $('mbarText').textContent = (lastPlan && lastPlan.ctxText) ? lastPlan.ctxText : now; }
 function setMode(m){ if (state.mode===m) return; state.mode=m;
   if (m==='quick'){ quickDefaults(); maxAll(); state.land=null; simpleGoalFix(); simpleEvNormalize(); refreshInputs(); markDirty(); applyMode(); save(); scheduleRun(); return; }
-  applyMode(); save(); if (lastPlan) run(); }   // Advanced plans from every setting again
+  applyMode(); save(); if (lastPlan) replan(); }   // Advanced plans from every setting again
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 // The setup lives in a drawer: open it from the rail, the header button or the RV chip; Esc, ✕ or the shade close it
 function setSetup(open, focus=true){ document.body.classList.toggle('setup-open',open); $('scrim').hidden=!open;
@@ -5318,7 +5482,8 @@ $('addOrder').onclick=()=>{ (state.orders||(state.orders=[])).push({n:'',q:1,r:0
 $('maxAll').onclick=()=>{ maxAll(); state.land=null; refreshInputs(); markDirty(); };
 // On a phone, Update plan also folds the setup away and jumps to the results
 // Update plan also closes the drawer so the new plan is in view
-function runFromSetup(){ if (SIMPLE()){ clearTimeout(RUN_T); if (dirty) lpTask('plan', run); } else run(); if (document.body.classList.contains('setup-open')){ setSetup(false); window.scrollTo({top:0}); } }
+// (a plan already on its way picks up the latest setup in its next pass, so it carries on rather than starting over)
+function runFromSetup(){ const soon=RUN_T!==0; clearTimeout(RUN_T); RUN_T=0; if (soon || (!(LPW.task && LPW.task.kind==='plan') && (!SIMPLE() || dirty))) replan(); if (document.body.classList.contains('setup-open')){ setSetup(false); window.scrollTo({top:0}); } }
 $('runBtn').onclick=runFromSetup;
 for (const [k,[mode,label]] of Object.entries(SKINS)){ const op=document.createElement('option'); op.value=k; op.textContent=label; $('skin').appendChild(op); }
 $('skin').value=document.documentElement.getAttribute('data-skin');
@@ -5326,7 +5491,7 @@ $('skin').onchange=()=>{ const k=$('skin').value; document.documentElement.setAt
   try{ localStorage.setItem('hfp-skin', k); }catch(e){} };
 $('runBtn2').onclick=runFromSetup; $('runBtn3').onclick=runFromSetup;
 $('session').addEventListener('change',()=>{ save(); renderShop(); });
-document.addEventListener('change',e=>{ if(e.target.id==='crewLvl'){ state.crewLvl=parseInt(e.target.value); renderProducts(); run(); } });
+document.addEventListener('change',e=>{ if(e.target.id==='crewLvl'){ state.crewLvl=parseInt(e.target.value); renderProducts(); replan(); } });
 $('addProd').onclick=()=>{ (state.products||(state.products=[])).push({n:'Bread',amt:5,unit:'h'}); renderProducts(); markDirty(); };
 $('evFruitIn').addEventListener('change',e=>{ if (e.target.value!=='') setEvFruit(e.target.value); else renderEvOpts(); });
 $('evCraftIn').addEventListener('change',e=>setEvCraft(e.target.checked));
@@ -5374,6 +5539,7 @@ selectTab(SIMPLE() || !TABS.includes(state.tab) ? 'plan' : state.tab);   // Simp
 if (!restored) setSetup(true, false);   // first visit: start with the setup open
 applyMode();
 if (Date.now()>EVENT.end || !seasonCrops()) $('events').checked=false;
-startSolver().then(()=>{ run(); lpwSpawn(); });
+progStart({kind:'plan', boot:true});   // the bar is up from the start: loading the solver is part of the first plan
+startSolver().then(()=>{ lpwSpawn(); replan(); });
 </script>
 </body></html>
