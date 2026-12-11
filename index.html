@@ -768,7 +768,7 @@ body:not(.setup-open) .scrim{display:none}
           <button type="button" id="addProd">+ Add item</button>
         </header>
         <div class="rows" id="prodRows"></div>
-        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label><label class="inline"><input type="checkbox" id="preferNewIn">Prefer newer recipes <i class="tip" tabindex="0" data-tip="Orders mostly ask for what your newest recipes make. With this on, the products the plan picks lean toward each machine's newest recipes, and the crops that feed them, even when an older one pays a little more (up to 30%) or gets you to your next RV a little sooner. The coin and times shown are what the plan really makes.">?</i></label></div>
+        <div class="toggles adv"><label class="inline"><input type="checkbox" id="autoProd" checked>Craft products from crops <i class="tip" tabindex="0" data-tip="The plan picks which products to make from your crops, alongside your items above, using the machines and Aniimo your RV allows, for the most coin whatever your goal. Your items always come first. Untick to sell crops as they are.">?</i></label><label class="inline"><input type="checkbox" id="preferNewIn">Prefer newer recipes <i class="tip" tabindex="0" data-tip="Orders mostly ask for what your newest recipes make. With this on, the products the plan picks lean toward each machine's newest recipes, and the crops that feed them, even when an older one pays a little more (up to 50%) or gets you to your next RV a little sooner. The coin and times shown are what the plan really makes.">?</i></label></div>
         <details class="adv">
           <summary>RV modules for special recipes <i class="tip" tabindex="0" data-tip="Premium, Advanced and Quick recipes unlock with these RV modules. Max for RV sets them to the highest your RV allows; lower them if you haven't upgraded yet.">?</i></summary>
           <div class="in"><div class="grid">
@@ -791,7 +791,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 9:49am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 9:57am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="progcard" id="prog" hidden role="status" aria-live="polite">
@@ -1733,9 +1733,11 @@ function plan(requests, fillers, o, lp){
     V['w_'+j]=v; model.ints['w_'+j]=1; poolVars.push({name:'w_'+j, j}); }
   if (SL){ V.slk={obj: mode==='coin' ? -1e7 : -1e4, slots:-1}; }       // only if your Home can't fit even the must-haves
   (o.auto||[]).forEach((a,ai)=>{ if (o.oneRecipe ? a.steps.some(st=>!C['mr_'+st.r.id]) : Object.keys(a.mh).some(k=>!C['mt_'+k])) return;
-    // newer recipes' lean (newBonus): with a target that costs coin, its speed r counts coin, so the lean trades a little
-    // time the way it trades a little coin when coin is the goal; for wood or sand it only weighs what's made with the rest
-    const v={}; addCoin(v, a.profit); if (a.nb) v.obj+=((mode==='coin'||o.coinFirst||(mode==='target' && NC)) ? 1 : TIE)*a.profit*a.nb;
+    // Newer recipes' lean (newBonus). Going for a target that costs coin, their coin also counts that much more toward it
+    // (tCoin, in both passes): so the lean costs time only when coin is what you're waiting on, at the rate it costs coin
+    // when coin is the goal, and never takes room from the Wood or ore the target needs. The time shown is the real one.
+    const v={}; addCoin(v, a.profit);
+    if (a.nb){ const lean=a.profit*a.nb; v.obj+=((mode==='coin'||o.coinFirst) ? 1 : TIE)*lean; if (mode==='target' && NC) v.tCoin-=lean; }
     for (const [k,h] of Object.entries(a.mh)){ if (!o.oneRecipe) v['mt_'+k]=h; if (POOLED(k)){ const j=MACH[k].job; if (C['wb_'+j]) v['wb_'+j]=(v['wb_'+j]||0)-h; } }
     if (o.oneRecipe) for (const st of a.steps) v['mr_'+st.r.id]=(v['mr_'+st.r.id]||0)+st.busy;
     for (const [it,q] of Object.entries(a.crops)){ const di=allItems.indexOf(it); if (di>=0) v['dem_'+di]=-q; }
@@ -4359,8 +4361,11 @@ function goodPrice(it){ const r=PROC.find(x=>x.n===it); return r?r.p:0; }
 // each machine's newest recipes count for more when the plan picks what to make: up to NEW_BONUS more than their coin,
 // for a recipe that opened at the same RV as the newest one that machine can make, down to nothing for one that opened
 // NEW_SPAN RVs or more before it. Only the choice leans: every number the plan shows is still the real coin and time.
-// Going for an RV, the lean can cost a little time, as it can cost a little coin when coin is the goal (see plan).
-const NEW_BONUS=0.3, NEW_SPAN=6;
+// Going for an RV, the lean can cost a little time when coin is what you're waiting on (see plan). At 30% the RV 10
+// Dried Strawberries still won at RV 18; at 50% recipes that old make 5% or less of the products' coin at every level
+// tried (RV 12-24, events on and off), for 0.9% less coin on average with coin the goal, and going for the next RV
+// only RV 20 took longer (2%).
+const NEW_BONUS=0.5, NEW_SPAN=6;
 const recipeRv = r => Math.max(MACH[r.m].lv[r.l]??99, r.u.k ? MODULE_RV.kitchen[r.u.k]??99 : 0, r.u.c ? MODULE_RV.crafting[r.u.c]??99 : 0, r.u.d ? MODULE_RV.detector[r.u.d]??99 : 0);
 function newBonus(auto, ctx){
   const newest={}; for (const r of PROC) if (MACH[r.m].kind==='proc' && r.p>0 && !lockReason(r,ctx)) newest[r.m]=Math.max(newest[r.m]||0, recipeRv(r));
