@@ -791,7 +791,7 @@ body:not(.setup-open) .scrim{display:none}
       </details>
 
 
-  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 11 Dec, 9:57am</span></div>
+  <div class="dfoot"><button type="button" class="linkbtn" id="aboutBtn">About the numbers and sources</button><span class="note" id="ver">Version 12 Dec, 2:11am</span></div>
   <div class="dbar"><span class="st"><span class="clean">Plan is up to date</span><span class="dirty">Changes not applied yet</span></span><button type="button" class="primary" id="runBtn3">Update plan</button></div>
 </div>
 <div class="progcard" id="prog" hidden role="status" aria-live="polite">
@@ -1054,7 +1054,7 @@ PROC.push(
   R2('mill',6,3,81,'Pearl Powder',1,1810,[['Pearl',2]]),
   R2('table',8,3,243,'Pearl Face Cream',1,11130,[['Pearl Powder',1],['Lotion',1]]),
   R2('table',8,3,162,'Star Diamond',1,3990,[['Gem',2],['Star',2]]),
-  R2('sand',4,3,2700,'Pearl',4,450,[],{d:9},{fam:'Shelly'}),
+  R2('sand',4,3,2700,'Pearl',4,450,[],{d:9},{fam:'Shelly',clim:'warm'}),   // the Quick recipe wants Warm too (in game, 12 Dec)
   // RV 21
   R2('mine',7,3,2700,'Silver Ore',2,1155,[],{},{by:['Mineral Sand',165]}),
   R2('well',6,3,2700,'Snowmelt Cold Spring',6,385,[]),
@@ -1848,6 +1848,8 @@ function plan(requests, fillers, o, lp){
   if (o.lpOnly) model.ints = {};                     // plain linear relaxation, used only to rank pair layouts
   // one recipe per machine: near-best within a second (checked within 0.2% of the proven best) beats waiting
   const tl0=LP.tl; if (o.oneRecipe && !o.lpOnly && !LP.tl) LP.tl=3;
+  // a pass that holds what an earlier one reached (a second goal, a ranked one) is only a refinement: see SOLVER
+  model.refine = o.minR!==undefined || o.minCoin!==undefined || o.minWood!==undefined || o.minSand!==undefined;
   let res; try { res = lp.Solve(model);
     // stopped at the limit on a big model (often the first solve, before the browser has warmed up): one longer try
     if (res && res.limited && o.oneRecipe && !o.lpOnly && !tl0 && lp.exact && !LP.retried){ LP.retried=true; LP.tl=5; const r2=lp.Solve(model); if (r2 && r2.feasible!==false && (r2.result||0) >= (res.result||0)) res=r2; }
@@ -1975,7 +1977,9 @@ function planBest(requests, fillers, o, lp){ return plan(requests, fillers, o, l
 function planRanked(requests, fillers, o, lp, order){
   const keep={}; let r=null;
   for (const g of order){
-    r = planBest(requests, fillers, {...o, goal:{mode:g}, ...keep}, lp);
+    const t = planBest(requests, fillers, {...o, goal:{mode:g}, ...keep}, lp);
+    if (r && !(t && t.feasible)) break;              // a later goal that couldn't be solved in time keeps the plan so far
+    r = t;
     const got = g==='coin' ? r.coinRate : g==='wood' ? r.woodRate : r.sandRate;
     keep[g==='coin'?'minCoin':g==='wood'?'minWood':'minSand'] = Math.max(0, got*0.999 - 1e-6);
   }
@@ -2210,7 +2214,11 @@ function solveJs(model){
   }
   return {feasible:false, result:-Infinity};
 }
-const SOLVER = { get exact(){ return LP.exact; }, Solve(model){ if (LP.exact){ const r=solveHighs(model); if (r) return r; } return solveJs(model); } };
+// When HiGHS runs out of time without a plan, the fallback solver works it out on the page, which can freeze it for
+// minutes. A pass that only refines an earlier one (model.refine), or a quick comparison (LP.noJs), gives up instead:
+// the earlier answer stands (seen 12 Dec: a unit comparison's second pass, given a second, froze the page).
+const SOLVER = { get exact(){ return LP.exact; }, Solve(model){ if (LP.exact){ const r=solveHighs(model); if (r) return r;
+  if (model.refine || LP.noJs) return {feasible:false, result:-Infinity}; } return solveJs(model); } };
 // Load HiGHS: the WebAssembly file ships next to the page (or inline for tests). Falls back after 12 s or on any error.
 function startSolver(){
   return new Promise(done=>{
@@ -3884,16 +3892,16 @@ function unitWorth(){
   const form=readForm(), keep={crewLvl:state.crewLvl, land:state.land}, out={};
   const etaOf=(b,n)=>n ? Math.max(n.coin>0?n.coin/b.coinRate:0, n.wood>0?n.wood/b.woodRate:0, n.sand>0?n.sand/b.sandRate:0) : null;
   const need=lastPlan.gs.need, base={coin:lastPlan.best.coinRate, eta:etaOf(lastPlan.best, need)}, tl0=LP.tl, gap0=LP.gap;
-  LP.tl=1; LP.gap=5e-4;                               // a comparison, not the plan itself
+  LP.tl=1; LP.gap=5e-4; LP.noJs=true;                 // a comparison, not the plan itself (and never the slow solver)
   try {
     for (const k of ['heat','cool','lamp']) if (used[k]>0){
       $(k).value=String(used[k]-1);
       const P=prepare(), b=solveFor(P.reqs, P.fillers, P.o, P.gs);
-      out[k]={coin:base.coin-b.coinRate, eta: base.eta!==null ? etaOf(b,need)-base.eta : null, n:used[k]};
+      if (b && b.feasible) out[k]={coin:base.coin-b.coinRate, eta: base.eta!==null ? etaOf(b,need)-base.eta : null, n:used[k]};   // none if it couldn't be worked out in time
       writeForm(form); state.crewLvl=keep.crewLvl; state.land=keep.land;
     }
   } catch(e){ if (e===LP_PENDING) throw e; return null; }
-  finally { writeForm(form); state.crewLvl=keep.crewLvl; state.land=keep.land; LP.tl=tl0; LP.gap=gap0; }
+  finally { writeForm(form); state.crewLvl=keep.crewLvl; state.land=keep.land; LP.tl=tl0; LP.gap=gap0; LP.noJs=false; }
   return lastPlan.worth=out;
 }
 function fillWorth(w){
